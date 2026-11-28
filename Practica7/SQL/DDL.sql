@@ -6,7 +6,7 @@ CREATE SCHEMA public;
 CREATE TABLE Empleado(
 	CURP VARCHAR(18),
 	FechaNacimiento DATE,
-	Nombre VARCHAR(50),
+	Nombre VARCHAR(50),	
 	ApellidoMaterno VARCHAR(50),
 	ApellidoPaterno VARCHAR(50),
 	RFC VARCHAR(13),
