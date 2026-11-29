@@ -1,0 +1,141 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{parskip}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{makecell}
+\usepackage{geometry}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{float} 
+
+% --------------------- Comandos para URL y pie de página ---------------------
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\UrlOrds}
+\makeatother
+
+\renewcommand{\footnoterule}{%
+  \kern -3pt                         % Espacio vertical sobre la línea
+  \hrule width \textwidth height 0.4pt % Ancho total de la página y grosor
+  \kern 2.6pt                        % Espacio vertical debajo de la línea
+}
+% -----------------------------------------------------------------------
+
+\geometry{letterpaper, margin=2.5cm}
+\setlength{\parskip}{1em}
+\begin{document}
+\begin{titlepage}
+\begin{center}
+    % Logos
+    \begin{minipage}{0.3\textwidth}
+        \includegraphics[width=0.8\linewidth]{imagenes/UNAM_Logo.png}
+    \end{minipage}\hfill
+    \begin{minipage}{0.4\textwidth}
+        \begin{center}
+            \textbf{\Large Universidad Nacional Autónoma de México}\\[0.2cm]
+            \textbf{Facultad de Ciencias}\\[0.2cm]
+        \textbf{Bases de Datos}
+        \end{center}
+    \end{minipage}\hfill
+    \begin{minipage}{0.3\textwidth}
+        \includegraphics[width=0.8\linewidth]{imagenes/Logo_FC.png}
+    \end{minipage}
+    \vspace{3cm}
+    \textbf{\large Práctica 7}\\
+
+    Licenciatura en Ciencias de la Computación\\
+    Profesor: Gerardo Avilés Rosas \\
+    \vspace{2cm}
+    \textbf{Integrantes: }\\
+    Cisneros Tenorio Diego Alexander\\
+    Nuñez Ruiz José Manuel \\
+    Olmos Ortiz Andrea Lucia\\
+    Reynoso Ascencio Alexa \\
+    Vega Navas Saúl \\
+    \vspace{2cm}
+    \textbf{Fecha de entrega: } 1 de Diciembre de 2026
+    \vfill
+\end{center}
+\end{titlepage}
+\tableofcontents
+\newpage
+\section*{Procedimiento para realizar el poblamiento de la base de datos con Mockaroo}
+\addcontentsline{toc}{section}{Procedimiento para poblar con Mockaroo}
+
+Para realizar el poblamiento de nuestra base de datos, primero revisamos el esquema de cada tabla e identificamos el tipo de dato que deseábamos almacenar. Además, clasificamos cada tabla con base en si contaba únicamente con llave primaria, con llave compuesta o con llaves foráneas, con el propósito de verificar su funcionamiento conforme se iban poblando y asegurar el cumplimiento de las restricciones de integridad referencial.
+
+Por ejemplo, para la tabla \texttt{Empleado}, notamos primero que era una tabla únicamente con llave primaria, por lo que debíamos comenzar el poblamiento por ella. Asimismo, la tabla contaba con atributos como \texttt{CURP} y \texttt{RFC}, formados por cadenas con una estructura particular que debíamos tomar en cuenta al generar los datos. Por otro lado, para la tabla \texttt{TelefonoEmpleado} (que cuenta con llave compuesta y referencia de llave foránea hacia \texttt{Empleado}), no podíamos iniciar su poblamiento hasta terminar de llenar \texttt{Empleado}; además, su atributo \texttt{Telefono} tenía la restricción de aceptar únicamente cadenas de 10 dígitos.
+
+Para aplicar el poblamiento, utilizamos la herramienta Mockaroo con el fin de generar al menos 150 registros por tabla en formato \texttt{.CSV}, y posteriormente usamos una herramienta externa para convertirlos a instrucciones de inserción en lenguaje SQL [1]. El poblamiento se realizó de dos formas distintas, según la clasificación mencionada anteriormente:
+
+\begin{itemize}
+    \addcontentsline{toc}{subsection}{Tablas con llaves primarias}
+    \item \textbf{Tablas únicamente con llaves primarias.}
+    
+    Para estas tablas, el poblamiento se realizó de forma directa con las herramientas de Mockaroo y las consideraciones previas. Por ejemplo, para la tabla \texttt{Empleado}, definimos lo siguiente:
+    \begin{itemize}
+        \item \textbf{CURP:} Debe ser una cadena con estructura específica. Tiene la forma \texttt{LLLLDDDDDDLLLLLLXD}, donde \texttt{L} es una letra, \texttt{D} es un dígito y \texttt{X} es un carácter que puede ser letra o dígito. Dada esta estructura, usamos la siguiente expresión regular en Mockaroo: \\
+        \texttt{\textasciicircum[A-Z]\{4\}[0-9]\{6\}[A-Z]\{6\}[A-Z0-9][0-9]\$}
+    
+        \item \textbf{FechaNacimiento:} Debe ser de tipo \texttt{Date} y corresponder a personas de al menos 18 años de edad. Para cumplir con esta condición, tomamos únicamente fechas entre el \texttt{01-01-1950} y el \texttt{01-01-2008} mediante el tipo \texttt{Datetime} de Mockaroo.
+        
+        \item \textbf{Nombre:} Debe ser una cadena; para este atributo usamos el tipo de dato \texttt{FirstName}.
+        
+        \item \textbf{ApellidoMaterno:} También debe ser una cadena; para representarlo usamos el tipo de dato \texttt{LastName} de Mockaroo.
+        
+        \item \textbf{ApellidoPaterno:} Análogamente al caso anterior, lo rellenamos con el tipo de dato \texttt{LastName} de Mockaroo.
+        
+        \item \textbf{RFC:} Análogo a la CURP, debe ser una cadena con la forma \texttt{LLLLDDDDDDXXD}, donde \texttt{L} es una letra, \texttt{D} es un dígito y \texttt{X} es un carácter alfanumérico. Para generar los datos se usó la expresión regular: \\
+        \texttt{\textasciicircum[A-Z]\{4\}[0-9]\{6\}[A-Z0-9]\{3\}\$}
+        
+        \item \textbf{tipoEmpleado:} Es un número entero en el rango de 0 a 3 que identifica el puesto del empleado (\textit{Gerente}, \textit{Técnico}, \textit{EncargadoPremios} o \textit{Cajero}). Usamos el tipo \texttt{Number} de Mockaroo con \texttt{min: 0} y \texttt{max: 3}.
+    \end{itemize}
+    \begin{center}
+        \includegraphics[width=1\linewidth]{imagenes/Primarias.png}    
+    \end{center}
+    
+    \newpage
+\addcontentsline{toc}{subsection}{Tablas con llaves foraneas}
+    \item \textbf{Tablas con referencias de llave foránea y llaves compuestas.}
+    
+    Para estas tablas, el poblamiento de las llaves foráneas se implementó mediante la herramienta \textit{Datasets} de Mockaroo. Guardamos el archivo \texttt{.CSV} generado para cada tabla padre y los alojamos en un repositorio compartido para que todo el equipo pudiera acceder a ellos. Una vez subido cada archivo como un nuevo \textit{dataset}, configuramos los atributos foráneos con el tipo \texttt{Dataset Column}, seleccionando la columna correspondiente a la llave referenciada en modo secuencial para garantizar que cada registro fuera abarcado en orden.
+
+    Para el resto de los atributos se aplicó el mismo análisis que en el caso anterior (a excepción de las relaciones 1 a 1 con participación total en ambos lados). Por ejemplo, para la tabla \texttt{TelefonoEmpleado}, configuramos:
+    \begin{itemize}
+        \item \textbf{CURP:} Hace referencia a la llave primaria de \texttt{Empleado}, por lo que usamos el \textit{dataset} de empleados en modo secuencial para asegurar que todos contaran con al menos un teléfono registrado.
+        
+        \item \textbf{Telefono:} Debe ser una cadena de longitud 10 compuesta únicamente por dígitos, generada mediante la expresión regular: \\
+        \texttt{\textasciicircum[0-9]\{10\}\$}
+    \end{itemize}
+    \begin{center}
+        \includegraphics[width=1\linewidth]{imagenes/Foraneas.png}     
+    \end{center}
+    
+
+    Para el caso de las relaciones 1 a 1 con participación total de ambos lados (como \texttt{Cliente -- Registrar -- Tarjeta}), nuestro modelo genera tres tablas: una por cada entidad y una para la relación con los atributos de ambas entidades. Dado que en la tabla de la relación se repiten dichos atributos, debemos asegurar que sus valores coincidan exactamente con los de las tablas originales; por esta razón, utilizamos \textit{Datasets} en modo secuencial para todos los atributos heredados en la relación. Esta implementación se utilizó de manera provisional para el poblamiento inicial y se contempla el uso de disparadores (\textit{triggers}) en etapas posteriores del proyecto para mantener la sincronización automática y evitar inconsistencias por redundancia de datos.
+\end{itemize}
+
+\newpage
+\addcontentsline{toc}{subsection}{Resultados}
+Una vez generados los archivos \texttt{.CSV} de cada tabla mediante el procedimiento anterior, se utilizó la herramienta \url{https://convertcsv.com/csv-to-sql.htm} para traducir los datos a sentencias \texttt{INSERT} en SQL.
+
+Finalmente, cargamos el esquema de la base de datos y ejecutamos las inserciones en DBeaver, obteniendo el siguiente resultado:
+
+\begin{center}
+        \includegraphics[width=1\linewidth]{imagenes/Resultados.png}     
+    \end{center}
+
+\newpage
+\renewcommand{\refname}{Referencias}
+\begin{thebibliography}{9}
+\bibitem{convertcsv}
+ConvertCSV, ``Convert CSV to SQL,'' \textit{ConvertCSV.com}. [En línea]. Disponible en: \url{https://convertcsv.com/csv-to-sql.htm}. [Recuperado: 29 de noviembre de 2026].
+\end{thebibliography}
+
+\end{document}
