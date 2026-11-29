@@ -852,19 +852,77 @@ COMMENT ON CONSTRAINT Maquina_fkey2 ON Maquina IS 'Llave foránea que hace refer
 
 CREATE TABLE Administrar(
     idSucursal INT,
-    CURP VARCHAR(18)
+    CURP VARCHAR(18),
+    Telefono VARCHAR(10),
+    Nombre VARCHAR(50),
+    Colonia VARCHAR(50),
+    Estado VARCHAR(50),
+    Calle VARCHAR(50),
+    NumExterior INT,
+    NumInterior INT,
+    Cedula VARCHAR(20)
 );
 
 -- Restricciones Administrar
 -- Dominio
 
--- idSucursal NOT NULL
+-- idSucursal NOT NULL y valor mayor a 0
 ALTER TABLE Administrar ALTER COLUMN idSucursal
 SET NOT NULL;
+ALTER TABLE Administrar ADD CONSTRAINT Administrar_d1
+CHECK(idSucursal > 0);
 
--- CURP NOT NULL
+-- CURP NOT NULL y con el formato estandar
 ALTER TABLE Administrar ALTER COLUMN CURP
 SET NOT NULL;
+ALTER TABLE Administrar ADD CONSTRAINT Administrar_d2
+CHECK(CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$');
+
+-- Telefono NOT NULL y compuesto por 10 digitos
+ALTER TABLE Administrar ALTER COLUMN Telefono
+SET NOT NULL;
+ALTER TABLE Administrar ADD CONSTRAINT Administrar_d3
+CHECK(Telefono ~ '^[0-9]{10}$');
+
+-- Nombre NOT NULL (hasta 50 caracteres)
+ALTER TABLE Administrar ALTER COLUMN Nombre
+SET NOT NULL;
+
+-- Colonia NOT NULL (hasta 50 caracteres)
+ALTER TABLE Administrar ALTER COLUMN Colonia
+SET NOT NULL;
+
+-- Estado NOT NULL (hasta 50 caracteres)
+ALTER TABLE Administrar ALTER COLUMN Estado
+SET NOT NULL;
+
+-- Calle NOT NULL (hasta 50 caracteres)
+ALTER TABLE Administrar ALTER COLUMN Calle
+SET NOT NULL;
+
+-- NumExterior NOT NULL y con valor mayor a 0
+ALTER TABLE Administrar ALTER COLUMN NumExterior
+SET NOT NULL;
+ALTER TABLE Administrar ADD CONSTRAINT Administrar_d4
+CHECK(NumExterior > 0);
+
+-- NumInterior acepta NULL; cuando no es NULL debe de ser mayor a 0
+ALTER TABLE Administrar ADD CONSTRAINT Administrar_d5
+CHECK(NumInterior > 0);
+
+-- Cedula NOT NULL y compuesta por 7 u 8 numeros
+ALTER TABLE Administrar ALTER COLUMN Cedula
+SET NOT NULL;
+ALTER TABLE Administrar ADD CONSTRAINT Administrar_d6
+CHECK(Cedula ~ '^[0-9]{7,8}$');
+
+-- Entidad
+-- Unicidad para relacion 1:1 entre Sucursal y Gerente
+ALTER TABLE Administrar ADD CONSTRAINT Administrar_u1
+UNIQUE (idSucursal);
+
+ALTER TABLE Administrar ADD CONSTRAINT Administrar_u2
+UNIQUE (CURP);
 
 -- Referencial
 -- idSucursal hace referencia a Sucursal(idSucursal)
@@ -879,10 +937,28 @@ ON UPDATE CASCADE ON DELETE CASCADE;
 
 -- Comentarios Administrar
 COMMENT ON TABLE Administrar IS 'Tabla asociativa que vincula a un gerente con la sucursal que administra.';
+
 COMMENT ON COLUMN Administrar.idSucursal IS 'Identificador de la sucursal administrada';
 COMMENT ON COLUMN Administrar.CURP IS 'CURP del gerente encargado de la administración';
+COMMENT ON COLUMN Administrar.Telefono IS 'Telefono de la sucursal administrada, compuesto por 10 digitos';
+COMMENT ON COLUMN Administrar.Nombre IS 'Nombre de la sucursal administrada';
+COMMENT ON COLUMN Administrar.Colonia IS 'Colonia donde se ubica la sucursal administrada';
+COMMENT ON COLUMN Administrar.Estado IS 'Estado donde se ubica la sucursal administrada';
+COMMENT ON COLUMN Administrar.Calle IS 'Calle donde se ubica la sucursal administrada';
+COMMENT ON COLUMN Administrar.NumExterior IS 'Numero exterior de la sucursal administrada';
+COMMENT ON COLUMN Administrar.NumInterior IS 'Numero interior de la sucursal administrada, acepta NULL';
+COMMENT ON COLUMN Administrar.Cedula IS 'Cedula profesional del gerente encargado de la administracion, compuesta por 7 u 8 digitos';
+
+COMMENT ON CONSTRAINT Administrar_u1 ON Administrar IS 'Restriccion UNIQUE que asegura que cada sucursal tenga un unico registro de administracion';
+COMMENT ON CONSTRAINT Administrar_u2 ON Administrar IS 'Restriccion UNIQUE que asegura que cada gerente administre una unica sucursal';
 COMMENT ON CONSTRAINT Administrar_fkey1 ON Administrar IS 'Llave foránea que hace referencia a Sucursal. Usa actualización y borrado en cascada';
 COMMENT ON CONSTRAINT Administrar_fkey2 ON Administrar IS 'Llave foránea que hace referencia a Gerente. Usa actualización y borrado en cascada';
+COMMENT ON CONSTRAINT Administrar_d1 ON Administrar IS 'Restriccion check que asegura que idSucursal sea mayor a 0';
+COMMENT ON CONSTRAINT Administrar_d2 ON Administrar IS 'Restriccion check que asegura que CURP tenga el formato estandar';
+COMMENT ON CONSTRAINT Administrar_d3 ON Administrar IS 'Restriccion check que asegura que Telefono tenga exactamente 10 digitos';
+COMMENT ON CONSTRAINT Administrar_d4 ON Administrar IS 'Restriccion check que asegura que NumExterior sea mayor a 0';
+COMMENT ON CONSTRAINT Administrar_d5 ON Administrar IS 'Restriccion check que asegura que NumInterior, cuando no es NULL, sea mayor a 0';
+COMMENT ON CONSTRAINT Administrar_d6 ON Administrar IS 'Restriccion check que asegura que Cedula tenga 7 u 8 digitos';
 
 
 CREATE TABLE Reparar(
