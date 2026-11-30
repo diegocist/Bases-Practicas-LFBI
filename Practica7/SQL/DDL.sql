@@ -340,7 +340,9 @@ COMMENT ON CONSTRAINT Cliente_d6 ON Cliente IS 'Restriccion check que asegura qu
 
 CREATE TABLE Tarjeta(
     idTarjeta SERIAL4,
-    Estado VARCHAR(30)
+    Estado VARCHAR(30),
+    Saldo FLOAT,
+    Puntos INT
 );
 
 --Restricciones Tarjeta
@@ -358,6 +360,17 @@ SET NOT NULL;
 ALTER TABLE Tarjeta ADD CONSTRAINT Tarjeta_d2
 CHECK(Estado IN ('Activa', 'Bloqueada', 'Cancelada'));
 
+-- Saldo NOT NULL y mayor o igual a 0
+ALTER TABLE Tarjeta ALTER COLUMN Saldo
+SET NOT NULL;
+ALTER TABLE Tarjeta ADD CONSTRAINT Tarjeta_d3
+CHECK(Saldo >= 0);
+
+-- Puntos NOT NULL y mayor o igual a 0
+ALTER TABLE Tarjeta ALTER COLUMN Puntos
+SET NOT NULL;
+ALTER TABLE Tarjeta ADD CONSTRAINT Tarjeta_d4
+CHECK(Puntos >= 0);
 
 --Entidad
 -- idTarjeta como llave primaria
@@ -370,10 +383,14 @@ COMMENT ON TABLE Tarjeta IS 'Tabla que contiene las tarjetas de los clientes';
 
 COMMENT ON COLUMN Tarjeta.idTarjeta IS 'Identificador de la tarjeta';
 COMMENT ON COLUMN Tarjeta.Estado IS 'Estado de la tarjeta: Activa, Bloqueada o Cancelada';
+COMMENT ON COLUMN Tarjeta.Saldo IS 'Saldo disponible de la tarjeta';
+COMMENT ON COLUMN Tarjeta.Puntos IS 'Puntos acumulados en la tarjeta';
 
 COMMENT ON CONSTRAINT Tarjeta_pkey ON Tarjeta IS 'La llave primaria de la tabla Tarjeta';
 COMMENT ON CONSTRAINT Tarjeta_d1 ON Tarjeta IS 'Restriccion check que asegura que idTarjeta sea mayor a 0';
 COMMENT ON CONSTRAINT Tarjeta_d2 ON Tarjeta IS 'Restriccion check que asegura que Estado sea Activa, Bloqueada o Cancelada';
+COMMENT ON CONSTRAINT Tarjeta_d3 ON Tarjeta IS 'Restriccion check que asegura que Saldo sea mayor o igual a 0';
+COMMENT ON CONSTRAINT Tarjeta_d4 ON Tarjeta IS 'Restriccion check que asegura que Puntos sea mayor o igual a 0';
 
 
 
