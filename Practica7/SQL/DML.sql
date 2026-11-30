@@ -7243,8 +7243,6 @@ INSERT INTO Tarjeta (idTarjeta, Estado, Saldo, Puntos) VALUES (209, 'Activa', 11
 INSERT INTO Tarjeta (idTarjeta, Estado, Saldo, Puntos) VALUES (210, 'Activa', 520.81, 3509);
 INSERT INTO Tarjeta (idTarjeta, Estado, Saldo, Puntos) VALUES (211, 'Activa', 103.44, 2795);
 
-SELECT setval(pg_get_serial_sequence('tarjeta','idtarjeta'), (SELECT MAX(idTarjeta) FROM Tarjeta));
-
 -- Registrar
 INSERT INTO Registrar (idCliente, idTarjeta) VALUES (1, 1);
 INSERT INTO Registrar (idCliente, idTarjeta) VALUES (2, 2);

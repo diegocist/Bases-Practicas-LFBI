@@ -340,9 +340,7 @@ COMMENT ON CONSTRAINT Cliente_d6 ON Cliente IS 'Restriccion check que asegura qu
 
 CREATE TABLE Tarjeta(
     idTarjeta SERIAL4,
-    Estado VARCHAR(30),
-    Saldo FLOAT,
-    Puntos INT
+    Estado VARCHAR(30)
 );
 
 --Restricciones Tarjeta
@@ -360,17 +358,6 @@ SET NOT NULL;
 ALTER TABLE Tarjeta ADD CONSTRAINT Tarjeta_d2
 CHECK(Estado IN ('Activa', 'Bloqueada', 'Cancelada'));
 
--- Saldo NOT NULL y mayor o igual a 0
-ALTER TABLE Tarjeta ALTER COLUMN Saldo
-SET NOT NULL;
-ALTER TABLE Tarjeta ADD CONSTRAINT Tarjeta_d3
-CHECK(Saldo >= 0);
-
--- Puntos NOT NULL y mayor o igual a 0
-ALTER TABLE Tarjeta ALTER COLUMN Puntos
-SET NOT NULL;
-ALTER TABLE Tarjeta ADD CONSTRAINT Tarjeta_d4
-CHECK(Puntos >= 0);
 
 --Entidad
 -- idTarjeta como llave primaria
@@ -383,14 +370,10 @@ COMMENT ON TABLE Tarjeta IS 'Tabla que contiene las tarjetas de los clientes';
 
 COMMENT ON COLUMN Tarjeta.idTarjeta IS 'Identificador de la tarjeta';
 COMMENT ON COLUMN Tarjeta.Estado IS 'Estado de la tarjeta: Activa, Bloqueada o Cancelada';
-COMMENT ON COLUMN Tarjeta.Saldo IS 'Saldo disponible de la tarjeta';
-COMMENT ON COLUMN Tarjeta.Puntos IS 'Puntos acumulados en la tarjeta';
 
 COMMENT ON CONSTRAINT Tarjeta_pkey ON Tarjeta IS 'La llave primaria de la tabla Tarjeta';
 COMMENT ON CONSTRAINT Tarjeta_d1 ON Tarjeta IS 'Restriccion check que asegura que idTarjeta sea mayor a 0';
 COMMENT ON CONSTRAINT Tarjeta_d2 ON Tarjeta IS 'Restriccion check que asegura que Estado sea Activa, Bloqueada o Cancelada';
-COMMENT ON CONSTRAINT Tarjeta_d3 ON Tarjeta IS 'Restriccion check que asegura que Saldo sea mayor o igual a 0';
-COMMENT ON CONSTRAINT Tarjeta_d4 ON Tarjeta IS 'Restriccion check que asegura que Puntos sea mayor o igual a 0';
 
 
 
@@ -1060,13 +1043,19 @@ COMMENT ON CONSTRAINT Certificacion_d1 ON Certificacion IS 'Restricción CHECK q
 COMMENT ON CONSTRAINT Certificacion_d2 ON Certificacion IS 'Restricción CHECK que valida que el título de la certificación no sea una cadena vacía';
 COMMENT ON CONSTRAINT Certificacion_fkey1 ON Certificacion IS 'Llave foránea que hace referencia a Tecnico. Usa actualización y borrado en cascada';
 
-CREATE TABLE Registrar(           
+CREATE TABLE Registrar(
     idCliente INT,
-    idTarjeta INT
+    idTarjeta INT,
+    Nombre VARCHAR(50),
+    ApellidoPaterno VARCHAR(50),
+    ApellidoMaterno VARCHAR(50),
+    FechaNacimiento DATE,
+    Sexo VARCHAR(10),
+    Estado VARCHAR(30)
 );
 
---Restricciones Registrar
---Dominio
+-- Restricciones Registrar
+-- Dominio
 
 -- idCliente NOT NULL y con valor mayor a 0
 ALTER TABLE Registrar ALTER COLUMN idCliente
@@ -1080,12 +1069,52 @@ SET NOT NULL;
 ALTER TABLE Registrar ADD CONSTRAINT Registrar_d2
 CHECK(idTarjeta > 0);
 
+-- Nombre NOT NULL y no vacío
+ALTER TABLE Registrar ALTER COLUMN Nombre
+SET NOT NULL;
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d3
+CHECK(Nombre <> '');
+
+-- ApellidoPaterno NOT NULL y no vacío
+ALTER TABLE Registrar ALTER COLUMN ApellidoPaterno
+SET NOT NULL;
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d4
+CHECK(ApellidoPaterno <> '');
+
+-- ApellidoMaterno NOT NULL y no vacío
+ALTER TABLE Registrar ALTER COLUMN ApellidoMaterno
+SET NOT NULL;
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d5
+CHECK(ApellidoMaterno <> '');
+
+-- FechaNacimiento NOT NULL, posterior a 1900 y no futura
+ALTER TABLE Registrar ALTER COLUMN FechaNacimiento
+SET NOT NULL;
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d6
+CHECK(FechaNacimiento <= CURRENT_DATE);
+
+-- Sexo NOT NULL y con valores permitidos
+ALTER TABLE Registrar ALTER COLUMN Sexo
+SET NOT NULL;
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d7
+CHECK(Sexo IN ('Masculino', 'Femenino', 'No binario'));
+
+-- Estado NOT NULL y no vacío
+ALTER TABLE Registrar ALTER COLUMN Estado
+SET NOT NULL;
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d8
+CHECK(Estado <> '');
+
+-- Entidad
+-- Llave primaria compuesta (un cliente no registra dos veces la misma tarjeta)
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_pkey
+PRIMARY KEY (idCliente, idTarjeta);
+
 -- Referencial
 -- idCliente
 ALTER TABLE Registrar ADD CONSTRAINT Registrar_fkey1
 FOREIGN KEY (idCliente) REFERENCES Cliente(idCliente)
 ON UPDATE CASCADE ON DELETE RESTRICT;
-
 
 -- idTarjeta
 ALTER TABLE Registrar ADD CONSTRAINT Registrar_fkey2
@@ -1097,9 +1126,22 @@ COMMENT ON TABLE Registrar IS 'Tabla que relaciona a los clientes con sus tarjet
 
 COMMENT ON COLUMN Registrar.idCliente IS 'Identificador del cliente que registra la tarjeta';
 COMMENT ON COLUMN Registrar.idTarjeta IS 'Identificador de la tarjeta registrada';
+COMMENT ON COLUMN Registrar.Nombre IS 'Nombre del cliente que registra la tarjeta';
+COMMENT ON COLUMN Registrar.ApellidoPaterno IS 'Apellido paterno del cliente que registra la tarjeta';
+COMMENT ON COLUMN Registrar.ApellidoMaterno IS 'Apellido materno del cliente que registra la tarjeta';
+COMMENT ON COLUMN Registrar.FechaNacimiento IS 'Fecha de nacimiento del cliente que registra la tarjeta';
+COMMENT ON COLUMN Registrar.Sexo IS 'Sexo del cliente que registra la tarjeta';
+COMMENT ON COLUMN Registrar.Estado IS 'Estado de residencia del cliente que registra la tarjeta';
 
-COMMENT ON CONSTRAINT Registrar_d1 ON Registrar IS 'Restriccion check que asegura que idCliente sea mayor a 0';
-COMMENT ON CONSTRAINT Registrar_d2 ON Registrar IS 'Restriccion check que asegura que idTarjeta sea mayor a 0';
+COMMENT ON CONSTRAINT Registrar_d1 ON Registrar IS 'Restriccion CHECK que asegura que idCliente sea mayor a 0';
+COMMENT ON CONSTRAINT Registrar_d2 ON Registrar IS 'Restriccion CHECK que asegura que idTarjeta sea mayor a 0';
+COMMENT ON CONSTRAINT Registrar_d3 ON Registrar IS 'Restriccion CHECK que asegura que Nombre no sea una cadena vacia';
+COMMENT ON CONSTRAINT Registrar_d4 ON Registrar IS 'Restriccion CHECK que asegura que ApellidoPaterno no sea una cadena vacia';
+COMMENT ON CONSTRAINT Registrar_d5 ON Registrar IS 'Restriccion CHECK que asegura que ApellidoMaterno no sea una cadena vacia';
+COMMENT ON CONSTRAINT Registrar_d6 ON Registrar IS 'Restriccion CHECK que asegura que FechaNacimiento sea menor o igual a la fecha actual';
+COMMENT ON CONSTRAINT Registrar_d7 ON Registrar IS 'Restriccion CHECK que asegura que Sexo sea Masculino, Femenino o No binario';
+COMMENT ON CONSTRAINT Registrar_d8 ON Registrar IS 'Restriccion CHECK que asegura que Estado no sea una cadena vacia';
+COMMENT ON CONSTRAINT Registrar_pkey ON Registrar IS 'Llave primaria compuesta por idCliente e idTarjeta';
 COMMENT ON CONSTRAINT Registrar_fkey1 ON Registrar IS 'Llave foranea de idCliente hacia Cliente(idCliente), ON UPDATE CASCADE ON DELETE RESTRICT';
 COMMENT ON CONSTRAINT Registrar_fkey2 ON Registrar IS 'Llave foranea de idTarjeta hacia Tarjeta(idTarjeta), ON UPDATE CASCADE ON DELETE RESTRICT';
 
