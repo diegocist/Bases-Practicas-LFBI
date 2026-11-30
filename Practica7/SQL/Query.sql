@@ -2,6 +2,20 @@
 SELECT * FROM Canje
 WHERE fecha > '2026/10/01' AND fecha < '2026/11/03';
 
+-- Ejercicio iii. Gerentes que hayan nacido en el mes de noviembre.
+SELECT
+    e.CURP,
+    e.Nombre,
+    e.ApellidoPaterno,
+    e.ApellidoMaterno,
+    e.FechaNacimiento,
+    e.RFC,
+    g.Cedula
+FROM Empleado AS e
+INNER JOIN Gerente AS g
+    ON e.CURP = g.CURP
+WHERE EXTRACT(MONTH FROM e.FechaNacimiento) = 11;
+
 -- Ejercicio iv. Premios cuyo rango de edad sea juvenil y cuyo puntos necesarios sea mayor a 2000.
 SELECT * FROM Premio
 WHERE CategoriaEdad = 'Juvenil' AND CostoPuntos > 2000;
