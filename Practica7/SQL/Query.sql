@@ -1,3 +1,7 @@
 -- Ejercicio ii. Canjes despues del 1 de Octubre de 2026, pero antes del 3 de Noviembre del 2026.
 SELECT * FROM Canje
 WHERE fecha > '2026/10/01' AND fecha < '2026/11/03';
+
+-- Ejercicio iv. Premios cuyo rango de edad sea juvenil y cuyo puntos necesarios sea mayor a 2000.
+SELECT * FROM Premio
+WHERE CategoriaEdad = 'Juvenil' AND CostoPuntos > 2000;
