@@ -1,0 +1,501 @@
+idMaquina,idSucursal,idJuego,EstadoMaquina
+1,152,303,fuera de servicio
+2,172,210,mantenimiento
+3,95,357,fuera de servicio
+4,201,632,fuera de servicio
+5,93,809,activo
+6,176,33,fuera de servicio
+7,173,589,mantenimiento
+8,164,476,activo
+9,7,369,mantenimiento
+10,224,909,activo
+11,210,909,activo
+12,14,230,activo
+13,57,627,activo
+14,83,131,activo
+15,188,857,activo
+16,4,76,activo
+17,38,386,fuera de servicio
+18,141,753,activo
+19,86,223,activo
+20,110,643,activo
+21,87,872,activo
+22,93,972,mantenimiento
+23,232,256,activo
+24,169,804,mantenimiento
+25,238,698,activo
+26,155,807,activo
+27,221,156,mantenimiento
+28,152,634,activo
+29,207,823,activo
+30,101,572,activo
+31,183,8,activo
+32,101,338,fuera de servicio
+33,239,483,activo
+34,242,898,activo
+35,207,530,activo
+36,95,612,fuera de servicio
+37,113,201,activo
+38,40,254,mantenimiento
+39,218,910,mantenimiento
+40,57,449,fuera de servicio
+41,154,522,mantenimiento
+42,79,329,activo
+43,212,224,mantenimiento
+44,22,803,fuera de servicio
+45,200,419,fuera de servicio
+46,238,931,mantenimiento
+47,35,835,mantenimiento
+48,149,91,activo
+49,76,42,mantenimiento
+50,108,405,mantenimiento
+51,238,40,fuera de servicio
+52,129,240,mantenimiento
+53,101,896,mantenimiento
+54,46,781,fuera de servicio
+55,134,920,fuera de servicio
+56,102,783,fuera de servicio
+57,18,612,fuera de servicio
+58,132,468,activo
+59,222,806,mantenimiento
+60,170,637,fuera de servicio
+61,28,173,fuera de servicio
+62,52,385,activo
+63,61,693,fuera de servicio
+64,203,324,activo
+65,140,357,activo
+66,124,737,fuera de servicio
+67,155,119,mantenimiento
+68,120,408,mantenimiento
+69,206,193,fuera de servicio
+70,89,240,fuera de servicio
+71,177,522,fuera de servicio
+72,136,792,mantenimiento
+73,234,866,fuera de servicio
+74,165,423,activo
+75,241,34,activo
+76,98,580,activo
+77,53,27,activo
+78,227,843,activo
+79,41,409,mantenimiento
+80,167,146,fuera de servicio
+81,205,210,mantenimiento
+82,7,438,activo
+83,126,583,mantenimiento
+84,211,159,mantenimiento
+85,124,576,mantenimiento
+86,11,174,fuera de servicio
+87,154,350,activo
+88,213,691,mantenimiento
+89,158,135,fuera de servicio
+90,142,911,fuera de servicio
+91,197,559,fuera de servicio
+92,216,382,activo
+93,32,924,fuera de servicio
+94,181,703,mantenimiento
+95,46,733,activo
+96,12,959,mantenimiento
+97,47,900,fuera de servicio
+98,166,576,mantenimiento
+99,233,500,fuera de servicio
+100,243,997,mantenimiento
+101,162,719,mantenimiento
+102,112,715,activo
+103,3,149,activo
+104,217,75,mantenimiento
+105,127,728,fuera de servicio
+106,30,395,activo
+107,123,833,fuera de servicio
+108,223,502,mantenimiento
+109,101,11,fuera de servicio
+110,198,790,mantenimiento
+111,107,398,fuera de servicio
+112,183,610,fuera de servicio
+113,153,662,activo
+114,2,993,fuera de servicio
+115,207,767,fuera de servicio
+116,110,666,activo
+117,123,435,activo
+118,34,593,activo
+119,3,285,activo
+120,230,765,mantenimiento
+121,192,69,activo
+122,10,75,activo
+123,127,902,mantenimiento
+124,10,512,fuera de servicio
+125,140,997,mantenimiento
+126,41,100,mantenimiento
+127,15,750,mantenimiento
+128,180,786,fuera de servicio
+129,45,241,activo
+130,207,44,mantenimiento
+131,16,969,fuera de servicio
+132,221,412,fuera de servicio
+133,98,190,activo
+134,224,138,mantenimiento
+135,75,351,activo
+136,83,755,activo
+137,55,94,fuera de servicio
+138,209,659,mantenimiento
+139,68,930,mantenimiento
+140,219,801,mantenimiento
+141,10,573,mantenimiento
+142,67,652,fuera de servicio
+143,233,336,fuera de servicio
+144,81,11,mantenimiento
+145,132,132,mantenimiento
+146,107,690,activo
+147,239,795,activo
+148,143,955,fuera de servicio
+149,63,311,fuera de servicio
+150,218,730,mantenimiento
+151,224,400,mantenimiento
+152,229,833,fuera de servicio
+153,154,793,activo
+154,109,375,mantenimiento
+155,19,45,activo
+156,12,578,mantenimiento
+157,117,760,fuera de servicio
+158,126,511,mantenimiento
+159,201,517,fuera de servicio
+160,17,409,mantenimiento
+161,115,337,mantenimiento
+162,194,127,activo
+163,61,578,fuera de servicio
+164,213,888,activo
+165,165,973,activo
+166,167,595,fuera de servicio
+167,201,93,mantenimiento
+168,10,318,fuera de servicio
+169,208,201,activo
+170,163,373,fuera de servicio
+171,153,333,mantenimiento
+172,90,90,mantenimiento
+173,196,924,activo
+174,64,955,activo
+175,215,943,fuera de servicio
+176,174,674,activo
+177,48,993,fuera de servicio
+178,41,613,activo
+179,148,724,mantenimiento
+180,193,392,activo
+181,155,351,mantenimiento
+182,117,775,fuera de servicio
+183,238,272,activo
+184,73,866,activo
+185,63,724,mantenimiento
+186,75,524,activo
+187,61,462,fuera de servicio
+188,40,630,activo
+189,181,739,fuera de servicio
+190,128,655,activo
+191,241,320,mantenimiento
+192,50,146,mantenimiento
+193,51,227,fuera de servicio
+194,162,235,activo
+195,191,431,mantenimiento
+196,167,191,activo
+197,83,682,mantenimiento
+198,207,441,fuera de servicio
+199,145,751,mantenimiento
+200,52,821,activo
+201,177,448,mantenimiento
+202,169,701,fuera de servicio
+203,42,61,activo
+204,205,858,fuera de servicio
+205,226,987,activo
+206,14,633,activo
+207,97,592,mantenimiento
+208,5,775,mantenimiento
+209,107,462,activo
+210,152,717,activo
+211,111,32,fuera de servicio
+212,33,406,activo
+213,55,511,activo
+214,240,586,activo
+215,66,625,activo
+216,142,243,mantenimiento
+217,132,927,mantenimiento
+218,63,644,mantenimiento
+219,93,760,fuera de servicio
+220,94,444,mantenimiento
+221,198,335,activo
+222,118,135,fuera de servicio
+223,8,919,mantenimiento
+224,124,188,mantenimiento
+225,223,46,activo
+226,5,75,mantenimiento
+227,80,173,activo
+228,47,732,fuera de servicio
+229,205,914,activo
+230,127,428,fuera de servicio
+231,19,774,mantenimiento
+232,146,926,activo
+233,137,286,mantenimiento
+234,223,869,fuera de servicio
+235,232,293,mantenimiento
+236,200,438,activo
+237,47,601,fuera de servicio
+238,208,911,activo
+239,65,601,fuera de servicio
+240,241,581,fuera de servicio
+241,101,912,activo
+242,52,666,activo
+243,151,311,activo
+244,175,933,mantenimiento
+245,157,162,activo
+246,52,129,mantenimiento
+247,191,51,mantenimiento
+248,3,288,fuera de servicio
+249,36,780,activo
+250,63,575,mantenimiento
+251,98,899,mantenimiento
+252,30,708,mantenimiento
+253,195,784,activo
+254,157,694,mantenimiento
+255,180,316,activo
+256,15,622,fuera de servicio
+257,159,773,activo
+258,105,838,activo
+259,30,459,activo
+260,136,981,fuera de servicio
+261,162,881,fuera de servicio
+262,229,863,fuera de servicio
+263,66,64,activo
+264,119,739,activo
+265,94,691,mantenimiento
+266,221,702,mantenimiento
+267,170,86,fuera de servicio
+268,40,909,activo
+269,88,254,mantenimiento
+270,29,199,activo
+271,128,776,mantenimiento
+272,112,412,activo
+273,158,260,activo
+274,117,636,activo
+275,156,232,mantenimiento
+276,138,403,activo
+277,177,463,fuera de servicio
+278,81,517,mantenimiento
+279,217,23,mantenimiento
+280,184,755,activo
+281,58,922,mantenimiento
+282,204,192,fuera de servicio
+283,41,12,mantenimiento
+284,32,886,mantenimiento
+285,42,168,mantenimiento
+286,188,529,mantenimiento
+287,33,34,fuera de servicio
+288,52,286,mantenimiento
+289,14,768,activo
+290,42,403,mantenimiento
+291,214,520,mantenimiento
+292,181,701,fuera de servicio
+293,77,872,fuera de servicio
+294,111,435,activo
+295,176,488,mantenimiento
+296,199,616,fuera de servicio
+297,45,389,mantenimiento
+298,154,549,activo
+299,13,422,activo
+300,133,913,fuera de servicio
+301,231,512,activo
+302,148,19,fuera de servicio
+303,54,712,mantenimiento
+304,21,302,mantenimiento
+305,183,859,activo
+306,117,699,fuera de servicio
+307,152,16,fuera de servicio
+308,121,102,activo
+309,174,377,mantenimiento
+310,93,769,activo
+311,163,540,mantenimiento
+312,154,690,activo
+313,160,806,activo
+314,140,830,fuera de servicio
+315,209,269,mantenimiento
+316,96,971,activo
+317,59,760,activo
+318,231,878,fuera de servicio
+319,60,994,mantenimiento
+320,81,55,mantenimiento
+321,233,957,fuera de servicio
+322,90,199,activo
+323,239,178,fuera de servicio
+324,160,561,activo
+325,53,397,mantenimiento
+326,28,735,fuera de servicio
+327,183,302,fuera de servicio
+328,175,263,mantenimiento
+329,146,488,mantenimiento
+330,37,865,mantenimiento
+331,35,795,activo
+332,242,345,fuera de servicio
+333,78,248,activo
+334,198,317,fuera de servicio
+335,104,424,activo
+336,72,795,fuera de servicio
+337,20,612,activo
+338,231,696,fuera de servicio
+339,238,329,fuera de servicio
+340,148,225,activo
+341,223,339,fuera de servicio
+342,133,68,activo
+343,92,376,fuera de servicio
+344,193,403,fuera de servicio
+345,132,317,activo
+346,78,247,mantenimiento
+347,30,479,activo
+348,167,290,fuera de servicio
+349,208,815,fuera de servicio
+350,136,197,mantenimiento
+351,48,368,mantenimiento
+352,186,294,activo
+353,242,75,mantenimiento
+354,81,412,fuera de servicio
+355,48,570,mantenimiento
+356,140,269,mantenimiento
+357,190,838,fuera de servicio
+358,143,905,fuera de servicio
+359,129,650,mantenimiento
+360,48,315,mantenimiento
+361,96,501,activo
+362,1,529,fuera de servicio
+363,22,79,activo
+364,47,171,mantenimiento
+365,62,74,fuera de servicio
+366,223,564,fuera de servicio
+367,132,2,activo
+368,172,273,fuera de servicio
+369,80,500,fuera de servicio
+370,228,227,fuera de servicio
+371,145,581,mantenimiento
+372,53,951,activo
+373,193,851,fuera de servicio
+374,29,958,fuera de servicio
+375,143,208,mantenimiento
+376,150,906,activo
+377,203,879,mantenimiento
+378,225,849,activo
+379,116,783,activo
+380,125,562,activo
+381,235,553,activo
+382,37,666,fuera de servicio
+383,28,615,mantenimiento
+384,190,859,mantenimiento
+385,19,27,mantenimiento
+386,231,764,fuera de servicio
+387,116,352,activo
+388,221,143,mantenimiento
+389,16,709,activo
+390,220,761,mantenimiento
+391,169,9,mantenimiento
+392,30,36,activo
+393,190,189,mantenimiento
+394,76,345,fuera de servicio
+395,58,972,fuera de servicio
+396,30,711,activo
+397,56,589,mantenimiento
+398,114,984,fuera de servicio
+399,55,109,fuera de servicio
+400,32,19,fuera de servicio
+401,62,915,mantenimiento
+402,29,453,mantenimiento
+403,23,89,fuera de servicio
+404,237,341,mantenimiento
+405,178,850,fuera de servicio
+406,233,88,activo
+407,99,967,fuera de servicio
+408,156,30,activo
+409,99,155,activo
+410,147,880,fuera de servicio
+411,227,649,activo
+412,37,536,fuera de servicio
+413,227,163,mantenimiento
+414,75,762,fuera de servicio
+415,86,829,activo
+416,194,843,fuera de servicio
+417,237,839,fuera de servicio
+418,70,509,activo
+419,185,550,mantenimiento
+420,173,105,mantenimiento
+421,2,854,fuera de servicio
+422,206,903,mantenimiento
+423,87,69,activo
+424,243,196,activo
+425,61,205,mantenimiento
+426,14,83,activo
+427,19,471,mantenimiento
+428,181,108,activo
+429,215,279,mantenimiento
+430,119,110,fuera de servicio
+431,50,513,activo
+432,199,390,activo
+433,202,463,activo
+434,144,139,mantenimiento
+435,160,890,activo
+436,116,428,fuera de servicio
+437,210,252,fuera de servicio
+438,160,46,mantenimiento
+439,113,447,activo
+440,84,123,activo
+441,85,192,activo
+442,75,963,fuera de servicio
+443,7,662,activo
+444,156,750,activo
+445,222,423,fuera de servicio
+446,114,571,fuera de servicio
+447,88,104,activo
+448,77,304,mantenimiento
+449,81,507,mantenimiento
+450,35,271,mantenimiento
+451,10,499,activo
+452,121,837,activo
+453,119,569,fuera de servicio
+454,225,32,mantenimiento
+455,31,618,activo
+456,49,976,activo
+457,226,427,mantenimiento
+458,131,910,fuera de servicio
+459,50,986,activo
+460,183,942,activo
+461,81,869,mantenimiento
+462,50,328,fuera de servicio
+463,165,474,mantenimiento
+464,120,850,mantenimiento
+465,97,849,mantenimiento
+466,47,88,activo
+467,48,780,fuera de servicio
+468,145,74,fuera de servicio
+469,102,812,fuera de servicio
+470,57,538,fuera de servicio
+471,177,811,mantenimiento
+472,59,371,activo
+473,65,46,mantenimiento
+474,22,562,fuera de servicio
+475,209,879,mantenimiento
+476,159,469,activo
+477,122,244,activo
+478,154,13,fuera de servicio
+479,12,996,mantenimiento
+480,168,410,fuera de servicio
+481,165,257,fuera de servicio
+482,94,45,activo
+483,142,416,mantenimiento
+484,14,368,mantenimiento
+485,143,15,activo
+486,165,937,fuera de servicio
+487,87,917,fuera de servicio
+488,230,584,fuera de servicio
+489,139,626,fuera de servicio
+490,128,736,mantenimiento
+491,13,574,fuera de servicio
+492,189,413,fuera de servicio
+493,154,263,fuera de servicio
+494,166,168,activo
+495,71,459,mantenimiento
+496,226,828,mantenimiento
+497,5,185,fuera de servicio
+498,29,118,activo
+499,134,499,activo
+500,54,487,mantenimiento
