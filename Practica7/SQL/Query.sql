@@ -5,3 +5,7 @@ WHERE fecha > '2026/10/01' AND fecha < '2026/11/03';
 -- Ejercicio iv. Premios cuyo rango de edad sea juvenil y cuyo puntos necesarios sea mayor a 2000.
 SELECT * FROM Premio
 WHERE CategoriaEdad = 'Juvenil' AND CostoPuntos > 2000;
+
+-- Ejercicio v. Todas las recargas que actualmente se tengan registradas en la base.
+SELECT * FROM Recarga
+ORDER BY Fecha, Hora;
