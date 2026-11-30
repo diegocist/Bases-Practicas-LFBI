@@ -22,4 +22,4 @@ WHERE CategoriaEdad = 'Juvenil' AND CostoPuntos > 2000;
 
 -- Ejercicio v. Todas las recargas que actualmente se tengan registradas en la base.
 SELECT * FROM Recarga
-ORDER BY Fecha, Hora;
+ORDER BY Fecha, Hora;c
