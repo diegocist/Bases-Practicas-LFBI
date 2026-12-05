@@ -1,0 +1,89 @@
+\section*{Consulta XIII.}
+\addcontentsline{toc}{section}{XIII.}
+Para identificar todos los juegos que estén en al menos una máquina activa, pero que nunca hayan registrado alguna partida en ninguna de sus máquinas, se aplicó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{select}
+    \begin{itemize}[nosep]
+        \item[\ ] \texttt{\textit{j.idjuego},}
+        \item[\ ] \texttt{\textit{j.nombre}}
+    \end{itemize}
+    \item[\ ] \texttt{from (}
+    \begin{itemize}[nosep]
+        \item[\ ] \texttt{select }
+        \begin{itemize}[nosep]
+            \item[\ ] \texttt{\textit{idJuego}, }
+            \item[\ ] \texttt{\textit{nombre}}
+        \end{itemize} 
+        \item[\ ] \texttt{from \textit{Juego}}
+    \end{itemize}
+    \item[\ ] \texttt{) \textit{j}}
+    \item[\ ] \texttt{join (}
+    \begin{itemize}[nosep]
+        \item[\ ] \texttt{select \textit{idjuego}}
+        \item[\ ] \texttt{from \textit{maquina}}
+        \item[\ ] \texttt{where \textit{estadomaquina} = `activo'}
+    \end{itemize}
+    \item[\ ] \texttt{) \textit{juegosMaqActiva}}
+    \begin{itemize}[nosep]
+        \item[\ ] \texttt{on \textit{j.idjuego} = \textit{juegosMaqActiva.idjuego}}
+    \end{itemize}
+    \item[\ ] \texttt{except (}
+    \begin{itemize}[nosep]
+        \item[\ ] \texttt{select}
+        \begin{itemize}[nosep]
+            \item[\ ] \texttt{\textit{j.idjuego},}
+            \item[\ ] \texttt{\textit{j.nombre}}
+        \end{itemize}
+        \item[\ ] \texttt{from (}
+        \begin{itemize}[nosep]
+            \item[\ ] \texttt{select }
+            \begin{itemize}[nosep]
+                \item[\ ] \texttt{\textit{idJuego}, }
+                \item[\ ] \texttt{\textit{nombre} }
+            \end{itemize}
+            \item[\ ] \texttt{from \textit{Juego}}
+        \end{itemize}
+        \item[\ ] \texttt{) \textit{j}}
+        \item[\ ] \texttt{join (}
+        \begin{itemize}[nosep]
+            \item[\ ] \texttt{select \textit{idJuego}}
+            \item[\ ] \texttt{from (}
+            \begin{itemize}[nosep]
+                \item[\ ] \texttt{select}
+                \begin{itemize}[nosep]
+                    \item[\ ] \texttt{\textit{idJuego},}
+                    \item[\ ] \texttt{\textit{idmaquina}}
+                \end{itemize}
+                \item \texttt{from \textit{maquina}}
+            \end{itemize}
+            \item[\ ] \texttt{) \textit{m}}
+            \item[\ ] \texttt{join (}
+            \begin{itemize}[nosep]
+                \item[\ ] \texttt{select \textit{idmaquina}}
+                \item[\ ] \texttt{from \textit{partida}}
+            \end{itemize}
+            \item[\ ] \texttt{) \textit{p}}
+            \begin{itemize}[nosep]
+                \item[\ ] \texttt{on \textit{m.idmaquina} = \textit{p.idmaquina}}
+            \end{itemize}
+        \end{itemize}
+        \item[\ ] \texttt{) \textit{juegosConPartida}}
+        \begin{itemize}[nosep]
+            \item[\ ] \texttt{on \textit{j.idjuego} = \textit{juegosConPartida.idjuego}}
+        \end{itemize}
+        \end{itemize}
+    \item[\ ] \texttt{);}
+    \end{itemize}
+
+    La consulta se desarrolla de la forma:
+    \begin{enumerate}
+        \item Se toman las columnas de ID y nombre de la tabla de juegos, y la columna de ID de juego de aquellos registros de la tabla de máquinas donde el estado de la máquina sea \textit{activo}; después, con un \textit{NATURAL JOIN} y un \textit{SELECT}, se tienen el ID y nombre de los juegos que que estén en al menos una máquina activa.
+        \item Se toman los IDs de juego y de máquina de la tabla de máquinas, y los IDs de máquina de la tabla de partidas: al hacer \textit{NATURAL JOIN} y un \textit{SELECT}, se tienen los registros de máquinas que tengan al menos una partida registrada y, al reflejar solamente el ID del juego asociado a la máquina, se tienen todos los juegos que alguna vez hayan registrado alguna partida en una máquina.
+        \item Finalmente, al restar la tabla del segundo paso a la del primero, se tienen el ID y nombre de todos los juegos que estén en al menos una máquina activa, pero que nunca hayan registrado alguna partida en ninguna de sus máquinas.
+    \end{enumerate}
+Antes de cada operación con una tabla, se reflejan solo las columnas de esta última que sean de interés, lo que optimiza la operación al remover los datos que no se utilizan.
+
+\begin{center}
+	\includegraphics[width=0.4\linewidth]{imagenes/SS13.png}
+	\\ Resultado de consulta
+\end{center}

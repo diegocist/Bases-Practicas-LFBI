@@ -1,0 +1,17 @@
+\section*{Consulta III.}
+\addcontentsline{toc}{section}{III.}
+Para conocer todas las máquinas que se encuentran en mantenimiento o fuera de servicio en las diferentes sucursales, se aplicó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{select *}
+    \item[\ ] \texttt{from \textit{Maquina m}}
+    \item[\ ] \texttt{where \textit{m.estadomaquina} = `fuera de servicio'}
+    \begin{itemize}
+        \item[\ ] \texttt{or \textit{m.estadomaquina} = `mantenimiento';}
+    \end{itemize}
+\end{itemize}
+la cual toma todas las máquinas de la base de datos, y las filtra para tomar solo aquellas cuyo estado cumpla con lo que se busca.
+
+\begin{center}
+	\includegraphics[width=0.8\linewidth]{imagenes/SS3.png}
+	\\ Resultado de consulta
+\end{center}

@@ -1,0 +1,48 @@
+\section*{Consulta V.}
+\addcontentsline{toc}{section}{V.}
+Para conocer el RFC, nombre, apellido paterno, apellido materno y horario de trabajo de los cajeros y encargados de premios de todas las sucursales, se aplicó la siguiente consulta:
+
+\begin{itemize}[nosep]
+	\item[\ ] \texttt{select}
+	\begin{itemize}[nosep]
+		\item[\ ] \texttt{\textit{e.rfc},}
+		\item[\ ] \texttt{\textit{e.nombre},}
+		\item[\ ] \texttt{\textit{e.apellidopaterno},}
+		\item[\ ] \texttt{\textit{e.apellidomaterno},}
+		\item[\ ] \texttt{\textit{t.horainicio},}
+		\item[\ ] \texttt{\textit{t.horafin}}
+	\end{itemize}
+	\item[\ ] \texttt{from (}
+	\begin{itemize}[nosep]
+		\item[\ ] \texttt{select}
+		\begin{itemize}[nosep]
+			\item[\ ] \texttt{\textit{curp},}
+			\item[\ ] \texttt{\textit{rfc},}
+			\item[\ ] \texttt{\textit{nombre},}
+			\item[\ ] \texttt{\textit{apellidopaterno},}
+			\item[\ ] \texttt{\textit{apellidomaterno}}
+		\end{itemize}
+		\item[\ ] \texttt{from \textit{empleado}}
+		\begin{itemize}[nosep]
+			\item[\ ] \texttt{where \textit{tipoempleado} = 2}
+			\item[\ ] \texttt{or \textit{tipoempleado} = 3}
+		\end{itemize}
+		\item[\ ] \texttt{) \textit{e}}
+	\end{itemize}
+	\item[\ ] \texttt{join \textit{Trabajar t}}
+	\begin{itemize}[nosep]
+		\item[\ ] \texttt{on \textit{e.curp} = \textit{t.curp};}
+	\end{itemize}
+\end{itemize}
+
+La consulta se desarrolla de la forma:
+\begin{enumerate}
+	\item Se toman las características de los registros de usuario que interesan, junto con el CURP, de la tabla de empleados, y se filtran para tomar solo aquellos registros cuyo tipo de empleado sea 2 ó 3 i.e. cuyo tipo sea cajero o encargado de premios.
+	\item Se realiza un \textit{NATURAL JOIN} entre la tabla anterior y la de tabla de contrataciones, uniéndolas por el CURP para asociar a los empleados filtrados con sus respectivas características de trabajo, siendo estos o cajeros o encargados de premios.
+	\item Finalmente, de la tabla obtenida del \textit{JOIN}, se toman las características de los empleados que se buscan (de la tabla de empleados) junto con sus horarios de trabajo (de la tabla de contrataciones).
+\end{enumerate}
+
+\begin{center}
+	\includegraphics[width=0.8\linewidth]{imagenes/SS5.png}
+	\\ Resultado de consulta
+\end{center}

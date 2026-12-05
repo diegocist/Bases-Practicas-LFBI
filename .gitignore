@@ -68,3 +68,11 @@ nbdist/
 *.local.properties
 application-local.yml
 application-local.properties
+
+# ===== LaTeX =====
+.tex
+.log
+.synctex.gz
+.fdb_latexmk
+.out
+.synctex.gz
