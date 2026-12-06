@@ -1,0 +1,21 @@
+\section*{Consulta VII.}
+\addcontentsline{toc}{section}{VII.}
+Para conocer a todos los clientes que nunca han realizado un canje, se aplicó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{select \textit{c.idcliente, c.nombre, c.apellidopaterno, c.apellidomaterno}}
+    \item[\ ] \texttt{from \textit{cliente c}}
+    \item[\ ] \texttt{where not exists (}
+    \begin{itemize}
+        \item[\ ] \texttt{select 1}
+        \item[\ ] \texttt{from \textit{registrar r}}
+        \item[\ ] \texttt{join \textit{canje k} on \textit{k.idtarjeta} = \textit{r.idtarjeta}}
+        \item[\ ] \texttt{where \textit{r.idcliente} = \textit{c.idcliente}}
+    \end{itemize}
+    \item[\ ] \texttt{);}
+\end{itemize}
+la cual es una subconsulta correlacionada: para cada cliente busca si alguna de sus tarjetas (por medio de \texttt{Registrar}) aparece en la tabla \texttt{Canje}, y solo conserva al cliente cuando no se encontró ningún canje. Los clientes sin tarjeta registrada también aparecen, pues tampoco han realizado canjes.
+
+\begin{center}
+	\includegraphics[width=0.8\linewidth]{imagenes/SS7.png}
+	\\ Resultado de consulta
+\end{center}

@@ -1,0 +1,22 @@
+\section*{Consulta II.}
+\addcontentsline{toc}{section}{II.}
+Para obtener los premios del rango de edad adulto que pertenecen a la categoría de premios medios (el modelo no define esta categoría, por lo que se tomó como criterio que son aquellos que cuestan entre 1000 y 3000 puntos), mostrando su nombre, valor aproximado y puntos necesarios con los nombres \texttt{valor\_monetario} y \texttt{puntos\_requeridos}, se aplicó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{select \textit{p.nombre},}
+    \begin{itemize}
+        \item[\ ] \texttt{\textit{p.valoraproximado} as valor\_monetario,}
+        \item[\ ] \texttt{\textit{p.costopuntos} as puntos\_requeridos}
+    \end{itemize}
+    \item[\ ] \texttt{from \textit{premio p}}
+    \item[\ ] \texttt{where \textit{p.categoriaedad} = `Adulto'}
+    \begin{itemize}
+        \item[\ ] \texttt{and \textit{p.costopuntos} between 1000 and 3000}
+    \end{itemize}
+    \item[\ ] \texttt{order by \textit{p.costopuntos};}
+\end{itemize}
+la cual filtra la tabla \texttt{Premio} para quedarse solo con los premios adultos cuyo costo en puntos está en el rango de la categoría media, renombra las columnas pedidas con \texttt{as} y ordena el resultado de menor a mayor costo en puntos.
+
+\begin{center}
+	\includegraphics[width=0.8\linewidth]{imagenes/SS2.png}
+	\\ Resultado de consulta
+\end{center}

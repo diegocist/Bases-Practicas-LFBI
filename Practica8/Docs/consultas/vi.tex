@@ -1,0 +1,24 @@
+\section*{Consulta VI.}
+\addcontentsline{toc}{section}{VI.}
+Para identificar a los clientes que han realizado al menos una recarga y además al menos un canje de premios, se aplicó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{select \textit{c.idcliente, c.nombre, c.apellidopaterno, c.apellidomaterno}}
+    \item[\ ] \texttt{from \textit{cliente c}}
+    \item[\ ] \texttt{where \textit{c.idcliente} in (}
+    \begin{itemize}
+        \item[\ ] \texttt{select \textit{r.idcliente} from \textit{registrar r}}
+        \item[\ ] \texttt{join \textit{recarga rc} on \textit{rc.idtarjeta} = \textit{r.idtarjeta}}
+    \end{itemize}
+    \item[\ ] \texttt{) and \textit{c.idcliente} in (}
+    \begin{itemize}
+        \item[\ ] \texttt{select \textit{r.idcliente} from \textit{registrar r}}
+        \item[\ ] \texttt{join \textit{canje k} on \textit{k.idtarjeta} = \textit{r.idtarjeta}}
+    \end{itemize}
+    \item[\ ] \texttt{);}
+\end{itemize}
+Las recargas y los canjes se hacen con una tarjeta, y la tabla \texttt{Registrar} relaciona a cada cliente con su tarjeta. Cada subconsulta obtiene los clientes que tienen al menos una recarga (la primera) o al menos un canje (la segunda), y la consulta principal deja solo a los clientes que aparecen en ambos conjuntos. Se usó \texttt{in} en lugar de unir directamente \texttt{Recarga} con \texttt{Canje} para que cada cliente aparezca una sola vez.
+
+\begin{center}
+	\includegraphics[width=0.8\linewidth]{imagenes/SS6.png}
+	\\ Resultado de consulta
+\end{center}
