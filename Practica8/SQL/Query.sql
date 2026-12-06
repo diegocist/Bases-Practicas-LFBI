@@ -1,12 +1,12 @@
 -- Consulta 2.
-select
+SELECT
 		p.nombre,
-		p.valoraproximado as valor_monetario,
-		p.costopuntos as puntos_requeridos
-	from premio p
-	where p.categoriaedad = 'Adulto'
-		and p.costopuntos between 1000 and 3000
-	order by p.costopuntos;
+		p.valoraproximado AS valor_monetario,
+		p.costopuntos AS puntos_requeridos
+	FROM premio p
+	WHERE p.categoriaedad = 'Adulto'
+		AND p.costopuntos BETWEEN 1000 AND 3000
+	ORDER BY p.costopuntos;
 	
 -- Consulta 3.
 select * from Maquina m
@@ -36,38 +36,38 @@ select
 		on e.curp = t.curp;
 
 -- Consulta 6.
-select
+SELECT
 		c.idcliente,
 		c.nombre,
 		c.apellidopaterno,
 		c.apellidomaterno
-	from cliente c
-	where c.idcliente in (
-			select r.idcliente
-			from registrar r
-			join recarga rc
-				on rc.idtarjeta = r.idtarjeta
+	FROM cliente c
+	WHERE c.idcliente IN (
+			SELECT r.idcliente
+			FROM registrar r
+			JOIN recarga rc
+				ON rc.idtarjeta = r.idtarjeta
 		)
-		and c.idcliente in (
-			select r.idcliente
-			from registrar r
-			join canje k
-				on k.idtarjeta = r.idtarjeta
+		AND c.idcliente IN (
+			SELECT r.idcliente
+			FROM registrar r
+			JOIN canje k
+				ON k.idtarjeta = r.idtarjeta
 		);
 
 -- Consulta 7.
-select
+SELECT
 		c.idcliente,
 		c.nombre,
 		c.apellidopaterno,
 		c.apellidomaterno
-	from cliente c
-	where not exists (
-		select 1
-		from registrar r
-		join canje k
-			on k.idtarjeta = r.idtarjeta
-		where r.idcliente = c.idcliente
+	FROM cliente c
+	WHERE NOT EXISTS (
+		SELECT 1
+		FROM registrar r
+		JOIN canje k
+			ON k.idtarjeta = r.idtarjeta
+		WHERE r.idcliente = c.idcliente
 	);
 
 -- Consulta 13.

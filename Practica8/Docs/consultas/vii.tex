@@ -2,14 +2,14 @@
 \addcontentsline{toc}{section}{VII.}
 Para conocer a todos los clientes que nunca han realizado un canje, se aplicó la siguiente consulta:
 \begin{itemize}[nosep]
-    \item[\ ] \texttt{select \textit{c.idcliente, c.nombre, c.apellidopaterno, c.apellidomaterno}}
-    \item[\ ] \texttt{from \textit{cliente c}}
-    \item[\ ] \texttt{where not exists (}
+    \item[\ ] \texttt{SELECT \textit{c.idcliente, c.nombre, c.apellidopaterno, c.apellidomaterno}}
+    \item[\ ] \texttt{FROM \textit{cliente c}}
+    \item[\ ] \texttt{WHERE NOT EXISTS (}
     \begin{itemize}
-        \item[\ ] \texttt{select 1}
-        \item[\ ] \texttt{from \textit{registrar r}}
-        \item[\ ] \texttt{join \textit{canje k} on \textit{k.idtarjeta} = \textit{r.idtarjeta}}
-        \item[\ ] \texttt{where \textit{r.idcliente} = \textit{c.idcliente}}
+        \item[\ ] \texttt{SELECT 1}
+        \item[\ ] \texttt{FROM \textit{registrar r}}
+        \item[\ ] \texttt{JOIN \textit{canje k} ON \textit{k.idtarjeta} = \textit{r.idtarjeta}}
+        \item[\ ] \texttt{WHERE \textit{r.idcliente} = \textit{c.idcliente}}
     \end{itemize}
     \item[\ ] \texttt{);}
 \end{itemize}
