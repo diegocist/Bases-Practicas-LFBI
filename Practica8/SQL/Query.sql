@@ -82,6 +82,19 @@ SELECT SUM(Monto) AS total_dinero_noviembre_2026
 FROM Recarga
 WHERE Fecha BETWEEN '2026-11-01' AND '2026-11-30';
 
+-- Para llegar a los registros mínimos que pide la consulta 11, se insertan los siguientes premios y canjes asociados a esos mismos.
+-- 1. Nuevos premios
+INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Mechanical Gaming Keyboard','Adulto',1450.00,3200);
+INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Plush Bear Toy','Infantil',320.50,850);
+INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Insulated Stainless Tumbler','Todas',480.00,1200);
+INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Retro Arcade Mini Console','Juvenil',890.00,2100);
+
+-- 2. Canjes asociados a esos mismos IDs (151 al 154)
+INSERT INTO Incluir(idCanje,idPremio,Cantidad) VALUES (1,151,15);
+INSERT INTO Incluir(idCanje,idPremio,Cantidad) VALUES (1,152,14);
+INSERT INTO Incluir(idCanje,idPremio,Cantidad) VALUES (1,153,12);
+INSERT INTO Incluir(idCanje,idPremio,Cantidad) VALUES (1,154,10);
+
 -- Consulta 11.
 SELECT p.Nombre,
        p.CategoriaEdad AS Categoria,
