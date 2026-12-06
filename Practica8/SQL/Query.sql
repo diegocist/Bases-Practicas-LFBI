@@ -1,3 +1,10 @@
+-- Consulta 1.
+SELECT idJuego, Nombre, Costo, Categoria
+FROM Juego
+WHERE Categoria IN (2, 3)
+	AND Costo <= 30
+ORDER BY Costo ASC, Nombre ASC;
+
 -- Consulta 2.
 SELECT
 		p.nombre,
@@ -69,6 +76,21 @@ SELECT
 			ON k.idtarjeta = r.idtarjeta
 		WHERE r.idcliente = c.idcliente
 	);
+
+-- Consulta 10.
+SELECT SUM(Monto) AS total_dinero_noviembre_2026
+FROM Recarga
+WHERE Fecha BETWEEN '2026-11-01' AND '2026-11-30';
+
+-- Consulta 11.
+SELECT p.Nombre,
+       p.CategoriaEdad AS Categoria,
+       SUM(i.Cantidad) AS unidades_canjeadas
+FROM Premio AS p
+INNER JOIN Incluir AS i ON p.idPremio = i.idPremio
+GROUP BY p.idPremio, p.Nombre, p.CategoriaEdad
+HAVING SUM(i.Cantidad) >= 10
+ORDER BY unidades_canjeadas DESC;
 
 -- Consulta 13.
 select *
