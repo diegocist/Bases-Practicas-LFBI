@@ -77,6 +77,34 @@ SELECT
 		WHERE r.idcliente = c.idcliente
 	);
 
+-- Consulta 8.
+SELECT
+		s.idsucursal,
+		s.nombre,
+		(
+			SELECT COUNT(*)
+			FROM maquina m
+			WHERE m.idsucursal = s.idsucursal
+				AND m.estadomaquina = 'activo'
+		) AS maquinas_activas
+	FROM sucursal s
+	ORDER BY s.idsucursal;
+
+-- Consulta 9.
+SELECT
+		j.nombre,
+		j.categoria AS tipo_juego,
+		MIN(p.puntosobtenidos) AS puntos_minimos,
+		MAX(p.puntosobtenidos) AS puntos_maximos,
+		AVG(p.puntosobtenidos) AS promedio_puntos
+	FROM juego j
+	JOIN maquina m
+		ON m.idjuego = j.idjuego
+	JOIN partida p
+		ON p.idmaquina = m.idmaquina
+	GROUP BY j.idjuego, j.nombre, j.categoria
+	ORDER BY promedio_puntos DESC;
+
 -- Consulta 10.
 SELECT SUM(Monto) AS total_dinero_noviembre_2026
 FROM Recarga
