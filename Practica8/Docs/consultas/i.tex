@@ -1,0 +1,18 @@
+\section*{Consulta I.}
+\addcontentsline{toc}{section}{I.}
+Para obtener todos los juegos de ritmo y velocidad cuyo costo sea menor o igual a $\$30\text{ MXN}$, ordenados de menor a mayor costo y desempatando alfabéticamente por nombre, se planteó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{SELECT \textit{idJuego}, \textit{Nombre}, \textit{Costo}, \textit{Categoria}}
+    \item[\ ] \texttt{FROM \textit{Juego}}
+    \item[\ ] \texttt{WHERE \textit{Categoria} IN (2, 3)}
+    \begin{itemize}
+        \item[\ ] \texttt{AND \textit{Costo} <= 30}
+    \end{itemize}
+    \item[\ ] \texttt{ORDER BY \textit{Costo} ASC, \textit{Nombre} ASC;}
+\end{itemize}
+Veamos cómo opera esta consulta sobre la relación \texttt{Juego}. De acuerdo con la definición de nuestro DDL, el atributo \texttt{Categoria} es un entero restringido al intervalo $[0, 3]$ que codifica las categorías \textit{Disparos} ($0$), \textit{Destreza} ($1$), \textit{Ritmo} ($2$) y \textit{Velocidad} ($3$). Por ello, en la cláusula \texttt{WHERE} utilizamos el operador \texttt{IN (2, 3)} para conservar únicamente los juegos de ritmo y velocidad sin necesidad de realizar combinaciones con sus tablas subtipo, junto con la condición \texttt{Costo <= 30} para filtrar por el precio máximo solicitado. Finalmente, mediante \texttt{ORDER BY Costo ASC, Nombre ASC}, el resultado se ordena de forma ascendente primero por el costo del juego y, en caso de empate, por su nombre.
+
+\begin{center}
+	\includegraphics[width=1\linewidth]{imagenes/SS1.png}
+	\\ Resultado de consulta
+\end{center}

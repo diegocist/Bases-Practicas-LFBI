@@ -1,0 +1,16 @@
+\section*{Consulta X.}
+\addcontentsline{toc}{section}{X.}
+Para calcular el dinero total obtenido mediante las recargas realizadas durante el mes de noviembre de 2026, se aplicó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{SELECT SUM(\textit{Monto}) AS \textit{total\_dinero\_noviembre\_2026}}
+    \item[\ ] \texttt{FROM \textit{Recarga}}
+    \item[\ ] \texttt{WHERE \textit{Fecha} BETWEEN '2026-11-01' AND '2026-11-30';}
+\end{itemize}
+La consulta toma los registros de la tabla \texttt{Recarga} y filtra mediante \texttt{WHERE} aquellas transacciones cuya \texttt{Fecha} se encuentra dentro del intervalo cerrado del 1 al 30 de noviembre de 2026. Posteriormente, se aplica la función de agregación \texttt{SUM(Monto)} sobre el atributo numérico \texttt{Monto} (\texttt{DECIMAL(10,2)}) para sumar la totalidad del dinero recargado en dicho periodo, renombrando la columna resultante como \texttt{total\_dinero\_noviembre\_2026}.
+
+Notemos que esta consulta regresa únicamente \textbf{1 registro} (en lugar de al menos 5 registros como se solicita de manera general en la práctica). Esto se debe a que se pide calcular el monto total global del mes sin desglosarlo por sucursal, día o método de pago; al utilizar una función de agregación (\texttt{SUM}) sin una cláusula \texttt{GROUP BY}, en SQL todas las tuplas son reducidas en una sola fila con el valor acumulado, por lo que es imposible obtener más de una tupla como resultado, precisamente se busca el dinero total obtenido, que representa un solo valor.
+
+\begin{center}
+	\includegraphics[width=1\linewidth]{imagenes/SS10.png}
+	\\ Resultado de consulta
+\end{center}

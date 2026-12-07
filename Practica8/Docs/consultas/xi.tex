@@ -1,0 +1,23 @@
+\section*{Consulta XI.}
+\addcontentsline{toc}{section}{XI.}
+Para obtener los premios con mayor demanda entre los clientes considerando todas las sucursales —mostrando su nombre, categoría y cantidad de unidades canjeadas, únicamente para aquellos premios de los cuales se hayan canjeado al menos 10 unidades y ordenados de mayor a menor demanda—, se planteó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{SELECT \textit{p.Nombre},}
+    \begin{itemize}
+        \item[\ ] \texttt{\textit{p.CategoriaEdad} AS \textit{Categoria},}
+        \item[\ ] \texttt{SUM(\textit{i.Cantidad}) AS \textit{unidades\_canjeadas}}
+    \end{itemize}
+    \item[\ ] \texttt{FROM \textit{Premio} AS \textit{p}}
+    \item[\ ] \texttt{INNER JOIN \textit{Incluir} AS \textit{i} ON \textit{p.idPremio} = \textit{i.idPremio}}
+    \item[\ ] \texttt{GROUP BY \textit{p.idPremio}, \textit{p.Nombre}, \textit{p.CategoriaEdad}}
+    \item[\ ] \texttt{HAVING SUM(\textit{i.Cantidad}) >= 10}
+    \item[\ ] \texttt{ORDER BY \textit{unidades\_canjeadas} DESC;}
+\end{itemize}
+La consulta combina \texttt{Premio} e \texttt{Incluir} mediante \texttt{idPremio}, agrupa por premio para sumar el total de unidades canjeadas con \texttt{SUM(i.Cantidad)}, filtra con \texttt{HAVING} los grupos con al menos 10 unidades y ordena de mayor a menor.
+
+Con el poblamiento original de 150 premios en \texttt{DML.sql}, únicamente 2 premios alcanzaban el umbral de 10 unidades canjeadas. Para cumplir con el mínimo de 5 registros solicitados sin modificar las tablas pobladas por mis compañeros en \texttt{DML.sql}, y con autorización del profesor de laboratorio, se insertaron directamente en \texttt{Query.sql} (antes de ejecutar la consulta) 4 nuevos premios (IDs 151 al 154) junto con sus respectivos canjes en \texttt{Incluir} (cantidades entre 10 y 15 unidades), obteniendo finalmente 6 registros.
+
+\begin{center}
+	\includegraphics[width=1\linewidth]{imagenes/SS11.png}
+	\\ Resultado de consulta
+\end{center}
