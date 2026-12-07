@@ -1,0 +1,26 @@
+\section*{Consulta VIII.}
+\addcontentsline{toc}{section}{VIII.}
+Para conocer cuántas máquinas activas tiene cada sucursal, se aplicó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{SELECT \textit{s.idsucursal, s.nombre,}}
+    \begin{itemize}
+        \item[\ ] \texttt{(}
+        \item[\ ] \texttt{\quad SELECT COUNT(*)}
+        \item[\ ] \texttt{\quad FROM \textit{maquina m}}
+        \item[\ ] \texttt{\quad WHERE \textit{m.idsucursal} = \textit{s.idsucursal}}
+        \item[\ ] \texttt{\quad\quad AND \textit{m.estadomaquina} = \textquotesingle activo\textquotesingle}
+        \item[\ ] \texttt{) AS \textit{maquinas\_activas}}
+    \end{itemize}
+    \item[\ ] \texttt{FROM \textit{sucursal s}}
+    \item[\ ] \texttt{ORDER BY \textit{s.idsucursal};}
+\end{itemize}
+En esta consulta ee realiza  una subconsulta escalar correlacionada dentro del \texttt{SELECT} que:
+    \begin{itemize}
+        \item Para cada sucursal cuenta las máquinas que tienen con estado \texttt{activo}.
+        \item Las sucursales sin máquinas activasaparecen con un conteo de cero. 
+    \end{itemize}
+El resultado se ordena por idsucursal.
+\begin{center}
+	\includegraphics[width=0.8\linewidth]{imagenes/SS8.png}
+	\\ Resultado de consulta
+\end{center}

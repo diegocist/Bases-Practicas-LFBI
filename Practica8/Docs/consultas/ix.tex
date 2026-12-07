@@ -1,0 +1,24 @@
+\section*{Consulta IX.}
+\addcontentsline{toc}{section}{IX.}
+Para obtener el rendimiento de los jugadores en los diferentes juegos, se aplicó la siguiente consulta:
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{SELECT \textit{j.nombre, j.categoria} AS \textit{tipo\_juego},}
+    \begin{itemize}
+        \item[\ ] \texttt{MIN(\textit{p.puntosobtenidos}) AS \textit{puntos\_minimos},}
+        \item[\ ] \texttt{MAX(\textit{p.puntosobtenidos}) AS \textit{puntos\_maximos},}
+        \item[\ ] \texttt{AVG(\textit{p.puntosobtenidos}) AS \textit{promedio\_puntos}}
+    \end{itemize}
+    \item[\ ] \texttt{FROM \textit{juego j}}
+    \item[\ ] \texttt{JOIN \textit{maquina m} ON \textit{m.idjuego} = \textit{j.idjuego}}
+    \item[\ ] \texttt{JOIN \textit{partida p} ON \textit{p.idmaquina} = \textit{m.idmaquina}}
+    \item[\ ] \texttt{GROUP BY \textit{j.idjuego, j.nombre, j.categoria}}
+    \item[\ ] \texttt{ORDER BY \textit{promedio\_puntos} DESC;}
+\end{itemize}
+Combina las tablas \texttt{Juego}, \texttt{Maquina} y \texttt{Partida}, y agrupa por juego para calcular los puntos obtenidos en las partidas de todas sus máquinas con las funciones de agregación (\texttt{MIN}, \texttt{MAX} y \texttt{AVG}).
+
+Al usar \texttt{JOIN}, solo aparecen los juegos que tienen al menos una partida registrada. 
+
+\begin{center}
+	\includegraphics[width=0.8\linewidth]{imagenes/SS9.png}
+	\\ Resultado de consulta
+\end{center}

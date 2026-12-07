@@ -102,7 +102,7 @@ SELECT
 -- Consulta 9.
 SELECT
 		j.nombre,
-		j.categoria AS tipo_juego,
+		j.categoria,
 		MIN(p.puntosobtenidos) AS puntos_minimos,
 		MAX(p.puntosobtenidos) AS puntos_maximos,
 		AVG(p.puntosobtenidos) AS promedio_puntos
