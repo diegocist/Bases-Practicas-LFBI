@@ -4527,7 +4527,7 @@ INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('MVII840912MYVHRY57','shunte3@ph
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('DLDI157811KIRWGD36','hmundye4@discovery.com');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('MUAP593582JWAGYU50','ssollande5@blogspot.com');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('PAVG279364PSJQSLF7','nlandeauxe6@earthlink.net');
-INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('BUZD542693AASXOSP3','acadwaladre7@plala.or.jp');
+INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('BUZD542693AASXOSP3','acadwaladre7@plala.OR.jp');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('NZPM997537XAPKAF54','hsandye8@cargocollective.com');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('RFMU598972JOZDIA05','asappsone9@unesco.org');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('EBNF654504QFOMUT34','arowlyea@goodreads.com');
@@ -4759,7 +4759,7 @@ INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('XVRB531931THNQKW93','tdabnerkj@
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('MQJF135112BRUVNDD9','tsaphirkk@usa.gov');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('ACGM656044MKHNEF63','kscophamkl@loc.gov');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('EYCS588893SFGSUW26','candreacciokm@imdb.com');
-INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('UUVM646517NBTUKG60','reverwinkn@plala.or.jp');
+INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('UUVM646517NBTUKG60','reverwinkn@plala.OR.jp');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('KABL886922YPQHQO00','ebondko@friendfeed.com');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('IAML292247BPLIAB33','adiverskp@digg.com');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('GBQC252755GCBYUS09','zkelmerekq@fotki.com');
@@ -4818,7 +4818,7 @@ INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('MDHS256058CDJBGMV4','ncaulierm6
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('JHUD293744WBMELLJ1','hgallegosm7@nymag.com');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('HYBN505727KSCPFVN4','rhinnerkm8@wufoo.com');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('JVSJ368573SNVMDS03','gbittlestonem9@alexa.com');
-INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('BZDJ546214WSXZWBI1','jvanderstraatenma@plala.or.jp');
+INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('BZDJ546214WSXZWBI1','jvanderstraatenma@plala.OR.jp');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('PMZV083649VHKCHYU5','dlawiemb@constantcontact.com');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('ZUOI022325LTWVHT18','mbeedommc@wordpress.com');
 INSERT INTO CorreoEmpleado(CURP,Correo) VALUES ('CLWU336664LZVJIQL8','beademd@newyorker.com');
@@ -6042,7 +6042,7 @@ INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Ma
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Vegan Tacos','Adulto',1501.37,4703);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Plant-Based Protein Bars','Todas',1518.44,3608);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Linen Trousers','Adulto',1394.44,1732);
-INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Chilli Lime Corn on the Cob','Infantil',1106.56,1962);
+INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Chilli Lime Corn ON the Cob','Infantil',1106.56,1962);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Multi-Purpose Plant Care Tool','Juvenil',231.66,3415);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Bird Feeder','Adulto',1376.09,1141);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Buffalo Style Cauliflower Bites','Todas',1712.56,2537);
@@ -6100,7 +6100,7 @@ INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('BB
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Vanilla Protein Powder','Juvenil',451.4,3341);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Mango Chili Salsa','Adulto',1748.31,2066);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Pumpkin Puree','Infantil',325.48,3771);
-INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Chilli Lime Corn on the Cob','Infantil',402.45,4573);
+INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Chilli Lime Corn ON the Cob','Infantil',402.45,4573);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Chili Powder','Adulto',1699.46,2631);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Wireless Charging Station','Todas',1813.48,1516);
 INSERT INTO Premio(Nombre,CategoriaEdad,ValorAproximado,CostoPuntos) VALUES ('Beef Sirloin Steak','Infantil',156.97,4967);

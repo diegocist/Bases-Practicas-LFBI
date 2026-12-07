@@ -2,74 +2,74 @@
 \addcontentsline{toc}{section}{XIII.}
 Para identificar todos los juegos que estén en al menos una máquina activa, pero que nunca hayan registrado alguna partida en ninguna de sus máquinas, se aplicó la siguiente consulta:
 \begin{itemize}[nosep]
-    \item[\ ] \texttt{select}
+    \item[\ ] \texttt{SELECT}
     \begin{itemize}[nosep]
         \item[\ ] \texttt{\textit{j.idjuego},}
         \item[\ ] \texttt{\textit{j.nombre}}
     \end{itemize}
-    \item[\ ] \texttt{from (}
+    \item[\ ] \texttt{FROM (}
     \begin{itemize}[nosep]
-        \item[\ ] \texttt{select }
+        \item[\ ] \texttt{SELECT }
         \begin{itemize}[nosep]
             \item[\ ] \texttt{\textit{idJuego}, }
             \item[\ ] \texttt{\textit{nombre}}
         \end{itemize} 
-        \item[\ ] \texttt{from \textit{Juego}}
+        \item[\ ] \texttt{FROM \textit{Juego}}
     \end{itemize}
     \item[\ ] \texttt{) \textit{j}}
-    \item[\ ] \texttt{join (}
+    \item[\ ] \texttt{JOIN (}
     \begin{itemize}[nosep]
-        \item[\ ] \texttt{select \textit{idjuego}}
-        \item[\ ] \texttt{from \textit{maquina}}
-        \item[\ ] \texttt{where \textit{estadomaquina} = `activo'}
+        \item[\ ] \texttt{SELECT \textit{idjuego}}
+        \item[\ ] \texttt{FROM \textit{maquina}}
+        \item[\ ] \texttt{WHERE \textit{estadomaquina} = `activo'}
     \end{itemize}
     \item[\ ] \texttt{) \textit{juegosMaqActiva}}
     \begin{itemize}[nosep]
-        \item[\ ] \texttt{on \textit{j.idjuego} = \textit{juegosMaqActiva.idjuego}}
+        \item[\ ] \texttt{ON \textit{j.idjuego} = \textit{juegosMaqActiva.idjuego}}
     \end{itemize}
     \item[\ ] \texttt{except (}
     \begin{itemize}[nosep]
-        \item[\ ] \texttt{select}
+        \item[\ ] \texttt{SELECT}
         \begin{itemize}[nosep]
             \item[\ ] \texttt{\textit{j.idjuego},}
             \item[\ ] \texttt{\textit{j.nombre}}
         \end{itemize}
-        \item[\ ] \texttt{from (}
+        \item[\ ] \texttt{FROM (}
         \begin{itemize}[nosep]
-            \item[\ ] \texttt{select }
+            \item[\ ] \texttt{SELECT }
             \begin{itemize}[nosep]
                 \item[\ ] \texttt{\textit{idJuego}, }
                 \item[\ ] \texttt{\textit{nombre} }
             \end{itemize}
-            \item[\ ] \texttt{from \textit{Juego}}
+            \item[\ ] \texttt{FROM \textit{Juego}}
         \end{itemize}
         \item[\ ] \texttt{) \textit{j}}
-        \item[\ ] \texttt{join (}
+        \item[\ ] \texttt{JOIN (}
         \begin{itemize}[nosep]
-            \item[\ ] \texttt{select \textit{idJuego}}
-            \item[\ ] \texttt{from (}
+            \item[\ ] \texttt{SELECT \textit{idJuego}}
+            \item[\ ] \texttt{FROM (}
             \begin{itemize}[nosep]
-                \item[\ ] \texttt{select}
+                \item[\ ] \texttt{SELECT}
                 \begin{itemize}[nosep]
                     \item[\ ] \texttt{\textit{idJuego},}
                     \item[\ ] \texttt{\textit{idmaquina}}
                 \end{itemize}
-                \item \texttt{from \textit{maquina}}
+                \item \texttt{FROM \textit{maquina}}
             \end{itemize}
             \item[\ ] \texttt{) \textit{m}}
-            \item[\ ] \texttt{join (}
+            \item[\ ] \texttt{JOIN (}
             \begin{itemize}[nosep]
-                \item[\ ] \texttt{select \textit{idmaquina}}
-                \item[\ ] \texttt{from \textit{partida}}
+                \item[\ ] \texttt{SELECT \textit{idmaquina}}
+                \item[\ ] \texttt{FROM \textit{partida}}
             \end{itemize}
             \item[\ ] \texttt{) \textit{p}}
             \begin{itemize}[nosep]
-                \item[\ ] \texttt{on \textit{m.idmaquina} = \textit{p.idmaquina}}
+                \item[\ ] \texttt{ON \textit{m.idmaquina} = \textit{p.idmaquina}}
             \end{itemize}
         \end{itemize}
         \item[\ ] \texttt{) \textit{juegosConPartida}}
         \begin{itemize}[nosep]
-            \item[\ ] \texttt{on \textit{j.idjuego} = \textit{juegosConPartida.idjuego}}
+            \item[\ ] \texttt{ON \textit{j.idjuego} = \textit{juegosConPartida.idjuego}}
         \end{itemize}
         \end{itemize}
     \item[\ ] \texttt{);}

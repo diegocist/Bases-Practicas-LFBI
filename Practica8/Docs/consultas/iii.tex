@@ -2,11 +2,11 @@
 \addcontentsline{toc}{section}{III.}
 Para conocer todas las máquinas que se encuentran en mantenimiento o fuera de servicio en las diferentes sucursales, se aplicó la siguiente consulta:
 \begin{itemize}[nosep]
-    \item[\ ] \texttt{select *}
-    \item[\ ] \texttt{from \textit{Maquina m}}
-    \item[\ ] \texttt{where \textit{m.estadomaquina} = `fuera de servicio'}
+    \item[\ ] \texttt{SELECT *}
+    \item[\ ] \texttt{FROM \textit{Maquina m}}
+    \item[\ ] \texttt{WHERE \textit{m.estadomaquina} = `fuera de servicio'}
     \begin{itemize}
-        \item[\ ] \texttt{or \textit{m.estadomaquina} = `mantenimiento';}
+        \item[\ ] \texttt{OR \textit{m.estadomaquina} = `mantenimiento';}
     \end{itemize}
 \end{itemize}
 la cual toma todas las máquinas de la base de datos, y las filtra para tomar solo aquellas cuyo estado cumpla con lo que se busca.

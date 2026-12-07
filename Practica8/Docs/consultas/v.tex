@@ -3,7 +3,7 @@
 Para conocer el RFC, nombre, apellido paterno, apellido materno y horario de trabajo de los cajeros y encargados de premios de todas las sucursales, se aplicó la siguiente consulta:
 
 \begin{itemize}[nosep]
-	\item[\ ] \texttt{select}
+	\item[\ ] \texttt{SELECT}
 	\begin{itemize}[nosep]
 		\item[\ ] \texttt{\textit{e.rfc},}
 		\item[\ ] \texttt{\textit{e.nombre},}
@@ -12,9 +12,9 @@ Para conocer el RFC, nombre, apellido paterno, apellido materno y horario de tra
 		\item[\ ] \texttt{\textit{t.horainicio},}
 		\item[\ ] \texttt{\textit{t.horafin}}
 	\end{itemize}
-	\item[\ ] \texttt{from (}
+	\item[\ ] \texttt{FROM (}
 	\begin{itemize}[nosep]
-		\item[\ ] \texttt{select}
+		\item[\ ] \texttt{SELECT}
 		\begin{itemize}[nosep]
 			\item[\ ] \texttt{\textit{curp},}
 			\item[\ ] \texttt{\textit{rfc},}
@@ -22,16 +22,16 @@ Para conocer el RFC, nombre, apellido paterno, apellido materno y horario de tra
 			\item[\ ] \texttt{\textit{apellidopaterno},}
 			\item[\ ] \texttt{\textit{apellidomaterno}}
 		\end{itemize}
-		\item[\ ] \texttt{from \textit{empleado}}
+		\item[\ ] \texttt{FROM \textit{empleado}}
 		\begin{itemize}[nosep]
-			\item[\ ] \texttt{where \textit{tipoempleado} = 2}
-			\item[\ ] \texttt{or \textit{tipoempleado} = 3}
+			\item[\ ] \texttt{WHERE \textit{tipoempleado} = 2}
+			\item[\ ] \texttt{OR \textit{tipoempleado} = 3}
 		\end{itemize}
 		\item[\ ] \texttt{) \textit{e}}
 	\end{itemize}
-	\item[\ ] \texttt{join \textit{Trabajar t}}
+	\item[\ ] \texttt{JOIN \textit{Trabajar t}}
 	\begin{itemize}[nosep]
-		\item[\ ] \texttt{on \textit{e.curp} = \textit{t.curp};}
+		\item[\ ] \texttt{ON \textit{e.curp} = \textit{t.curp};}
 	\end{itemize}
 \end{itemize}
 

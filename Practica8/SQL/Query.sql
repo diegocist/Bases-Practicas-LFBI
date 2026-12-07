@@ -16,31 +16,31 @@ SELECT
 	ORDER BY p.costopuntos;
 	
 -- Consulta 3.
-select * from Maquina m
-	where m.estadomaquina = 'fuera de servicio'
-	or m.estadomaquina = 'mantenimiento';
+SELECT * FROM Maquina m
+	WHERE m.estadomaquina = 'fuera de servicio'
+	OR m.estadomaquina = 'mantenimiento';
 
 -- Consulta 5.
-select
+SELECT
 		e.rfc,
 		e.nombre,
 		e.apellidopaterno,
 		e.apellidomaterno,
 		t.horainicio,
 		t.horafin
-	from (
-		select
+	FROM (
+		SELECT
 			curp,
 			rfc,
 			nombre,
 			apellidopaterno, 
 			apellidomaterno
-		from empleado
-			where tipoempleado = 2
-			or tipoempleado = 3
+		FROM empleado
+			WHERE tipoempleado = 2
+			OR tipoempleado = 3
 		) e
-	join Trabajar t
-		on e.curp = t.curp;
+	JOIN Trabajar t
+		ON e.curp = t.curp;
 
 -- Consulta 6.
 SELECT
@@ -106,40 +106,40 @@ HAVING SUM(i.Cantidad) >= 10
 ORDER BY unidades_canjeadas DESC;
 
 -- Consulta 13.
-select *
-from (
-	select 
+SELECT *
+FROM (
+	SELECT 
 		idJuego, 
 		nombre 
-	from Juego
+	FROM Juego
 ) j
-join (
-	select idjuego
-	from maquina
-	where estadomaquina = 'activo'
+JOIN (
+	SELECT idjuego
+	FROM maquina
+	WHERE estadomaquina = 'activo'
 ) juegosMaqActiva
-	on j.idjuego = juegosMaqActiva.idjuego
+	ON j.idjuego = juegosMaqActiva.idjuego
 except (
-	select *
-	from (
-		select 
+	SELECT *
+	FROM (
+		SELECT 
 			idJuego, 
 			nombre 
-		from Juego
+		FROM Juego
 	) j
-	join (
-		select idJuego
-		from (
-			select
+	JOIN (
+		SELECT idJuego
+		FROM (
+			SELECT
 				idJuego,
 				idmaquina
-			from maquina
+			FROM maquina
 		) m
-		join (
-			select idmaquina
-			from partida
+		JOIN (
+			SELECT idmaquina
+			FROM partida
 		) p
-			on m.idmaquina = p.idmaquina
+			ON m.idmaquina = p.idmaquina
 	) juegosConPartida
-		on j.idjuego = juegosConPartida.idjuego
+		ON j.idjuego = juegosConPartida.idjuego
 );
