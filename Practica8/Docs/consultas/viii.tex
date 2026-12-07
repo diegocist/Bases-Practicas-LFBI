@@ -14,7 +14,7 @@ Para conocer cuántas máquinas activas tiene cada sucursal, se aplicó la sigui
     \item[\ ] \texttt{FROM \textit{sucursal s}}
     \item[\ ] \texttt{ORDER BY \textit{s.idsucursal};}
 \end{itemize}
-En esta consulta ee realiza  una subconsulta escalar correlacionada dentro del \texttt{SELECT} que:
+En esta consulta se realiza  una subconsulta escalar correlacionada dentro del \texttt{SELECT} que:
     \begin{itemize}
         \item Para cada sucursal cuenta las máquinas que tienen con estado \texttt{activo}.
         \item Las sucursales sin máquinas activasaparecen con un conteo de cero. 
