@@ -1,0 +1,41 @@
+\addcontentsline{toc}{section}{XIII.}
+
+\newpage
+
+\section*{Consulta XII.}
+Para identificar a los empleados cuyo salario sea superior al salario promedio de todos los empleados en PuellaGame, se utilizó la siguiente consulta.
+
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{select *}
+    \item[\ ] \texttt{from \textit{empleado} as \textit{e}}
+    \item[\ ] \texttt{where \textit{e.CURP} in (}
+    \begin{itemize}[nosep]
+        \item[\ ] \texttt{select \textit{t.CURP}}
+        \item[\ ] \texttt{from \textit{Trabajar} as \textit{t}}
+        \item[\ ] \texttt{where \textit{t.salario} > (}
+        \begin{itemize}[nosep]
+            \item[\ ] \texttt{select avg(\textit{salario})}
+            \item[\ ] \texttt{from \textit{Trabajar}}
+        \end{itemize}
+        \item[\ ] \texttt{)}
+    \end{itemize}
+    \item[\ ] \texttt{);}
+\end{itemize}
+
+Para desarrollar esta consulta mediante subconsultas, se aplicó lo siguiente.
+\begin{enumerate}
+    \item Primero obtenemos los CURP de los trabajadores que cumplen con la condición de tener un salario mayor al promedio. Para lo anterior, se desarrolló una subconsulta que a su vez funciona mediante otra subconsulta para operar con los datos de la tabla Trabajar y filtrar los datos.
+    \begin{itemize}
+        \item Primero se desarrolló una subconsulta para tomar el CURP de los trabajadores con salario mayor al promedio.
+        \item Para conocer el dato de los salarios promedio en el paso anterior, se aplicó otra subconsulta escalar que devuelve el promedio de los salarios.
+    \end{itemize}
+    \item De este modo, mediante la subconsulta anterior, se obtuvo una lista con todos los CURP de los empleados con salario mayor al promedio y bastó con extraer únicamente la información de los empleados en la tabla empleado que tienen un CURP dentro de esta lista.
+\end{enumerate}
+
+
+\begin{center}
+  \includegraphics[width=.8\linewidth]{imagenes/XII.png}
+  \\ Resultado de consulta
+\end{center}
+
+\newpage

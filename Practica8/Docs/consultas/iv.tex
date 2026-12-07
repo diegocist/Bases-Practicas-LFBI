@@ -1,0 +1,38 @@
+\addcontentsline{toc}{section}{XIII.}
+\newpage
+\section*{Consulta IV.}
+
+Para obtener el inventario de premios de todas las sucursales, incluyendo a las que no tienen premios registrados en el inventario, se aplicó la siguiente consulta.
+
+\begin{itemize}[nosep]
+    \item[\ ] \texttt{SELECT}
+    \begin{itemize}[nosep]
+        \item[\ ] \texttt{\textit{s.Nombre},}
+        \item[\ ] \texttt{\textit{p.Nombre},}
+        \item[\ ] \texttt{\textit{a.CantidadRecibida}}
+    \end{itemize}
+    \item[\ ] \texttt{FROM \textit{Sucursal} \textit{s}}
+    \item[\ ] \texttt{LEFT JOIN \textit{Almacenamiento} \textit{a}}
+    \begin{itemize}[nosep]
+        \item[\ ] \texttt{ON \textit{s.idSucursal} = \textit{a.idSucursal}}
+    \end{itemize}
+    \item[\ ] \texttt{LEFT JOIN \textit{Premio} \textit{p}}
+    \begin{itemize}[nosep]
+        \item[\ ] \texttt{ON \textit{a.idPremio} = \textit{p.idPremio}}
+    \end{itemize}
+    \item[\ ] \texttt{ORDER BY \textit{s.Nombre};}
+\end{itemize}
+En esta consulta:
+\begin{enumerate}
+    \item En primer lugar, para hacer el inventario, se decidió mostrar el premio y la cantidad que hay por cada sucursal, por lo que se seleccionaron dichos atributos mediante un SELECT.
+    \item Para obtener los datos necesarios para el inventario se usaron dos LEFT JOIN, uno para enlazar las tablas sucursal y almacenamiento en cuanto al idsucursal y otro para unir el resultado anterior con la tabla premio en cuanto al atributo idpremio. Lo anterior con el objetivo de mostrar a todas las sucursales al menos una vez y cumplir con el requisito de mostrarlas aunque no tuvieran premios registrados, en donde se muestra el valor de \texttt{NULL}.
+    \item Finalmente, se decidió ordenar el resultado de la consulta en cuanto al nombre de las sucursales, con el objetivo de que las sucursales con más de un premio aparecieran inmediatas en el resultado.
+\end{enumerate}
+
+
+\begin{center}
+  \includegraphics[width=1\linewidth]{imagenes/IV.png}
+  	\\ Resultado de consulta
+\end{center}
+
+\newpage
