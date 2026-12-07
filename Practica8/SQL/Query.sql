@@ -20,6 +20,15 @@ SELECT * FROM Maquina m
 	WHERE m.estadomaquina = 'fuera de servicio'
 	OR m.estadomaquina = 'mantenimiento';
 
+-- Consulta 4.
+SELECT s.Nombre,
+	p.Nombre, 
+	a.CantidadRecibida
+FROM Sucursal s
+LEFT JOIN Almacenamiento a ON s.idSucursal = a.idSucursal
+LEFT JOIN Premio p ON a.idPremio = p.idPremio
+ORDER BY s.Nombre;
+
 -- Consulta 5.
 SELECT
 		e.rfc,
@@ -132,6 +141,11 @@ INNER JOIN Incluir AS i ON p.idPremio = i.idPremio
 GROUP BY p.idPremio, p.Nombre, p.CategoriaEdad
 HAVING SUM(i.Cantidad) >= 10
 ORDER BY unidades_canjeadas DESC;
+
+-- Consulta 12.
+select * from empleado as e 
+where e.CURP in (select t.CURP From Trabajar as t 
+      	     	where t.salario > (select avg(salario) from Trabajar));
 
 -- Consulta 13.
 SELECT *
