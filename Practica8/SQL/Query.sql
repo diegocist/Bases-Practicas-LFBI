@@ -143,12 +143,14 @@ HAVING SUM(i.Cantidad) >= 10
 ORDER BY unidades_canjeadas DESC;
 
 -- Consulta 12.
-select * from empleado as e 
-where e.CURP in (select t.CURP From Trabajar as t 
-      	     	where t.salario > (select avg(salario) from Trabajar));
+SELECT * FROM empleado AS e 
+WHERE e.CURP IN (SELECT t.CURP FROM Trabajar AS t 
+      	     	WHERE t.salario > (SELECT avg(salario) FROM Trabajar));
 
 -- Consulta 13.
-SELECT *
+SELECT
+	j.idjuego,
+	j.nombre
 FROM (
 	SELECT 
 		idJuego, 
@@ -161,8 +163,10 @@ JOIN (
 	WHERE estadomaquina = 'activo'
 ) juegosMaqActiva
 	ON j.idjuego = juegosMaqActiva.idjuego
-except (
-	SELECT *
+EXCEPT (
+	SELECT
+		j.idjuego,
+		j.nombre
 	FROM (
 		SELECT 
 			idJuego, 

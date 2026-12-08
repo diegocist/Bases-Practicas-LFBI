@@ -1,7 +1,7 @@
 \section*{Consulta XIII.}
 \addcontentsline{toc}{section}{XIII.}
 Para identificar todos los juegos que estén en al menos una máquina activa, pero que nunca hayan registrado alguna partida en ninguna de sus máquinas, se aplicó la siguiente consulta:
-\begin{itemize}[nosep]
+\begin{itemize}[nosep] \footnotesize
     \item[\ ] \texttt{SELECT}
     \begin{itemize}[nosep]
         \item[\ ] \texttt{\textit{j.idjuego},}
@@ -27,7 +27,7 @@ Para identificar todos los juegos que estén en al menos una máquina activa, pe
     \begin{itemize}[nosep]
         \item[\ ] \texttt{ON \textit{j.idjuego} = \textit{juegosMaqActiva.idjuego}}
     \end{itemize}
-    \item[\ ] \texttt{except (}
+    \item[\ ] \texttt{EXCEPT (}
     \begin{itemize}[nosep]
         \item[\ ] \texttt{SELECT}
         \begin{itemize}[nosep]
