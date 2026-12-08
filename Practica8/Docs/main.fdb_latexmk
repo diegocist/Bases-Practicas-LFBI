@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796699839.55233 "/home/navega/cienciasComp/5toSem/fbd/practicas/Practica8/Docs/main.tex" "main.pdf" "main" 1796699842.25723 0
+["pdflatex"] 1796702778.17154 "/home/navega/cienciasComp/5toSem/fbd/practicas/Practica8/Docs/main.tex" "main.pdf" "main" 1796702781.36955 0
   "/home/navega/cienciasComp/5toSem/fbd/practicas/Practica8/Docs/main.tex" 1796699526.89759 2782 db1e5198ef8801d05b8a90e369d0d576 ""
   "/usr/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1775415801 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/share/texmf-dist/fonts/map/fontname/texfonts.map" 1775415801 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -123,7 +123,7 @@
   "imagenes/SS1.png" 1796698965.65046 114366 8797dc3aec9d572413bafa081ad1dd80 ""
   "imagenes/SS10.png" 1796698965.65046 64854 93f5e3e31113e9af40da42e2014fb106 ""
   "imagenes/SS11.png" 1796698965.65123 244421 bd833bed2ee562eddc2a68d532b07270 ""
-  "imagenes/SS13.png" 1796699567.81893 50830 3c6bc2e116f05699218957ed118a5fe8 ""
+  "imagenes/SS13.png" 1796702734.49564 56400 5973afbf6de7cc4c6d3eb73acd3faeb9 ""
   "imagenes/SS2.png" 1796609179.12962 103638 542992b37a8fe46aab7130ddaca19ab1 ""
   "imagenes/SS3.png" 1796498319.9687 114927 d9b99d042e329a5efa5d4fc04f771a25 ""
   "imagenes/SS5.png" 1796498637.29499 131463 bf734c6f7ae3865648f7d9f17351e27b ""
@@ -133,10 +133,10 @@
   "imagenes/SS9.png" 1796698965.66023 974665 155a429bf74ca19facc0a6a64f20cd4b ""
   "imagenes/UNAM_Logo.png" 1796491732.2329 66626 c48a8e7751aa6818dc8522df18e0ffc4 ""
   "imagenes/XII.png" 1796609179.13162 133674 6abe17454430e47100ec20b8d770c0de ""
-  "main.aux" 1796699842.20556 1452 b0393550b67a5f45c4b94a1af8736a6d "pdflatex"
-  "main.out" 1796699842.20756 751 17a5b01732330545d9e17f43a851a2d7 "pdflatex"
+  "main.aux" 1796702781.31999 1452 b0393550b67a5f45c4b94a1af8736a6d "pdflatex"
+  "main.out" 1796702781.32199 751 17a5b01732330545d9e17f43a851a2d7 "pdflatex"
   "main.tex" 1796699526.89759 2782 db1e5198ef8801d05b8a90e369d0d576 ""
-  "main.toc" 1796699842.20756 586 de45b4848c890a35d3c585bb8723e706 "pdflatex"
+  "main.toc" 1796702781.32199 586 de45b4848c890a35d3c585bb8723e706 "pdflatex"
   (generated)
   "main.aux"
   "main.log"
