@@ -1,0 +1,2 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{Dependencias Funcionales del Modelo Lógico.}{2}{Doc-Start}%
