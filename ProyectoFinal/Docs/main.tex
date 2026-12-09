@@ -6,6 +6,8 @@
 \usepackage{graphicx}
 \usepackage{makecell}
 \usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{longtable}
@@ -42,8 +44,49 @@
 }
 % -----------------------------------------------------------------------
 
-\geometry{letterpaper, margin=2.5cm}
+\geometry{letterpaper, margin=2.5cm, headheight=16pt, headsep=18pt, footskip=30pt}
 \setlength{\parskip}{1em}
+
+% --------------------- Encabezado y pie de página ---------------------
+\definecolor{grisEncabezado}{RGB}{115, 115, 115}
+\definecolor{azulDestacado}{RGB}{0, 112, 192}
+
+\pagestyle{fancy}
+\fancyhf{}
+
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}
+
+% Encabezado superior derecho con la sección actual
+\fancyhead[R]{\sffamily\textcolor{grisEncabezado}{\leftmark}}
+
+% Pie de página inferior izquierdo y derecho
+\fancyfoot[L]{\sffamily\textcolor{grisEncabezado}{Proyecto Final:} \textcolor{azulDestacado}{Centro de Entretenimiento Familiar}}
+\fancyfoot[R]{\sffamily\textbf{\textcolor{grisEncabezado}{Los-FBI}}}
+
+% Grosor y color gris de las líneas superior e inferior
+\renewcommand{\headrulewidth}{1.8pt}
+\renewcommand{\footrulewidth}{1.8pt}
+
+\makeatletter
+\def\headrule{{\if@fancyplain\let\headrulewidth\plainheadrulewidth\fi
+    \color{grisEncabezado}\hrule\@height\headrulewidth\@width\headwidth
+    \vskip-\headrulewidth}}
+\def\footrule{{\if@fancyplain\let\footrulewidth\plainfootrulewidth\fi
+    \vskip-\footruleskip\vskip-\footrulewidth
+    \color{grisEncabezado}\hrule\@width\headwidth\@height\footrulewidth
+    \vskip\footruleskip}}
+\makeatother
+
+% Marcadores para el indice
+\newcommand{\seccion}[1]{%
+  \phantomsection
+  \section*{#1}%
+  \addcontentsline{toc}{section}{#1}%
+  \markboth{#1}{}%
+}
+
+% -----------------------------------------------------------------------
+
 \begin{document}
 \begin{titlepage}
 \begin{center}
