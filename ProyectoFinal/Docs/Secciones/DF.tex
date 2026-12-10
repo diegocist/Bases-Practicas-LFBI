@@ -1,21 +1,21 @@
-\addcontentsline{toc}{section}{Dependencias Funcionales del Modelo Lógico.}
 \seccion{Dependencias funcionales del modelo lógico.}
+
 A partir del modelo lógico diseñado anteriormente y de las reglas de negocio descritas en nuestro problema, podemos obtener las dependencias funcionales de cada tabla. A continuación se presenta este análisis para cada relación.
 \begin{itemize}
     \item \textbf{Juego: } 
     
-    \texttt{Juego(IdJuego, Nombre, Costo, Categoria)}
+    \texttt{Juego(idJuego, Nombre, Costo, Categoria)}
 
-    Para este caso, notemos que se definió un atributo IdJuego, de modo que este atributo determina de forma única a cada tupla.
+    Para este caso, notemos que se definió un atributo idJuego, de modo que este atributo determina de forma única a cada tupla.
     
-    \texttt{F = $\{IdJuego \rightarrow Nombre \text{ } Costo \text{ } Categoria\}$}
+    \texttt{F = $\{idJuego \rightarrow Nombre \text{ } Costo \text{ } Categoria\}$}
 
     \begin{itemize}
     \item \textbf{Disparos: } 
     
-    \texttt{Disparos(IdJuego, PuntosPorAcierto)}
+    \texttt{Disparos(idJuego, PuntosPorAcierto)}
 
-    Notemos que dado que la superclase juego usa un IdJuego, entonces sus valores no se repiten entre tuplas por lo que IdJuego determina de forma única a PuntosPorAcierto; sin embargo, se debe cumplir que los puntos por acierto sean iguales para cada juego de disparos, por lo que el atributo PuntosPorAcierto no determina de forma única al idJuego.
+    Notemos que dado que la superclase juego usa un idJuego, entonces sus valores no se repiten entre tuplas por lo que idJuego determina de forma única a PuntosPorAcierto; sin embargo, se debe cumplir que los puntos por acierto sean iguales para cada juego de disparos, por lo que el atributo PuntosPorAcierto no determina de forma única al idJuego.
     
     \texttt{F = $\{idJuego \rightarrow PuntosPorAcierto\}$}
 
@@ -32,7 +32,7 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
 
     \texttt{Ritmo(idJuego, PuntosTop5)}
 
-    De forma análoga, idJuego determina de forma única a PuntosTop5, pues los puntos por acierto se repiten para todos los juegos de Ritmo.
+    De forma análoga, idJuego determina de forma única a PuntosTop5, pues los puntos para el top 5 se repite para todos los juegos de Ritmo.
     
     \texttt{F = $\{idJuego \rightarrow PuntosTop5\}$}
 
@@ -48,9 +48,9 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     
     \item \textbf{Empleado:}
     
-    \texttt{Empleado(CURP, FechaNacimiento, Nombre, ApellidoMaterno, \\ ApellidoPaterno, RFC, tipoEmpleado)}
+    \texttt{Empleado(CURP, FechaNacimiento, Nombre, ApellidoMaterno,  ApellidoPaterno, RFC, tipoEmpleado)}
     
-    \texttt{F = $\{CURP \rightarrow FechaNacimiento \text{ } Nombre \text{ } ApellidoMaterno \text{ } ApellidoPaterno \text{ } RFC \\ tipoEmpleado, \\ RFC \rightarrow FechaNacimiento \text{ } Nombre \text{ } ApellidoMaterno \text{ } ApellidoPaterno \text{ } CURP \\ tipoEmpleado\}$}
+    \texttt{F = $\{CURP \rightarrow FechaNacimiento \text{ } Nombre \text{ } ApellidoMaterno \text{ } ApellidoPaterno \\ RFC \text{ }tipoEmpleado, \\ RFC \rightarrow FechaNacimiento \text{ } Nombre \text{ } ApellidoMaterno \text{ } ApellidoPaterno \text{ } CURP \\ tipoEmpleado\}$}
 
     \begin{itemize}
 
@@ -107,31 +107,21 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     
     \texttt{F = $\emptyset$}
     
-
-    \item \textbf{Certificación: } 
-
-    \texttt{Certificacion(CURP, TituloCertificacion)}
-
-    Para este caso, notemos que certificación viene de la traducción de un atributo multivaluado, por lo que un CURP puede tener asociadas múltiples Certificaciones. De este modo, CURP no puede determinar de forma única al atributo TituloCertificacion y entonces no hay dependencias funcionales no triviales.
-
-    \texttt{F = $\emptyset$}
-
-    
     \item \textbf{Sucursal: } 
 
-    \texttt{Sucursal(idSucursal, Telefono, Nombre, Colonia, Estado, Calle, NumExterior, NumInterior)}
+    \texttt{Sucursal(idSucursal, Telefono, Nombre, Colonia, Estado, Calle, \\ NumExterior, NumInterior)}
 
     Para este caso se definió un idSucursal, de modo que este atributo determina de forma única a cada tupla.
 
-    \texttt{F = $\{idSucursal \rightarrow Telefono \text{ } Nombre  \text{ } Colonia \text{ } Estado \text{ } Calle \text{ } NumExterior \text{ } NumInterior\}$}
+    \texttt{F = $\{idSucursal \rightarrow Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle \\ \text{ } NumExterior \text{ } NumInterior\}$}
 
     \item \textbf{Trabajar: } 
 
-    \texttt{Trabajar(idSucursal, CURP, FechaContratacion, Salario, HorarioInicio, HorarioFin)}
+    \texttt{Trabajar(idSucursal, CURP, FechaContratacion, Salario, \\ HorarioInicio, HorarioFin)}
+    
+    Para esta relación, se tiene que la fecha de contratación, el salario y el horario (de fin y de inicio), dependen únicamente del empleado y la sucursal juntos, pues se asume que cada empleado tiene una situación distinta de acuerdo a la sucursal en que labora. De este modo, tenemos que los valores de idSucursal y CURP determinan únicamente al resto de valores FechaContratacion, Salario y Horario. Además, dada la consideración de diseño tomada para que cada empleado tenga un horario definido y flexible de acuerdo a su puesto de trabajo, los atributos de HorarioInicio y HorarioFin no se determinan de forma única mutuamente.
 
-    Para esta relación, se tiene que la fecha de contratación, el salario y el horario (de fin y de inicio), dependen únicamente del empleado y la sucursal juntos, pues se asume que cada empleado tiene una situación distinta de acuerdo a la sucursal en que labora. De este modo, tenemos que los valores de idSucursal y CURP determinan únicamente al resto de valores FechaContratacion, Salario y Horario. Ademas, dada la consideración de diseño tomada para que cada empleado tenga un horario definido y flexible de acuerdo a su puesto de trabajo, los atributos de HorarioInicio y HorarioFin no se determinan de forma única mutuamente.
-
-    \texttt{F = $\{idSucursal \text{ } CURP \rightarrow FechaContratacion \text{ } Salario  \text{ } HorarioInicio \text{ } HorarioFin \\ HorarioInicio \rightarrow HorarioFin, HorarioFin \rightarrow HorarioInicio\}$}
+    \texttt{F = $\{idSucursal \text{ } CURP \rightarrow FechaContratacion \text{ } Salario \\ \text{ } HorarioInicio \text{ } HorarioFin\}$}
     
     \item \textbf{Máquina: } 
 
@@ -141,22 +131,13 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
 
     \texttt{F = $\{idMaquina \rightarrow idSucursal \text{ } idJuego \text{ } EstadoMaquina\}$}
     
-    \item \textbf{Reparar: } 
-    
-    \texttt{Reparar(idMaquina, CURP, Tipo, Problema, Fecha)}
-
-    Para esta relación, se tiene que el Tipo y Problema, dependen únicamente de los valores del idMaquina, el CURP del técnico y la FECHA de la reparación. Pues el técnico es el que determina los valores de estos atributos de acuerdo a la máquina que repara y la fecha en que lo hace.
-
-    \texttt{F = $\{idMaquina \text{ } CURP \text{ } Fecha \rightarrow Tipo \text{ } Problema \text{ }\}$}
-
-    
     \item \textbf{Almacenamiento:}
     
     \texttt{Almacenamiento(idSucursal, idPremio, FechaRotacion, CantidadRecibida)}
     
     Ya que en las reglas de negocio se solicita llevar el inventario de premios por sucursal sin restringir un único ingreso, cada rotación se registra por fecha; así, la combinación de sucursal, premio y fecha determina la cantidad recibida:
     
-    \texttt{F = $\{idSucursal, idPremio, FechaRotacion \rightarrow CantidadRecibida \}$}
+    \texttt{F = $\{idSucursal \text{ } idPremio \text{ } FechaRotacion \rightarrow CantidadRecibida\}$}
 
     \item \textbf{DiaApertura:}
     
@@ -172,7 +153,7 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     
     Para conocer sus DF veamos que \texttt{idPremio} identifica de forma única a cada premio, así que puede deducir el resto de atributos de la relación. Además, aunque las reglas de negocio indican que el valor del premio es aproximadamente el 50\% de los puntos, al ser una estimación y no una fórmula exacta, \texttt{CostoPuntos} no determina funcionalmente a \texttt{ValorAproximado}:
     
-    \texttt{F = $\{ idPremio \rightarrow Nombre, CategoriaEdad, ValorAproximado, CostoPuntos \}$}
+    \texttt{F = $\{idPremio \rightarrow Nombre \text{ } CategoriaEdad \text{ } ValorAproximado \text{ } CostoPuntos\}$}
 
     \item \textbf{Registrar:}
     
@@ -180,7 +161,7 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     
     Veamos qué pasa con las DF de Registrar, en las reglas de negocio se indica que cada jugador tiene únicamente una tarjeta activa asociada (además, esto se modeló como una relación $1:1$ total por ambos lados) y esta tabla absorbe los atributos propios de ambas entidades, \texttt{idCliente} e \texttt{idTarjeta} se determinan mutuamente junto con los datos de su respectiva entidad:
     
-    \texttt{F = $\{ idCliente \rightarrow idTarjeta, Nombre, ApellidoPaterno, ApellidoMaterno, FechaNacimiento,\\ Sexo; \; idTarjeta \rightarrow idCliente, Estado \}$}
+    \texttt{F = $\{idCliente \rightarrow idTarjeta \text{ } Nombre \text{ } ApellidoPaterno \text{ } ApellidoMaterno  \\ \text{ } FechaNacimiento \text{ } Sexo, \\ idTarjeta \rightarrow idCliente \text{ } Estado\}$}
 
     \item \textbf{Incluir:}
     
@@ -188,7 +169,7 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     
     Notando que en las reglas de negocio un canje puede incluir distintos premios sin repetir el mismo artículo en filas separadas, el par determina la cantidad canjeada:
     
-    \texttt{F = $\{idCanje, idPremio\ \rightarrow Cantidad \}$}
+    \texttt{F = $\{idCanje \text{ } idPremio \rightarrow Cantidad\}$}
 
     \item \textbf{Tarjeta:}
     
@@ -196,7 +177,7 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     
     Para conocer las DF veamos que cada tarjeta cuenta con un identificador único (\textit{idTarjeta}) el cual se definió precisamente para poder definir correctamente el resto de atributos de la relación.
     
-    \texttt{F = $\{ idTarjeta \rightarrow Estado \}$}
+    \texttt{F = $\{idTarjeta \rightarrow Estado\}$}
 
     \item \textbf{Canje:}
     
@@ -204,23 +185,23 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     
     Ya que el idCanje se crea precisamente para ser único, este puede identificar correctamente todos los atributos de la relación, de lo que se deduce:
     
-    \texttt{F = $\{ idCanje \rightarrow idSucursal, idTarjeta, CURP, Hora, Fecha \}$}
+    \texttt{F = $\{idCanje \rightarrow idSucursal \text{ } idTarjeta \text{ } CURP \text{ } Hora \text{ } Fecha\}$}
 
     \item \textbf{Recarga:}
     
-    \texttt{Recarga(idTarjeta, numRecarga, idSucursal, CURP, Monto, MetodoPago, Hora, Fecha)}
+    \texttt{Recarga(idTarjeta, numRecarga, idSucursal, CURP, Monto, MetodoPago, \\ Hora,\\ Fecha)}
     
     Notando que en las reglas de negocio una misma tarjeta puede recibir múltiples recargas (incluso el mismo día), se requiere tanto \texttt{idTarjeta} como el consecutivo \texttt{numRecarga} para determinar los datos del abono, así que las DF son las que siguen:
     
-    \texttt{F = $\{idTarjeta, numRecarga \rightarrow idSucursal, CURP, Monto, MetodoPago, Hora, Fecha \}$}
+    \texttt{F = $\{idTarjeta \text{ } numRecarga \rightarrow idSucursal \text{ } CURP \text{ } Monto \text{ } MetodoPago \text{ } Hora \text{ } Fecha\}$}
 
     \item \textbf{Cliente:}
     
-    \texttt{Cliente(idCliente, Nombre, ApellidoPaterno, ApellidoMaterno, FechaNacimiento, Sexo)}
+    \texttt{Cliente(idCliente, Nombre, ApellidoPaterno, ApellidoMaterno, \\ FechaNacimiento, Sexo)}
     
     Al igual que con el resto de entidades fuertes, su id (\texttt{idCliente}) identifica de forma única a cada jugador registrado y determina sus datos personales, por ello las DF quedan como siguen:
     
-    \texttt{F = $\{ idCliente \rightarrow Nombre, ApellidoPaterno, ApellidoMaterno, FechaNacimiento, Sexo \}$}
+    \texttt{F = $\{idCliente \rightarrow Nombre \text{ } ApellidoPaterno \text{ } ApellidoMaterno \text{ } FechaNacimiento \text{ } \\ Sexo\}$}
 
     \item \textbf{TelefonoCliente:}
     
@@ -240,11 +221,11 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
 
     \item \textbf{Partida:}
     
-    \texttt{Partida(numPartida, idMaquina, idTarjeta, FechaPartida, HoraFin, PuntosObtenidos, Puntaje)}
+    \texttt{Partida(numPartida, idMaquina, idTarjeta, FechaPartida, HoraFin, \\ PuntosObtenidos, Puntaje)}
     
     Para conocer las DF veamos que \texttt{numPartida} numera secuencialmente cada partida por máquina. Además, \texttt{Puntaje} no determina a \texttt{PuntosObtenidos} porque en las reglas de negocio los puntos ganados dependen también del tipo de juego (aciertos o Top 5) y del bono VIP del 10\%:
     
-    \texttt{F = $\{numPartida, idMaquina \rightarrow idTarjeta, FechaPartida, HoraFin, PuntosObtenidos, \\ Puntaje \}$}
+    \texttt{F = $\{numPartida \text{ } idMaquina \rightarrow idTarjeta \text{ } FechaPartida \text{ } HoraFin \text{ } \\ PuntosObtenidos \text{ }  Puntaje\}$}
 
     \item \textbf{Reparar:}
     
@@ -252,7 +233,7 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     
     Ya que en las reglas de negocio se registra una bitácora cada vez que un técnico da mantenimiento a una máquina, un mismo técnico puede reparar la misma máquina en distintas fechas, por lo que \texttt{Fecha} forma parte del determinante:
     
-    \texttt{F = $\{idMaquina, CURP, Fecha \rightarrow Tipo, Problema \}$}
+    \texttt{F = $\{idMaquina \text{ } CURP \text{ } Fecha \rightarrow Tipo \text{ } Problema\}$}
 
     \item \textbf{Certificacion:}
     
@@ -263,3 +244,5 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     \texttt{F = $\emptyset$}
     
 \end{itemize}
+
+\newpage

@@ -1,1 +1,424 @@
 \seccion{Normalizacion}
+
+A partir de las consideraciones anteriores, procederemos con el proceso de Normalización. Para este proyecto, se aplicará la normalización hasta llegar a la 3FN. 
+
+En primera instancia, notemos que por la construcción de nuestro modelo, cada atributo tiene un dominio con valores atómicos, de modo que todas las relaciones ya cumplen con la 1FN. De este modo para cada relación, basta con revisar que se cumpla la 2FN y la 3FN.
+\begin{itemize}
+    \item \textbf{Juego:} 
+    
+    \texttt{Juego(IdJuego, Nombre, Costo, Categoria)} con 
+    
+    \texttt{F = $\{IdJuego \rightarrow Nombre \text{ } Costo \text{ } Categoria\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada, de modo que al obtener la cerradura del atributo \texttt{IdJuego} obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{IdJuego\}^+ = \{IdJuego \text{ } Nombre \text{ } Costo \text{ } Categoria\}$
+    \end{itemize}
+
+    Así, \texttt{IdJuego} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que contiene un único atributo, por lo que ya está en 2FN; además, notemos que esta llave aparece en el lado izquierdo de todas las dependencias funcionales en la relación, por lo que no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+    
+    \begin{itemize}
+        \item \textbf{Disparos:} 
+        
+        \texttt{Disparos(idJuego, PuntosPorAcierto)} con
+        
+        \texttt{F = $\{idJuego \rightarrow PuntosPorAcierto\}$}
+
+        Para esta relación, también tenemos una única dependencia funcional. Calculando la cerradura sobre el atributo \texttt{idJuego} obtenemos lo siguiente:
+
+        \begin{itemize}
+            \item $\{idJuego\}^+ = \{idJuego \text{ } PuntosPorAcierto\}$
+        \end{itemize}
+
+        Así, \texttt{idJuego} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que consta de un único atributo, por lo que ya está en 2FN. Ahora, notemos que además ya está en 3FN: pues esta llave aparece en el lado izquierdo de la única dependencia funcional de la relación, de modo que no existen dependencias transitivas ni violaciones a la 3FN.
+
+        \item \textbf{Destreza:} 
+
+        \texttt{Destreza(idJuego, PuntosPorAcierto)} con
+        
+        \texttt{F = $\{idJuego \rightarrow PuntosPorAcierto\}$}
+
+        Notemos que en la relación anterior solo tenemos una dependencia funcional, de modo que al obtener la cerradura del atributo \texttt{idJuego}, obtenemos lo siguiente:
+
+        \begin{itemize}
+            \item $\{idJuego\}^+ = \{idJuego \text{ } PuntosPorAcierto\}$
+        \end{itemize}
+
+        Así, \texttt{idJuego} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que contiene un único atributo, por lo que ya está en 2FN; y el argumento para la 3FN es análogo a la relación anterior, donde la llave aparece del lado izquierdo de la única DF. De lo anterior se concluye que esta relación ya está en 3FN.
+
+        \item \textbf{Ritmo:} 
+
+        \texttt{Ritmo(idJuego, PuntosTop5)} con
+        
+        \texttt{F = $\{idJuego \rightarrow PuntosTop5\}$}
+
+        Notemos que en la relación anterior solo tenemos una dependencia funcional, así que al obtener la cerradura del atributo \texttt{idJuego} obtenemos lo siguiente:
+
+        \begin{itemize}
+            \item $\{idJuego\}^+ = \{idJuego \text{ } PuntosTop5\}$
+        \end{itemize}
+
+        Así, \texttt{idJuego} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos notar que claramente satisface la 2FN y, por estar en el lado izquierdo de la única DF, no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+        \item \textbf{Velocidad:} 
+
+        \texttt{Velocidad(idJuego, PuntosTop5)} con
+        
+        \texttt{F = $\{idJuego \rightarrow PuntosTop5\}$}
+
+        Notemos que en la relación anterior solo tenemos una dependencia funcional, de modo que al obtener la cerradura del atributo \texttt{idJuego} obtenemos lo siguiente:
+
+        \begin{itemize}
+            \item $\{idJuego\}^+ = \{idJuego \text{ } PuntosTop5\}$
+        \end{itemize}
+
+        Así, \texttt{idJuego} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que contiene un único atributo, por lo que ya está en 2FN; además, dado que esta llave aparece en el lado izquierdo de todas las dependencias funcionales en la relación, no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+    \end{itemize}
+    
+    \item \textbf{Empleado:}
+    
+    \texttt{Empleado(CURP, FechaNacimiento, Nombre, ApellidoMaterno, \\ ApellidoPaterno, RFC, tipoEmpleado)} con
+    
+    \texttt{F = $\{CURP \rightarrow FechaNacimiento \text{ } Nombre \text{ } ApellidoMaterno \text{ } ApellidoPaterno \\ \text{ } RFC \text{ } tipoEmpleado, \\ RFC \rightarrow FechaNacimiento \text{ } Nombre \text{ } ApellidoMaterno \text{ } ApellidoPaterno \text{ } CURP \\ tipoEmpleado\}$}
+
+    Notemos que en la relación anterior tenemos dos dependencias funcionales que conectan ambos identificadores, así que al obtener la cerradura de \texttt{CURP} y de \texttt{RFC} obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{CURP\}^+ = \{CURP \text{ } FechaNacimiento \text{ } Nombre \text{ } ApellidoMaterno \text{ } \\ ApellidoPaterno \text{ } RFC \text{ } tipoEmpleado\}$
+        \item $\{RFC\}^+ = \{RFC \text{ } FechaNacimiento \text{ } Nombre \text{ } ApellidoMaterno \text{ } \\ ApellidoPaterno \text{ } CURP \text{ } tipoEmpleado\}$
+    \end{itemize}
+
+    Así, tanto \texttt{CURP} como \texttt{RFC} son llaves candidatas para la relación. Notemos que en este caso ambas llaves candidatas tienen un solo atributo, por lo que podemos tomar a cualquiera de las dos como llave de la relación y se cumple la 2FN, para esta relación tomaremos al CURP como la llave primaria de la relación. Además podemos observar que la relación ya está en 3FN: ya que en el lado izquierdo de todas las dependencias funcionales únicamente aparecen superllaves (\texttt{CURP} y \texttt{RFC}), por lo que no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+    \begin{itemize}
+        \item \textbf{Gerente:} 
+        
+        \texttt{Gerente(CURP, Cedula)} con
+        
+        \texttt{F = $\{CURP \rightarrow Cedula, Cedula \rightarrow CURP\}$}
+
+        Notemos que en la relación anterior tenemos dos dependencias funcionales que conectan ambos atributos, de modo que al obtener la cerradura de \texttt{CURP} y de \texttt{Cedula} obtenemos lo siguiente:
+
+        \begin{itemize}
+            \item $\{CURP\}^+ = \{CURP \text{ } Cedula\}$
+            \item $\{Cedula\}^+ = \{Cedula \text{ } CURP\}$
+        \end{itemize}
+
+        Así, tanto \texttt{CURP} como \texttt{Cedula} son llaves candidatas para la relación. Notemos que ambas llaves tienen un solo atributo y no hay dependencias parciales, por lo que tomando cualquiera de las dos llaves como llave primaria se cumple la 2FN. Para este caso tomaremos a CURP como llave primaria. Además, dado que en el lado izquierdo de todas las dependencias funcionales únicamente aparecen superllaves (\texttt{CURP} y \texttt{Cedula}), no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+        \item \textbf{Técnico:} 
+        
+        \texttt{Tecnico(CURP, Especialidad)} con
+        
+        \texttt{F = $\{CURP \rightarrow Especialidad\}$}
+
+        Notemos que en la relación anterior solo tenemos una dependencia funcional, así al obtener la cerradura del atributo \texttt{CURP}, obtenemos lo siguiente:
+
+        \begin{itemize}
+            \item $\{CURP\}^+ = \{CURP \text{ } Especialidad\}$
+        \end{itemize}
+
+        De lo anterior tenemos que \texttt{CURP} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que consta de un único atributo, por lo que ya está en 2FN. Además dado que la llave aparece del lado izquierdo de la única DF, tenemos que la relación ya se encuentra en 3FN.
+
+        \item \textbf{EncargadoPremios:} 
+        
+        \texttt{EncargadoPremios(CURP)} con
+        
+        \texttt{F = $\emptyset$}
+
+        Notemos que en esta relación no existen dependencias funcionales no triviales, por lo que al calcular la cerradura de su único atributo obtenemos lo siguiente:
+
+        \begin{itemize}
+            \item $\{CURP\}^+ = \{CURP\}$
+        \end{itemize}
+
+        Así, \texttt{CURP} es la única llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, contiene un único atributo y no existen dependencias parciales, por lo que ya está en 2FN; además, al ser $F=\emptyset$ tampoco existen dependencias transitivas ni violaciones a la 3FN, de modo que la relación ya se encuentra en 3FN.
+
+        \item \textbf{Cajero:} 
+        
+        \texttt{Cajero(CURP)} con
+        
+        \texttt{F = $\emptyset$}
+
+        Notemos que en esta relación no existen dependencias funcionales no triviales, así que al obtener la cerradura del atributo \texttt{CURP} obtenemos lo siguiente:
+
+        \begin{itemize}
+            \item $\{CURP\}^+ = \{CURP\}$
+        \end{itemize}
+
+        Así, \texttt{CURP} es la única llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, tal como en el caso anterior, es claro que no hay dependencias funcionales parciales, por lo que ya está en 2FN; finalmente, dado que $F=\emptyset$, no existen dependencias funcionales no triviales ni transitivas y podemos concluir que está en 3FN.
+    \end{itemize}    
+
+    \item \textbf{CorreoEmpleado:} 
+    
+    \texttt{CorreoEmpleado(CURP, Correo)} con
+    
+    \texttt{F = $\emptyset$}
+
+    Notemos que en esta relación no existen dependencias funcionales no triviales, de modo que al obtener la cerradura del par $\{CURP \text{ } Correo\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{CURP \text{ } Correo\}^+ = \{CURP \text{ } Correo\}$
+    \end{itemize}
+
+    Así, $\{CURP \text{ } Correo\}$ es la única llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que todos sus atributos son primos sin dependencias parciales, por lo que ya está en 2FN; además, al ser $F=\emptyset$, no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+    \item \textbf{TelefonoEmpleado:} 
+    
+    \texttt{TelefonoEmpleado(CURP, Telefono)} con
+    
+    \texttt{F = $\emptyset$}
+
+    Notemos que en esta relación no tenemos dependencias funcionales no triviales, así que al obtener la cerradura del par $\{CURP \text{ } Telefono\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{CURP \text{ } Telefono\}^+ = \{CURP \text{ } Telefono\}$
+    \end{itemize}
+
+    Así, $\{CURP \text{ } Telefono\}$ es la única llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, tenemos que no hay dependencias parciales, por lo que ya está en 2FN. Además, notemos que ya está en 3FN, pues como $F=\emptyset$ no existen dependencias transitivas ni violaciones a la 3FN, por lo que la relación ya se encuentra en 3FN.
+
+    \item \textbf{Sucursal:} 
+
+    \texttt{Sucursal(idSucursal, Telefono, Nombre, Colonia, Estado, Calle, \\ NumExterior, NumInterior)} con
+
+    \texttt{F = $\{idSucursal \rightarrow Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle \text{ } NumExterior \text{ } \\ NumInterior\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada, por lo que al obtener la cerradura del atributo \texttt{idSucursal} obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idSucursal\}^+ = \{idSucursal \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle \text{ } \\ NumExterior \text{ } NumInterior\}$
+    \end{itemize}
+
+    Así, \texttt{idSucursal} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que contiene un único atributo, por lo que ya está en 2FN. Además, notemos que ya está en 3FN, pues la llave anterior aparece en el lado izquierdo de todas las dependencias funcionales de la relación, de modo que no existen violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+    \item \textbf{Trabajar:} 
+
+    \texttt{Trabajar(idSucursal, CURP, FechaContratacion, Salario, HorarioInicio,\\ HorarioFin)} con
+
+    \texttt{F = $\{idSucursal \text{ } CURP \rightarrow FechaContratacion \text{ } Salario \text{ } HorarioInicio \text{ } \\ HorarioFin\}$}
+
+    Notemos que en la relación anterior tenemos una única dependencia funcional, de modo que al obtener la cerradura del conjunto $\{idSucursal \text{ } CURP\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idSucursal \text{ } CURP\}^+ = \{idSucursal \text{ } CURP \text{ } FechaContratacion \text{ } Salario \text{ } \\ HorarioInicio \text{ } HorarioFin\}$
+    \end{itemize}
+
+    Así, $\{idSucursal \text{ } CURP\}$ es la única llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que todos los atributos que no son llave primaria dependen de la combinación completa de ambos atributos y no de un subconjunto propio, por lo que ya está en 2FN. Además, notemos que ya está en 3FN pues la llave anterior aparece del lado izquierdo de la única dependencia funcional que existe.
+    
+    \item \textbf{Máquina:} 
+
+    \texttt{Maquina(idMaquina, idSucursal, idJuego, EstadoMaquina)} con
+
+    \texttt{F = $\{idMaquina \rightarrow idSucursal \text{ } idJuego \text{ } EstadoMaquina\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada, de modo que al obtener la cerradura del atributo \texttt{idMaquina} obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idMaquina\}^+ = \{idMaquina \text{ } idSucursal \text{ } idJuego \text{ } EstadoMaquina\}$
+    \end{itemize}
+
+    Así, \texttt{idMaquina} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que contiene un único atributo, por lo que ya está en 2FN. Además, como la llave anterior aparece en la única DF de la relación en el lado izquierdo, se puede concluir que no tiene violaciones de la 3FN.
+
+    \item \textbf{Almacenamiento: } 
+    
+    \texttt{Almacenamiento(idSucursal, idPremio, FechaRotacion, CantidadRecibida)} con 
+    
+    \texttt{F = $\{idSucursal \text{ } idPremio \text{ } FechaRotacion \rightarrow CantidadRecibida\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional, de modo que al obtener la cerradura del conjunto $\{idSucursal \text{ } idPremio \text{ } FechaRotacion\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idSucursal \text{ } idPremio \text{ } FechaRotacion\}^+ = \{idSucursal \text{ } idPremio \text{ } \\ FechaRotacion \text{ } CantidadRecibida\}$
+    \end{itemize}
+
+    Así, $\{idSucursal \text{ } idPremio \text{ } FechaRotacion\}$ es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que el único atributo que no está en ella (\texttt{CantidadRecibida}) depende de la totalidad de la llave compuesta y no de un subconjunto propio, por lo que ya está en 2FN; ahora veamos por qué ya está en 3FN: ya que esta llave aparece en el lado izquierdo de la única dependencia funcional de la relación, no existen dependencias transitivas ni violaciones a la 3FN, por lo que la relación ya se encuentra en 3FN.
+
+    \item \textbf{DiaApertura: } 
+    
+    \texttt{DiaApertura(idSucursal, Dia, HoraApertura, HoraCierre)} con 
+    
+    \texttt{F = $\emptyset$}
+
+    Notemos que en esta relación no existen dependencias funcionales no triviales, por lo que al calcular la cerradura del conjunto de todos sus atributos obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idSucursal \text{ } Dia \text{ } HoraApertura \text{ } HoraCierre\}^+ = \{idSucursal \text{ } Dia \text{ } \\ HoraApertura \text{ } HoraCierre\}$
+    \end{itemize}
+
+    Así, $\{idSucursal \text{ } Dia \text{ } HoraApertura \text{ } HoraCierre\}$ es la única llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, todos los atributos pertenecen a la misma y no existen dependencias parciales, por lo que ya está en 2FN; además, al ser $F = \emptyset$, tampoco existen dependencias transitivas ni violaciones a la 3FN, de modo que la relación ya se encuentra en 3FN.
+
+    \item \textbf{Premio: } 
+    
+    \texttt{Premio(idPremio, Nombre, CategoriaEdad, ValorAproximado, \\ CostoPuntos)} con 
+    
+    \texttt{F = $\{idPremio \rightarrow Nombre \text{ } CategoriaEdad \text{ } ValorAproximado \text{ } \\ CostoPuntos\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada, así que al obtener la cerradura del atributo \texttt{idPremio} obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idPremio\}^+ = \{idPremio \text{ } Nombre \text{ } CategoriaEdad \text{ } ValorAproximado \text{ } \\ CostoPuntos\}$
+    \end{itemize}
+
+    Así, \texttt{idPremio} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que contiene un único atributo, por lo que ya está en 2FN; ahora veamos por qué ya está en 3FN: ya que esta llave aparece en el lado izquierdo de todas las dependencias funcionales en la relación, no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+    \item \textbf{Registrar: } 
+    
+    \texttt{Registrar(idCliente, idTarjeta, Nombre, ApellidoPaterno, \\ ApellidoMaterno, FechaNacimiento, Sexo, Estado)} con 
+    
+    \texttt{F = $\{idCliente \rightarrow idTarjeta \text{ } Nombre \text{ } ApellidoPaterno \text{ } ApellidoMaterno \text{ } \\ FechaNacimiento \text{ } \\ Sexo, \\ idTarjeta \rightarrow idCliente \text{ } Estado\}$}
+
+    Notemos que en la relación anterior tenemos dos dependencias funcionales que conectan ambos identificadores, así que al obtener la cerradura de \texttt{idCliente} y de \texttt{idTarjeta} obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idCliente\}^+ = \{idCliente \text{ } idTarjeta \text{ } Nombre \text{ } ApellidoPaterno \text{ } \\ ApellidoMaterno \text{ } \\ FechaNacimiento \text{ } Sexo \text{ } Estado\}$
+        \item $\{idTarjeta\}^+ = \{idTarjeta \text{ } idCliente \text{ } Estado \text{ } Nombre \text{ } ApellidoPaterno \text{ } \\ ApellidoMaterno \text{ } FechaNacimiento \text{ } Sexo\}$
+    \end{itemize}
+
+    Así, tanto \texttt{idCliente} como \texttt{idTarjeta} son llaves candidatas para la relación. Tomando a \texttt{idCliente} como llave primaria de la relación (y notando que ambas llaves candidatas tienen un solo atributo), no existen dependencias parciales, por lo que ya está en 2FN; ahora veamos por qué ya está en 3FN: ya que en el lado izquierdo de todas las dependencias funcionales únicamente aparecen superllaves (\texttt{idCliente} e \texttt{idTarjeta}), no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+    \item \textbf{Incluir: } 
+    
+    \texttt{Incluir(idCanje, idPremio, Cantidad)} con 
+    
+    \texttt{F = $\{idCanje \text{ } idPremio \rightarrow Cantidad\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional, de modo que al obtener la cerradura del par $\{idCanje \text{ } idPremio\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idCanje \text{ } idPremio\}^+ = \{idCanje \text{ } idPremio \text{ } Cantidad\}$
+    \end{itemize}
+
+    Así, $\{idCanje \text{ } idPremio\}$ es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que el atributo \texttt{Cantidad} depende de la llave completa y no de alguno de sus atributos por separado, por lo que ya está en 2FN; además, dado que esta llave aparece en el lado izquierdo de la única dependencia funcional de la relación, no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+    \item \textbf{Tarjeta: } 
+    
+    \texttt{Tarjeta(idTarjeta, Estado)} con 
+    
+    \texttt{F = $\{idTarjeta \rightarrow Estado\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional; se sigue que, al obtener la cerradura del atributo \texttt{idTarjeta}, obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idTarjeta\}^+ = \{idTarjeta \text{ } Estado\}$
+    \end{itemize}
+
+    Así, \texttt{idTarjeta} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que consta de un único atributo, por lo que ya está en 2FN; y el argumento para la 3FN es análogo a las relaciones pasadas donde la llave aparece del lado izquierdo de la única DF.
+
+    \item \textbf{Canje: } 
+    
+    \texttt{Canje(idCanje, idSucursal, idTarjeta, CURP, Hora, Fecha)} con 
+    
+    \texttt{F = $\{idCanje \rightarrow idSucursal \text{ } idTarjeta \text{ } CURP \text{ } Hora \text{ } Fecha\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada, por lo que al obtener la cerradura del atributo \texttt{idCanje} obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idCanje\}^+ = \{idCanje \text{ } idSucursal \text{ } idTarjeta \text{ } CURP \text{ } Hora \text{ } Fecha\}$
+    \end{itemize}
+
+    Así, \texttt{idCanje} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, de forma análoga a relaciones pasadas, podemos notar que claramente satisface la 2FN y, por estar en el lado izquierdo de la única DF, está en 3FN.
+
+    \item \textbf{Recarga: } 
+    
+    \texttt{Recarga(idTarjeta, numRecarga, idSucursal, CURP, Monto, MetodoPago, Hora, Fecha)} con 
+    
+    \texttt{F = $\{idTarjeta \text{ } numRecarga \rightarrow idSucursal \text{ } CURP \text{ } Monto \text{ } MetodoPago \text{ } \\ Hora \text{ } Fecha\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada, de modo que al obtener la cerradura del conjunto $\{idTarjeta \text{ } numRecarga\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idTarjeta \text{ } numRecarga\}^+ = \{idTarjeta \text{ } numRecarga \text{ } idSucursal \text{ } CURP \text{ } Monto \text{ } \\ MetodoPago \text{ } Hora \text{ } Fecha\}$
+    \end{itemize}
+
+    Así, $\{idTarjeta \text{ } numRecarga\}$ es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que todos los atributos no primos dependen de la combinación completa de ambos atributos y no de un subconjunto propio, por lo que ya está en 2FN; y como esta aparece en la única DF de la relación en el lado izquierdo, se puede concluir que no tiene violaciones de la 3FN y está en la 3FN.
+
+    \item \textbf{Cliente: } 
+    
+    \texttt{Cliente(idCliente, Nombre, ApellidoPaterno, ApellidoMaterno, \\ FechaNacimiento, Sexo)} con 
+    
+    \texttt{F = $\{idCliente \rightarrow Nombre \text{ } ApellidoPaterno \text{ } ApellidoMaterno \text{ } FechaNacimiento \text{ } \\ Sexo\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada, así que al obtener la cerradura del atributo \texttt{idCliente} obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idCliente\}^+ = \{idCliente \text{ } Nombre \text{ } ApellidoPaterno \text{ } ApellidoMaterno \text{ } \\ FechaNacimiento \text{ } Sexo\}$
+    \end{itemize}
+
+    Así, \texttt{idCliente} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que contiene un único atributo, por lo que ya está en 2FN; además, notemos que esta llave aparece en el lado izquierdo de todas las dependencias funcionales en la relación, por lo que no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+    \item \textbf{TelefonoCliente: } 
+    
+    \texttt{TelefonoCliente(idCliente, Telefono)} con 
+    
+    \texttt{F = $\emptyset$}
+
+    Notemos que en esta relación no tenemos dependencias funcionales no triviales, así que al obtener la cerradura del par $\{idCliente \text{ } Telefono\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idCliente \text{ } Telefono\}^+ = \{idCliente \text{ } Telefono\}$
+    \end{itemize}
+
+    Así, $\{idCliente \text{ } Telefono\}$ es la única llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, todos los atributos son primos y no hay dependencias parciales, por lo que ya está en 2FN; ahora veamos por qué ya está en 3FN: ya que $F = \emptyset$, no existen dependencias transitivas ni violaciones a la 3FN, por lo que la relación ya se encuentra en 3FN.
+
+    \item \textbf{CorreoCliente: } 
+    
+    \texttt{CorreoCliente(idCliente, Correo)} con 
+    
+    \texttt{F = $\emptyset$}
+
+    Notemos que en esta relación no existen dependencias funcionales no triviales, de modo que al obtener la cerradura del conjunto $\{idCliente \text{ } Correo\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idCliente \text{ } Correo\}^+ = \{idCliente \text{ } Correo\}$
+    \end{itemize}
+
+    Así, $\{idCliente \text{ } Correo\}$ es la única llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que todos sus atributos son primos sin dependencias parciales, por lo que ya está en 2FN; además, al ser $F = \emptyset$, no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+    \item \textbf{Partida: } 
+    
+    \texttt{Partida(numPartida, idMaquina, idTarjeta, FechaPartida, HoraFin, \\ PuntosObtenidos, Puntaje)} con 
+    
+    \texttt{F = $\{numPartida \text{ } idMaquina \rightarrow idTarjeta \text{ } FechaPartida \text{ } HoraFin \text{ } \\ PuntosObtenidos \text{ } Puntaje\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada; se sigue que, al obtener la cerradura del par $\{numPartida \text{ } idMaquina\}$, obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{numPartida \text{ } idMaquina\}^+ = \{numPartida \text{ } idMaquina \text{ } idTarjeta \text{ } \\ FechaPartida \text{ } HoraFin \text{ } PuntosObtenidos \text{ } Puntaje\}$
+    \end{itemize}
+
+    Así, $\{numPartida \text{ } idMaquina\}$ es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos ver que los atributos fuera de la llave dependen completamente de ambos atributos de la llave y no de un subconjunto propio, por lo que ya está en 2FN; ahora veamos por qué ya está en 3FN: ya que esta llave aparece en el lado izquierdo de todas las dependencias funcionales de la relación, no existen violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
+
+    \item \textbf{Reparar: } 
+    
+    \texttt{Reparar(idMaquina, CURP, Tipo, Problema, Fecha)} con 
+    
+    \texttt{F = $\{idMaquina \text{ } CURP \text{ } Fecha \rightarrow Tipo \text{ } Problema\}$}
+
+    Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada, por lo que al obtener la cerradura del conjunto $\{idMaquina \text{ } CURP \text{ } Fecha\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{idMaquina \text{ } CURP \text{ } Fecha\}^+ = \{idMaquina \text{ } CURP \text{ } Fecha \text{ } Tipo \text{ } Problema\}$
+    \end{itemize}
+
+    Así, $\{idMaquina \text{ } CURP \text{ } Fecha\}$ es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que \texttt{Tipo} y \texttt{Problema} dependen de la llave compuesta completa sin dependencias parciales, por lo que ya está en 2FN; así, notemos que también se encuentra en 3FN al ver que la única DF tiene a su llave del lado izquierdo.
+
+    \item \textbf{Certificacion: } 
+    
+    \texttt{Certificacion(CURP, TituloCertificacion)} con 
+    
+    \texttt{F = $\emptyset$}
+
+    Notemos que en esta relación no tenemos dependencias funcionales no triviales, de modo que al obtener la cerradura del conjunto $\{CURP \text{ } TituloCertificacion\}$ obtenemos lo siguiente:
+
+    \begin{itemize}
+        \item $\{CURP \text{ } TituloCertificacion\}^+ = \{CURP \text{ } TituloCertificacion\}$
+    \end{itemize}
+
+    Así, $\{CURP \text{ } TituloCertificacion\}$ es la única llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, todos los atributos forman parte de la llave sin dependencias parciales, por lo que ya está en 2FN; finalmente, dado que $F = \emptyset$, no existen dependencias funcionales no triviales ni transitivas y podemos concluir que está en 3FN.
+\end{itemize}
+
+\vspace{1cm}
+
+Así, podemos concluir que todas las relaciones se encuentran satisfactoriamente en 3FN, por lo que podemos dar por concluido el proceso de Normalización. Con ello, ahora contamos con un esquema con redundancia mínima y seguimos que el siguiete paso.
+    
