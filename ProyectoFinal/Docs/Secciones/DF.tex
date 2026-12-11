@@ -131,6 +131,13 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
 
     \texttt{F = $\{idMaquina \rightarrow idSucursal \text{ } idJuego \text{ } EstadoMaquina\}$}
     
+    \item \textbf{Administrar: } 
+
+    \texttt{Administrar(idSucursal, CURP, Telefono, Nombre, Colonia, Estado, Calle, \\NumExterior, NumInterior, Cedula)}
+
+    Para esta relación, se decidió que cada sucursal es administrada por un único gerente y cada gerente administra una única sucursal (relación $1:1$ total por ambos lados), absorbiendo los atributos propios de ambas entidades; por ello, \texttt{idSucursal} y \texttt{CURP} se determinan mutuamente junto con los datos de su respectiva entidad.
+
+    \texttt{F = $\{idSucursal \rightarrow CURP \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle \text{ } NumExterior$ \\ $NumInterior, \text{ } CURP \rightarrow idSucursal \text{ } Cedula\}$}
     \item \textbf{Almacenamiento:}
     
     \texttt{Almacenamiento(idSucursal, idPremio, FechaRotacion, CantidadRecibida)}
