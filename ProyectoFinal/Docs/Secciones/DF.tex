@@ -32,7 +32,7 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
 
     \texttt{Ritmo(idJuego, PuntosTop5)}
 
-    De forma análoga, idJuego determina de forma única a PuntosTop5, pues los puntos para el top 5 se repite para todos los juegos de Ritmo.
+    De forma análoga, idJuego determina de forma única a PuntosTop5, pues los puntos para el top 5 se repiten para todos los juegos de Ritmo.
     
     \texttt{F = $\{idJuego \rightarrow PuntosTop5\}$}
 
@@ -135,9 +135,9 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
 
     \texttt{Administrar(idSucursal, CURP, Telefono, Nombre, Colonia, Estado, Calle, \\NumExterior, NumInterior, Cedula)}
 
-    Para esta relación, se decidió que cada sucursal es administrada por un único gerente y cada gerente administra una única sucursal (relación $1:1$ total por ambos lados), absorbiendo los atributos propios de ambas entidades; por ello, \texttt{idSucursal} y \texttt{CURP} se determinan mutuamente junto con los datos de su respectiva entidad.
+    Para esta relación, se decidió que cada sucursal es administrada por un único gerente y cada gerente administra una única sucursal (relación $1:1$ total por ambos lados), absorbiendo los atributos propios de ambas entidades. Por esta razón, como \texttt{CURP} y \texttt{Cedula} son llaves candidatas para cada gerente, tenemos que tanto \texttt{idSucursal} y \texttt{CURP} como \texttt{idSucursal} y \texttt{Cedula} se determinan mutuamente, junto a las respectivas dependencias funcionales de cada relación tenemos lo siguiente.
 
-    \texttt{F = $\{idSucursal \rightarrow CURP \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle \text{ } NumExterior$ \\ $NumInterior, \text{ } CURP \rightarrow idSucursal \text{ } Cedula\}$}
+    \texttt{F = $\{idSucursal \rightarrow CURP \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle \text{ } \\ NumExterior \text{ } NumInterior, \\ CURP \rightarrow idSucursal \text{ } Cedula, \\ Cedula \rightarrow idSucursal \text{ } CURP \}$}
     \item \textbf{Almacenamiento:}
     
     \texttt{Almacenamiento(idSucursal, idPremio, FechaRotacion, CantidadRecibida)}
@@ -200,7 +200,7 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     
     Notando que en las reglas de negocio una misma tarjeta puede recibir múltiples recargas (incluso el mismo día), se requiere tanto \texttt{idTarjeta} como el consecutivo \texttt{numRecarga} para determinar los datos del abono, así que las DF son las que siguen:
     
-    \texttt{F = $\{idTarjeta \text{ } numRecarga \rightarrow idSucursal \text{ } CURP \text{ } Monto \text{ } MetodoPago \text{ } Hora \text{ } Fecha\}$}
+    \texttt{F = $\{idTarjeta \text{ } numRecarga \rightarrow idSucursal \text{ } CURP \text{ } Monto \text{ } MetodoPago \text{ } Hora \\ \text{ } Fecha\}$}
 
     \item \textbf{Cliente:}
     
@@ -251,5 +251,6 @@ A partir del modelo lógico diseñado anteriormente y de las reglas de negocio d
     \texttt{F = $\emptyset$}
     
 \end{itemize}
+
 
 \newpage

@@ -223,16 +223,19 @@ En primera instancia, notemos que por la construcción de nuestro modelo, cada a
     
     \texttt{Administrar(idSucursal, CURP, Telefono, Nombre, Colonia, Estado, Calle, \\NumExterior, NumInterior, Cedula)} con 
     
-    \texttt{F = $\{idSucursal \rightarrow CURP \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle \text{ } NumExterior$ \\ $NumInterior, \text{ } CURP \rightarrow idSucursal \text{ } Cedula\}$}
+    \texttt{F = $\{idSucursal \rightarrow CURP \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle \\ \text{ } NumExterior \text{ } NumInterior, \\ 
+    \text{ } CURP \rightarrow idSucursal \text{ } Cedula,\\ 
+    \text{ } Cedula \rightarrow idSucursal \text{ } CURP\}$}
 
-    Notemos que en la relación anterior tenemos dos dependencias funcionales que conectan ambos identificadores, por lo que al obtener la cerradura de \texttt{idSucursal} y de \texttt{CURP} obtenemos lo siguiente:
+    Notemos que en la relación anterior tenemos tres dependencias funcionales, por lo que al obtener la cerradura de \texttt{idSucursal}, \texttt{CURP} y de \texttt{Cedula} obtenemos lo siguiente:
 
     \begin{itemize}
-        \item $\{idSucursal\}^+ = \{idSucursal \text{ } CURP \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle$ \\ $NumExterior \text{ } NumInterior \text{ } Cedula\}$
-        \item $\{CURP\}^+ = \{CURP \text{ } idSucursal \text{ } Cedula \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \text{ } Calle$ \\ $NumExterior \text{ } NumInterior\}$
+        \item $\{idSucursal\}^+ = \{idSucursal \text{ } CURP \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \\ \text{ } Calle \text{ }NumExterior \text{ } NumInterior \text{ } Cedula\}$
+        \item $\{CURP\}^+ = \{CURP \text{ } idSucursal \text{ } Cedula \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \\ Calle \text{ } NumExterior \text{ } NumInterior\}$
+        \item $\{Cedula\}^+ = \{Cedula \text{ } idSucursal \text{ } CURP \text{ } Telefono \text{ } Nombre \text{ } Colonia \text{ } Estado \\ \text{ } Calle \text{ }NumExterior \text{ } NumInterior\}$
     \end{itemize}
 
-    Así, tanto \texttt{idSucursal} como \texttt{CURP} son llaves candidatas para la relación. Tomando a \texttt{idSucursal} como llave primaria de la relación (y notando que ambas llaves candidatas constan de un único atributo), podemos observar que no existen dependencias parciales, por lo que ya está en 2FN; así, notemos que también se encuentra en 3FN al ver que en el lado izquierdo de todas las dependencias funcionales únicamente aparecen superllaves.
+    Así, tenemos que \texttt{idSucursal}, \texttt{CURP} y \texttt{Cedula} son llaves candidatas para la relación. Tomando a \texttt{idSucursal} como llave primaria de la relación (y notando que las tres llaves candidatas constan de un único atributo), podemos observar que no existen dependencias parciales, por lo que ya está en 2FN; así, notemos que también se encuentra en 3FN al ver que en el lado izquierdo de todas las dependencias funcionales únicamente aparecen superllaves.
    
     \item \textbf{Almacenamiento: } 
     
@@ -280,7 +283,7 @@ En primera instancia, notemos que por la construcción de nuestro modelo, cada a
     
     \texttt{Registrar(idCliente, idTarjeta, Nombre, ApellidoPaterno, \\ ApellidoMaterno, FechaNacimiento, Sexo, Estado)} con 
     
-    \texttt{F = $\{idCliente \rightarrow idTarjeta \text{ } Nombre \text{ } ApellidoPaterno \text{ } ApellidoMaterno \text{ } \\ FechaNacimiento \text{ } \\ Sexo, \\ idTarjeta \rightarrow idCliente \text{ } Estado\}$}
+    \texttt{F = $\{idCliente \rightarrow idTarjeta \text{ } Nombre \text{ } ApellidoPaterno \text{ } ApellidoMaterno \text{ } \\ FechaNacimiento \text{ } Sexo, \\ idTarjeta \rightarrow idCliente \text{ } Estado\}$}
 
     Notemos que en la relación anterior tenemos dos dependencias funcionales que conectan ambos identificadores, así que al obtener la cerradura de \texttt{idCliente} y de \texttt{idTarjeta} obtenemos lo siguiente:
 

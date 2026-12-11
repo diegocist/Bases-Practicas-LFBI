@@ -3,6 +3,6 @@
 \contentsline {section}{Traduccion del Modelo ER al Modelo Relacional}{2}{section*.2}%
 \contentsline {section}{Dependencias funcionales del modelo lógico.}{2}{section*.3}%
 \contentsline {section}{Normalizacion}{9}{section*.4}%
-\contentsline {section}{Traduccion del Modelo Lógico al Modelo Físico}{20}{section*.5}%
-\contentsline {section}{Poblamiento de la Base de Datos}{20}{section*.6}%
-\contentsline {section}{Procedimientos Almacenados/Funciones y Disparadores}{20}{section*.7}%
+\contentsline {section}{Traduccion del Modelo Lógico al Modelo Físico}{21}{section*.5}%
+\contentsline {section}{Poblamiento de la Base de Datos}{21}{section*.6}%
+\contentsline {section}{Procedimientos Almacenados/Funciones y Disparadores}{21}{section*.7}%
