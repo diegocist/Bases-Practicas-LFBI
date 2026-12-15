@@ -1,7 +1,6 @@
 \seccion{Modelo Entidad-Relación}
-
-\section*{Entidades fuertes}
 A continuación se describirá el Modelo Entidad-Relación.
+\section*{Entidades fuertes}
 \begin{enumerate}
     \item \textbf{SUCURSAL} Con los atributos:
     \begin{itemize}
@@ -76,8 +75,11 @@ A continuación se describirá el Modelo Entidad-Relación.
     \item \textbf{CANJE} Con los atributos:
     \begin{itemize}
         \item IdCanje: llave primaria de la entidad (simple)
-        \item Fecha: fecha en que se realizó el canje (simple)
-        \item Hora: hora en que se efectuó el canje (simple)
+        \item Tiempo (compuesto) con atributos:
+        \begin{itemize}
+            \item Fecha: fecha en que se realizó el canje (simple)
+            \item Hora: hora en que se efectuó el canje (simple)
+        \end{itemize}
         \item CantidadPremios: cantidad total de premios incluidos en el canje (calculado)
         \item PuntosGastados: total de puntos utilizados en el canje (calculado)
     \end{itemize}
@@ -188,17 +190,17 @@ A continuación se describirá el Modelo Entidad-Relación.
         \item Para iniciar una partida se requiere de una única tarjeta activada, mientras que una misma tarjeta puede participar en múltiples partidas.
     \end{itemize}
 
-    \item \textbf{TENER} Sucursal -- Premio (N:M)
+    \item \textbf{Almacenar} Sucursal -- Premio (N:M)
     \begin{itemize}
         \item \textbf{Sucursal:} parcial (0,N). Una sucursal puede estar temporalmente sin un premio en particular o tener múltiples premios.
-        \item \textbf{Premio:} parcial (0,M). Un tipo de premio puede no estar disponible en una sucursal específica o formar parte del inventario de varias sucursales.
+        \item \textbf{Premio:} parcial (0,M). Un tipo de premio puede no estar disponible en una sucursal específica o estar almacenada en el inventario de varias sucursales.
         \item Una sucursal puede almacenar múltiples premios, mientras que un mismo tipo de premio puede estar disponible en múltiples sucursales.
     \end{itemize}
 
     \item \textbf{PERTENECER} Sucursal -- Máquina (1:N)
     \begin{itemize}
         \item \textbf{Sucursal:} parcial (0,N). Una sucursal en remodelación puede no contar con máquinas asignadas, mientras que una sucursal activa alberga muchas.
-        \item \textbf{Máquina:} total (1,1). Toda máquina registrada en el sistema pertenece obligatoriamente a una única sucursal específica.
+        \item \textbf{Máquina:} parcial (0,1). Una máquina puede no estar asignada a ninguna sucursal temporalmente o pertenecer a una única sucursal.
         \item Una sucursal puede albergar múltiples máquinas y cada máquina pertenece a una única sucursal.
     \end{itemize}
 
@@ -214,6 +216,9 @@ A continuación se describirá el Modelo Entidad-Relación.
         \item \textbf{Técnico:} parcial (0,N). Un técnico contratado puede no haber realizado reparaciones aún o haber reparado múltiples máquinas.
         \item \textbf{Máquina:} parcial (0,M). Una máquina nueva puede no haber necesitado reparaciones o ser reparada a lo largo de su vida útil.
         \item Un técnico puede reparar múltiples máquinas y una máquina puede ser reparada por distintos técnicos en diferentes ocasiones, registrando en cada intervención la fecha, el tipo de mantenimiento y la descripción del problema.
+        \item \textbf{Tipo:} atributo de la relación que indica el tipo de reparación (simple)
+        \item \textbf{Problema:} atributo de la relación que describe el problema que presentó la máquina (simple)
+        \item \textbf{Fecha:} atributo de la relación que indica la fecha en que se realizó la reparación (simple)
     \end{itemize}
 
     \item \textbf{TRABAJAR} Empleados -- Sucursal (N:M)
@@ -263,6 +268,7 @@ A continuación se describirá el Modelo Entidad-Relación.
         \item \textbf{Canje:} total (1,N). Todo canje registrado debe incluir obligatoriamente al menos un premio entregado al cliente.
         \item \textbf{Premio:} parcial (0,M). Un premio del catálogo puede no haber sido reclamado todavía en ningún canje o haber sido incluido en múltiples canjes.
         \item Un canje puede involucrar la entrega de uno o varios premios distintos, y un mismo tipo de premio puede ser parte de múltiples canjes, registrándose en la relación la cantidad entregada de cada premio.
+        \item \textbf{Cantidad:} atributo de la relación que indica la cantidad de premios entregados en el canje (simple)
     \end{itemize}
 
     \item \textbf{REGISTRAR\_EN} Sucursal -- Recarga (1:N)
