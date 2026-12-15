@@ -1,8 +1,9 @@
 \babel@toc {spanish}{}\relax 
-\contentsline {section}{Consideraciones de diseño}{2}{section*.1}%
-\contentsline {section}{Traduccion del Modelo ER al Modelo Relacional}{2}{section*.2}%
-\contentsline {section}{Dependencias funcionales del modelo lógico.}{2}{section*.3}%
-\contentsline {section}{Normalizacion}{9}{section*.4}%
-\contentsline {section}{Traduccion del Modelo Lógico al Modelo Físico}{21}{section*.5}%
-\contentsline {section}{Poblamiento de la Base de Datos}{21}{section*.6}%
-\contentsline {section}{Procedimientos Almacenados/Funciones y Disparadores}{21}{section*.7}%
+\contentsline {section}{Consideraciones de diseño para el MER}{2}{section*.1}%
+\contentsline {section}{Modelo Entidad-Relación}{4}{section*.2}%
+\contentsline {section}{Traduccion del Modelo ER al Modelo Relacional}{13}{section*.3}%
+\contentsline {section}{Dependencias funcionales del modelo lógico.}{22}{section*.4}%
+\contentsline {section}{Normalizacion}{29}{section*.5}%
+\contentsline {section}{Traduccion del Modelo Lógico al Modelo Físico}{41}{section*.6}%
+\contentsline {section}{Poblamiento de la Base de Datos}{41}{section*.7}%
+\contentsline {section}{Procedimientos Almacenados/Funciones y Disparadores}{41}{section*.8}%

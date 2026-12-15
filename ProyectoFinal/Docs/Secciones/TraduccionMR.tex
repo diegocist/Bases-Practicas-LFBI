@@ -1,1 +1,349 @@
 \seccion{Traduccion del Modelo ER al Modelo Relacional}
+
+Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, se siguieron las reglas de traducción vistas durante el curso. De estas reglas podemos resaltar las siguientes consideraciones:
+
+\begin{itemize}
+    \item \textbf{Llaves Primarias y Foráneas:}
+    
+    En cuanto a las llaves primarias, se mantuvieron las llaves primarias tomadas para las entidades durante la traducción realizada en el modelo ER. Respecto a las llaves foráneas, se colocaron solo en las tablas que almacenan el valor de una llave primaria correspondiente a otra entidad y son usadas para garantizar la integridad referencial dentro del diseño de la base de datos. Las llaves foráneas se usaron prácticamente para todas las relaciones que generaron tabla en este proceso de traducción y en las relaciones producidas por atributos multivaluados y subclases.
+
+    \item \textbf{Tipos de dato:}
+    
+    Para el diseño de este modelo, se usaron únicamente los siguientes tipos de dato:
+    \begin{itemize}
+        \item \textbf{\texttt{SERIAL4}:}
+        Para los tipos de dato que representan un \textit{id}, de modo que su valor sea autoincremental conforme se aplican las inserciones.
+
+        \item \textbf{\texttt{INT}:}
+        Para los tipos de dato que se representen mediante números y no se pierda información al usar este tipo de dato (como con datos con ceros al inicio), así como para valores que tengan referencia de llave foránea hacia un valor numérico.
+
+        Esta última consideración se aplicó para todas las entidades que hacen referencia a una llave primaria con un tipo de dato \texttt{SERIAL4}; esto debido a que, al hacer referencia a un valor de este tipo, se debe garantizar que su valor exista y, dado que es un contador numérico, se puede almacenar en un valor de tipo \texttt{INT}.
+
+        Cabe mencionar que en datos como los números telefónicos, que admiten ceros al inicio, no se usa este tipo de dato, pues puede implicar una pérdida de información.
+
+        \item \textbf{\texttt{VARCHAR}:}
+        Para todos aquellos valores que se expresen mediante una cadena de caracteres. Los casos en los que no se usa un tipo de dato \texttt{INT} para evitar pérdida de información, usan \texttt{VARCHAR}.
+
+        \item \textbf{\texttt{DATE}:}
+        Para todos aquellos atributos que representen una fecha.
+
+        \item \textbf{\texttt{TIME}:}
+        Para todos aquellos atributos que representan una hora del día.
+
+        \item \textbf{\texttt{FLOAT/DECIMAL(2)}:}
+        Para casos en los que se requiere conocer un número que no necesariamente es un entero. En nuestra implementación, estos tipos de datos se utilizaron para representar valores monetarios.
+    \end{itemize}
+
+    \item \textbf{Herencia:}
+    
+    Las situaciones de herencia en nuestro modelo estuvieron dadas por las superclases de \textbf{Empleado} y \textbf{Juego}, ambas con herencia total disyuntiva y 4 subclases. De este modo, para evitar obtener muchas relaciones mediante la traducción al modelo Relacional derivadas de la eliminación de una tabla para la superclase, se decidió tomar la siguiente consideración de diseño:
+
+    \begin{quote}
+        Permitir que la superclase continúe dentro del modelo relacional, pero agregarle un atributo que la obligue a especializarse en una de sus clases.
+    \end{quote}
+
+    Este atributo se denominó \texttt{categoria} para la superentidad \textbf{Juego} y \texttt{tipoEmpleado} para la superentidad \textbf{Empleado}; su valor se modeló mediante un entero en rango de 0 a 3. De este modo, al agregar esta superclase como una tabla más en nuestro modelo relacional, somos capaces de omitir algunas relaciones en nuestro modelo.
+
+    A continuación, la correspondencia para cada clase con base en el atributo \texttt{categoria}:
+    \begin{itemize}
+        \item \textbf{Juego:}
+        \begin{itemize}
+            \item 0: Disparos.
+            \item 1: Destreza.
+            \item 2: Ritmo.
+            \item 3: Velocidad.
+        \end{itemize}
+        \item \textbf{Empleado:}
+        \begin{itemize}
+            \item 0: Gerente.
+            \item 1: Tecnico.
+            \item 2: EncargadoPremios.
+            \item 3: Cajero.
+        \end{itemize}
+    \end{itemize}
+
+    Para las tablas de las subclases, ocurre que su llave se encuentra en la relación de su superclase, por lo que esta se guarda con referencia de llave foránea y primaria a la vez.
+
+    \begin{quote}
+        Así, las relaciones para ambas herencias se modelaron de la siguiente forma:
+    \end{quote}
+
+    \begin{itemize}
+        \item \textbf{Juego}
+        \begin{itemize}
+            \item \texttt{IdJuego} (FK): \texttt{SERIAL4}
+            \item \texttt{Nombre}: \texttt{VARCHAR(50)}
+            \item \texttt{Costo}: \texttt{INT}
+            \item \texttt{Categoria}: \texttt{INT}
+        \end{itemize}
+
+        \item \textbf{Disparos} (Subclase de \textbf{Juego})
+        \begin{itemize}
+            \item \texttt{IdJuego} (PK, FK): Es un identificador tomado de la clase de su padre, por lo que usamos \texttt{INT}.
+            \item \texttt{PuntosPorAcierto}: \texttt{INT}
+        \end{itemize}
+
+        \item \textbf{Destreza} (Subclase de \textbf{Juego})
+        \begin{itemize}
+            \item \texttt{IdJuego} (PK, FK): Es el identificador tomado de su padre, usamos \texttt{INT}.
+            \item \texttt{PuntosPorAcierto}: \texttt{INT}
+        \end{itemize}
+
+        \item \textbf{Ritmo} (Subclase de \textbf{Juego})
+        \begin{itemize}
+            \item \texttt{IdJuego} (PK, FK): Es el identificador numérico tomado de su padre, usamos \texttt{INT}.
+            \item \texttt{PuntosTop5}: \texttt{INT}
+        \end{itemize}
+
+        \item \textbf{Velocidad} (Subclase de \textbf{Juego})
+        \begin{itemize}
+            \item \texttt{IdJuego} (PK, FK): Es el identificador tomado de su padre, usamos \texttt{INT}.
+            \item \texttt{PuntosTop5}: \texttt{INT}
+        \end{itemize}
+
+        \item \textbf{Empleado}
+        \begin{itemize}
+            \item \texttt{CURP} (PK): \texttt{VARCHAR(18)}
+            \item \texttt{FechaNacimiento}: \texttt{DATE}
+            \item \texttt{Nombre}: \texttt{VARCHAR(50)}
+            \item \texttt{ApellidoMaterno}: \texttt{VARCHAR(50)}
+            \item \texttt{ApellidoPaterno}: \texttt{VARCHAR(50)}
+            \item \texttt{RFC}: \texttt{VARCHAR(13)}
+            \item \texttt{tipoEmpleado}: \texttt{INT}
+        \end{itemize}
+
+        \item \textbf{Gerente} (Subclase de \textbf{Empleado})
+        \begin{itemize}
+            \item \texttt{CURP} (PK, FK): \texttt{VARCHAR(18)}
+            \item \texttt{Cedula}: \texttt{VARCHAR(20)}
+        \end{itemize}
+
+        \item \textbf{Tecnico} (Subclase de \textbf{Empleado})
+        \begin{itemize}
+            \item \texttt{CURP} (PK, FK): \texttt{VARCHAR(18)}
+            \item \texttt{Especialidad}: \texttt{VARCHAR(100)}
+        \end{itemize}
+
+        \item \textbf{EncargadoPremios} (Subclase de \textbf{Empleado})
+        \begin{itemize}
+            \item \texttt{CURP} (PK, FK): \texttt{VARCHAR(18)}
+        \end{itemize}
+
+        \item \textbf{Cajero} (Subclase de \textbf{Empleado})
+        \begin{itemize}
+            \item \texttt{CURP} (PK, FK): \texttt{VARCHAR(18)}
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{Entidades (sin herencia):}
+    
+    Estas entidades se modelaron como una relación usando los atributos planteados durante el diseño del modelo ER y agregando los atributos correspondientes a las relaciones con las que estuvieron conectadas en el mismo modelo.
+
+    Las relaciones que agregan atributos dentro de estas tablas son las relaciones:
+    \begin{itemize}
+        \item \textbf{1:N (Sin importar la participación):}
+        En este caso, se agregan los atributos que forman la llave primaria para la entidad con relación 1 en la tabla de la entidad con relación muchos. Estos atributos se almacenan con referencia de llave foránea. Además, en caso de que existan, se agregan los atributos de la relación.
+
+        \item \textbf{1:1 con participación parcial de un lado:}
+        Para este caso, se agregan los atributos que forman la llave primaria para la entidad con participación parcial dentro de la tabla de la entidad con participación total. Estos atributos también se almacenan con referencia de llave foránea. Además, como en el caso anterior, se agregan los atributos de la relación en caso de que estos existan.
+    \end{itemize}
+
+    De esta traducción se derivaron las tablas:
+    \begin{itemize}
+        \item \textbf{Maquina}
+        \begin{itemize}
+            \item \texttt{idMaquina} (PK): \texttt{SERIAL4}
+            \item \texttt{idSucursal} (FK): \texttt{INT}
+            \item \texttt{idJuego} (FK): \texttt{INT}
+            \item \texttt{EstadoMaquina}: \texttt{VARCHAR(20)}
+        \end{itemize}
+
+        \item \textbf{Partida}
+        \begin{itemize}
+            \item \texttt{numPartida} (PK): \texttt{SERIAL4}
+            \item \texttt{idMaquina} (PK, FK): \texttt{INT}
+            \item \texttt{idTarjeta} (FK): \texttt{INT}
+            \item \texttt{FechaPartida}: \texttt{DATE}
+            \item \texttt{HoraFin}: \texttt{TIME}
+            \item \texttt{PuntosObtenidos}: \texttt{FLOAT}
+            \item \texttt{Puntaje}: \texttt{FLOAT}
+        \end{itemize}
+
+        \item \textbf{Canje}
+        \begin{itemize}
+            \item \texttt{IdCanje} (PK): \texttt{SERIAL4}
+            \item \texttt{IdSucursal} (FK): \texttt{INT}
+            \item \texttt{IdTarjeta} (FK): \texttt{INT}
+            \item \texttt{CURP} (FK): \texttt{VARCHAR(18)}
+            \item \texttt{Hora}: \texttt{TIME}
+            \item \texttt{Fecha}: \texttt{DATE}
+        \end{itemize}
+
+        \item \textbf{Cliente}
+        \begin{itemize}
+            \item \texttt{idCliente} (PK): \texttt{SERIAL4}
+            \item \texttt{Nombre}: \texttt{VARCHAR(50)}
+            \item \texttt{ApellidoPaterno}: \texttt{VARCHAR(50)}
+            \item \texttt{ApellidoMaterno}: \texttt{VARCHAR(50)}
+            \item \texttt{FechaNacimiento}: \texttt{DATE}
+            \item \texttt{Sexo}: \texttt{char(10)}
+        \end{itemize}
+
+        \item \textbf{Sucursal}
+        \begin{itemize}
+            \item \texttt{idSucursal} (PK): \texttt{SERIAL4}
+            \item \texttt{Telefono}: \texttt{VARCHAR(10)}
+            \item \texttt{Nombre}: \texttt{VARCHAR(50)}
+            \item \texttt{Colonia}: \texttt{VARCHAR(50)}
+            \item \texttt{Estado}: \texttt{VARCHAR(50)}
+            \item \texttt{Calle}: \texttt{VARCHAR(50)}
+            \item \texttt{NumExterior}: \texttt{INT}
+            \item \texttt{NumINTerior}: \texttt{INT}
+        \end{itemize}
+
+        \item \textbf{Tarjeta}
+        \begin{itemize}
+            \item \texttt{idTarjeta} (PK): \texttt{SERIAL4}
+            \item \texttt{Estado}: \texttt{VARCHAR(30)}
+        \end{itemize}
+
+        \item \textbf{Premio}
+        \begin{itemize}
+            \item \texttt{idPremio} (PK): \texttt{SERIAL4}
+            \item \texttt{Nombre}: \texttt{VARCHAR(100)}
+            \item \texttt{CategoriaEdad}: \texttt{VARCHAR(50)}
+            \item \texttt{ValorAproximado}: \texttt{DECIMAL(10,2)}
+            \item \texttt{CostoPuntos}: \texttt{INT}
+        \end{itemize}
+
+        \item \textbf{Recarga}
+        \begin{itemize}
+            \item \texttt{idTarjeta} (PK, FK): \texttt{INT}
+            \item \texttt{numRecarga} (PK): \texttt{INT}
+            \item \texttt{idSucursal} (FK): \texttt{INT}
+            \item \texttt{CURP} (FK): \texttt{VARCHAR(18)}
+            \item \texttt{Monto}: \texttt{DECIMAL(10,2)}
+            \item \texttt{MetodoPago}: \texttt{VARCHAR(30)}
+            \item \texttt{Hora}: \texttt{TIME}
+            \item \texttt{Fecha}: \texttt{DATE}
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{Relaciones 1-1 (participación total o parcial de ambos lados):}
+    
+    Para estas relaciones se realizó una traducción tal cual de la relación. Podemos notar que al hacer esta traducción, algunos de los atributos se guardan dos veces dentro de la base de datos, lo cual implica un riesgo para la integridad de los mismos, pues estos datos deben coincidir. La solución a este problema se presentará en la implementación de la base de datos. De esta traducción se derivaron las tablas:
+    \begin{itemize}
+        \item \textbf{Registrar} entre cliente y tarjeta.
+        \begin{itemize}
+            \item \texttt{idCliente} (FK): \texttt{INT}
+            \item \texttt{idTarjeta} (FK): \texttt{INT}
+            \item \texttt{Nombre}: \texttt{VARCHAR(50)}
+            \item \texttt{ApellidoPaterno}: \texttt{VARCHAR(50)}
+            \item \texttt{ApellidoMaterno}: \texttt{VARCHAR(50)}
+            \item \texttt{FechaNacimiento}: \texttt{DATE}
+            \item \texttt{Sexo}: \texttt{VARCHAR(10)}
+            \item \texttt{Estado}: \texttt{VARCHAR(30)}
+        \end{itemize}
+
+        \item \textbf{Administrar} entre gerente y sucursal.
+        \begin{itemize}
+            \item \texttt{idSucursal} (FK): \texttt{INT}
+            \item \texttt{CURP} (FK): \texttt{VARCHAR(18)}
+            \item \texttt{Telefono}: \texttt{VARCHAR(10)}
+            \item \texttt{Nombre}: \texttt{VARCHAR(50)}
+            \item \texttt{Colonia}: \texttt{VARCHAR(50)}
+            \item \texttt{Estado}: \texttt{VARCHAR(50)}
+            \item \texttt{Calle}: \texttt{VARCHAR(50)}
+            \item \texttt{NumExterior}: \texttt{INT}
+            \item \texttt{NumInterior}: \texttt{INT}
+            \item \texttt{Cedula}: \texttt{VARCHAR(20)}
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{Relaciones N:M:}
+    
+    Siguiendo las reglas de traducción, estas relaciones generan tabla, almacenando las conexiones entre los ejemplares de las tablas que une y los atributos propios de la relación. De esta traducción se generaron las tablas:
+    \begin{itemize}
+        \item \textbf{Trabajar}
+        \begin{itemize}
+            \item \texttt{idSucursal} (FK): \texttt{INT}
+            \item \texttt{CURP} (FK): \texttt{VARCHAR(18)}
+            \item \texttt{FechaContratación}: \texttt{DATE}
+            \item \texttt{Salario}: \texttt{FLOAT}
+            \item \texttt{HorarioInicio}: \texttt{TIME}
+            \item \texttt{HorarioFin}: \texttt{TIME}
+        \end{itemize}
+
+        \item \textbf{Reparar}
+        \begin{itemize}
+            \item \texttt{idMaquina} (FK): \texttt{INT}
+            \item \texttt{CURP} (FK): \texttt{VARCHAR(18)}
+            \item \texttt{Tipo}: \texttt{VARCHAR(50)}
+            \item \texttt{Problema}: \texttt{VARCHAR(1000)}
+            \item \texttt{Fecha}: \texttt{DATE}
+        \end{itemize}
+
+        \item \textbf{Almacenamiento}
+        \begin{itemize}
+            \item \texttt{idSucursal} (FK): \texttt{INT}
+            \item \texttt{idPremio} (FK): \texttt{INT}
+            \item \texttt{FechaRotacion}: \texttt{DATE}
+            \item \texttt{CantidadRecibida}: \texttt{INT}
+        \end{itemize}
+
+        \item \textbf{Incluir}
+        \begin{itemize}
+            \item \texttt{idCanje} (FK): \texttt{INT}
+            \item \texttt{idPremio} (FK): \texttt{INT}
+            \item \texttt{Cantidad}: \texttt{INT}
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{Atributos calculados:}
+    
+    Estos atributos no se ponen de manera explícita dentro del modelo, pues son características que podemos obtener del resto de atributos mediante operaciones entre ellos.
+
+    \item \textbf{Atributos Multivaluados:}
+    
+    Son atributos con múltiples valores; para manejarlos sin perder la atomicidad de los valores en el modelo, se usa una tabla para alojar los valores. De esta traducción se obtuvieron las tablas:
+    \begin{itemize}
+        \item \textbf{CorreoEmpleado}
+        \begin{itemize}
+            \item \texttt{CURP} (PK, FK): \texttt{VARCHAR(18)}
+            \item \texttt{Correo} (PK): \texttt{VARCHAR(100)}
+        \end{itemize}
+
+        \item \textbf{TelefonoEmpleado}
+        \begin{itemize}
+            \item \texttt{CURP} (PK, FK): \texttt{VARCHAR(18)}
+            \item \texttt{Telefono} (PK): \texttt{VARCHAR(10)}
+        \end{itemize}
+
+        \item \textbf{TelefonoCliente}
+        \begin{itemize}
+            \item \texttt{idCliente} (PK, FK): \texttt{INT}
+            \item \texttt{telefono} (PK): \texttt{VARCHAR(10)}
+        \end{itemize}
+
+        \item \textbf{CorreoCliente}
+        \begin{itemize}
+            \item \texttt{idCliente} (PK, FK): \texttt{INT}
+            \item \texttt{correo} (PK): \texttt{VARCHAR(100)}
+        \end{itemize}
+
+        \item \textbf{Certificacion}
+        \begin{itemize}
+            \item \texttt{CURP} (PK, FK): \texttt{VARCHAR(18)}
+            \item \texttt{TituloCertificacion} (PK): \texttt{VARCHAR(100)}
+        \end{itemize}
+
+        \item \textbf{DiaApertura}
+        \begin{itemize}
+            \item \texttt{IdSucursal} (PK, FK): \texttt{INT}
+            \item \texttt{Dia} (PK): \texttt{VARCHAR(2)}
+            \item \texttt{HoraApertura} (PK): \texttt{TIME}
+            \item \texttt{HoraCierre} (PK): \texttt{TIME}
+        \end{itemize}
+    \end{itemize}
+\end{itemize}
+\newpage
