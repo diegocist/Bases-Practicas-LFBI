@@ -70,9 +70,13 @@ application-local.yml
 application-local.properties
 
 # ===== LaTeX =====
-.tex
-.log
-.synctex.gz
-.fdb_latexmk
-.out
-.synctex.gz
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.bbl
+*.blg
+
