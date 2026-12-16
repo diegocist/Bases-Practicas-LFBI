@@ -59,6 +59,9 @@ CREATE TABLE Empleado(
  ALTER TABLE Empleado ADD CONSTRAINT Empleado_d7 
  CHECK(tipoEmpleado >= 0 AND tipoEmpleado <= 3);
 
+ ALTER TABLE Empleado ADD CONSTRAINT Empleado_d8
+UNIQUE (RFC);
+
 --Entidad
 -- CURP como llave primaria
 ALTER TABLE Empleado ADD CONSTRAINT Empleado_pkey
@@ -81,6 +84,7 @@ COMMENT ON CONSTRAINT Empleado_d4 ON Empleado IS 'Restriccion CHECK que revisa q
 COMMENT ON CONSTRAINT Empleado_d5 ON Empleado IS 'Restriccion CHECK que revisa que el apellido materno no sea una cadena vacía';
 COMMENT ON CONSTRAINT Empleado_d6 ON Empleado IS 'Restriccion CHECK que valida el formato de 13 caracteres del RFC';
 COMMENT ON CONSTRAINT Empleado_d7 ON Empleado IS 'Restriccion CHECK que valida que el tipo de empleado esté en el rango de 0 a 3';
+COMMENT ON CONSTRAINT Empleado_d8 ON Empleado IS 'Restriccion CHECK que valida la unicidad del RFC';
 
 CREATE TABLE Juego(
 	idJuego SERIAL4,
@@ -769,6 +773,10 @@ SET NOT NULL;
 ALTER TABLE Almacenamiento ADD CONSTRAINT Almacenamiento_d1
 CHECK(CantidadRecibida >= 0);
 
+-- Entidad (Garantiza la DF: {idSucursal, idPremio, FechaRotacion} -> CantidadRecibida)
+ALTER TABLE Almacenamiento ADD CONSTRAINT Almacenamiento_pkey
+PRIMARY KEY (idSucursal, idPremio, FechaRotacion);
+
 -- Referencial
 -- idSucursal hace referencia a Sucursal(idSucursal)
 ALTER TABLE Almacenamiento ADD CONSTRAINT Almacenamiento_fkey1
@@ -917,12 +925,16 @@ ALTER TABLE Administrar ADD CONSTRAINT Administrar_d6
 CHECK(Cedula ~ '^[0-9]{7,8}$');
 
 -- Entidad
--- Unicidad para relacion 1:1 entre Sucursal y Gerente
+-- Unicidad para relacion 1:1 entre Sucursal y Gerente, incluyendo la PK
 ALTER TABLE Administrar ADD CONSTRAINT Administrar_u1
-UNIQUE (idSucursal);
+UNIQUE (CURP);
 
 ALTER TABLE Administrar ADD CONSTRAINT Administrar_u2
-UNIQUE (CURP);
+UNIQUE (Cedula);
+
+-- Llave primaria basada en la ID de la sucursal que se administra
+ALTER TABLE Administrar ADD CONSTRAINT Administrar_pkey
+PRIMARY KEY (idSucursal);
 
 -- Referencial
 -- idSucursal hace referencia a Sucursal(idSucursal)
@@ -936,7 +948,7 @@ FOREIGN KEY (CURP) REFERENCES Gerente(CURP)
 ON UPDATE CASCADE ON DELETE CASCADE;
 
 -- Comentarios Administrar
-COMMENT ON TABLE Administrar IS 'Tabla asociativa que vincula a un gerente con la sucursal que administra.';
+COMMENT ON TABLE Administrar IS 'Tabla asociativa que vincula a un gerente con la sucursal que administra';
 
 COMMENT ON COLUMN Administrar.idSucursal IS 'Identificador de la sucursal administrada';
 COMMENT ON COLUMN Administrar.CURP IS 'CURP del gerente encargado de la administración';
@@ -949,8 +961,9 @@ COMMENT ON COLUMN Administrar.NumExterior IS 'Numero exterior de la sucursal adm
 COMMENT ON COLUMN Administrar.NumInterior IS 'Numero interior de la sucursal administrada, acepta NULL';
 COMMENT ON COLUMN Administrar.Cedula IS 'Cedula profesional del gerente encargado de la administracion, compuesta por 7 u 8 digitos';
 
-COMMENT ON CONSTRAINT Administrar_u1 ON Administrar IS 'Restriccion UNIQUE que asegura que cada sucursal tenga un unico registro de administracion';
-COMMENT ON CONSTRAINT Administrar_u2 ON Administrar IS 'Restriccion UNIQUE que asegura que cada gerente administre una unica sucursal';
+COMMENT ON CONSTRAINT Administrar_u1 ON Administrar IS 'Restriccion UNIQUE que asegura que cada gerente administre una unica sucursal';
+COMMENT ON CONSTRAINT Administrar_u2 ON Administrar IS 'Restriccion UNIQUE que asegura que una cédula de trabajo registrada sea única';
+COMMENT ON CONSTRAINT Administrar_pkey ON Administrar IS 'El ID de la sucursal que se administra es la lave primaria';
 COMMENT ON CONSTRAINT Administrar_fkey1 ON Administrar IS 'Llave foránea que hace referencia a Sucursal. Usa actualización y borrado en cascada';
 COMMENT ON CONSTRAINT Administrar_fkey2 ON Administrar IS 'Llave foránea que hace referencia a Gerente. Usa actualización y borrado en cascada';
 COMMENT ON CONSTRAINT Administrar_d1 ON Administrar IS 'Restriccion check que asegura que idSucursal sea mayor a 0';
@@ -996,6 +1009,10 @@ CHECK(Problema <> '');
 ALTER TABLE Reparar ALTER COLUMN Fecha
 SET NOT NULL;
 
+-- Llave primaria
+ALTER TABLE Reparar ADD CONSTRAINT Reparar_pkey
+PRIMARY KEY (idMaquina, CURP, Fecha);
+
 -- Referencial
 -- idMaquina hace referencia a Maquina(idMaquina)
 ALTER TABLE Reparar ADD CONSTRAINT Reparar_fkey1
@@ -1016,6 +1033,7 @@ COMMENT ON COLUMN Reparar.Problema IS 'Descripción detallada del problema o fal
 COMMENT ON COLUMN Reparar.Fecha IS 'Fecha en la que se efectuó la reparación';
 COMMENT ON CONSTRAINT Reparar_d1 ON Reparar IS 'Restricción CHECK que valida que el tipo de mantenimiento no sea una cadena vacía';
 COMMENT ON CONSTRAINT Reparar_d2 ON Reparar IS 'Restricción CHECK que valida que la descripción del problema no sea una cadena vacía';
+COMMENT ON CONSTRAINT Reparar_pkey ON Reparar IS 'Llave primaria que indica que un par con técnico y máquina particulares solo se registran hasta una vez por fecha';
 COMMENT ON CONSTRAINT Reparar_fkey1 ON Reparar IS 'Llave foránea que hace referencia a Maquina. Usa actualización en cascada y restringe el borrado';
 COMMENT ON CONSTRAINT Reparar_fkey2 ON Reparar IS 'Llave foránea que hace referencia a Técnico. Usa actualización en cascada y restringe el borrado';
 
@@ -1104,28 +1122,29 @@ SET NOT NULL;
 ALTER TABLE Registrar ADD CONSTRAINT Registrar_d5
 CHECK(ApellidoMaterno <> '');
 
+-- idCliente único
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d6
+PRIMARY KEY (idCliente);
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d7
+UNIQUE (idTarjeta);
+
 -- FechaNacimiento NOT NULL, posterior a 1900 y no futura
 ALTER TABLE Registrar ALTER COLUMN FechaNacimiento
 SET NOT NULL;
-ALTER TABLE Registrar ADD CONSTRAINT Registrar_d6
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d8
 CHECK(FechaNacimiento <= CURRENT_DATE);
 
 -- Sexo NOT NULL y con valores permitidos
 ALTER TABLE Registrar ALTER COLUMN Sexo
 SET NOT NULL;
-ALTER TABLE Registrar ADD CONSTRAINT Registrar_d7
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d9
 CHECK(Sexo IN ('Masculino', 'Femenino', 'No binario'));
 
 -- Estado NOT NULL y no vacío
 ALTER TABLE Registrar ALTER COLUMN Estado
 SET NOT NULL;
-ALTER TABLE Registrar ADD CONSTRAINT Registrar_d8
+ALTER TABLE Registrar ADD CONSTRAINT Registrar_d10
 CHECK(Estado <> '');
-
--- Entidad
--- Llave primaria compuesta (un cliente no registra dos veces la misma tarjeta)
-ALTER TABLE Registrar ADD CONSTRAINT Registrar_pkey
-PRIMARY KEY (idCliente, idTarjeta);
 
 -- Referencial
 -- idCliente
@@ -1155,10 +1174,11 @@ COMMENT ON CONSTRAINT Registrar_d2 ON Registrar IS 'Restriccion CHECK que asegur
 COMMENT ON CONSTRAINT Registrar_d3 ON Registrar IS 'Restriccion CHECK que asegura que Nombre no sea una cadena vacia';
 COMMENT ON CONSTRAINT Registrar_d4 ON Registrar IS 'Restriccion CHECK que asegura que ApellidoPaterno no sea una cadena vacia';
 COMMENT ON CONSTRAINT Registrar_d5 ON Registrar IS 'Restriccion CHECK que asegura que ApellidoMaterno no sea una cadena vacia';
-COMMENT ON CONSTRAINT Registrar_d6 ON Registrar IS 'Restriccion CHECK que asegura que FechaNacimiento sea menor o igual a la fecha actual';
-COMMENT ON CONSTRAINT Registrar_d7 ON Registrar IS 'Restriccion CHECK que asegura que Sexo sea Masculino, Femenino o No binario';
-COMMENT ON CONSTRAINT Registrar_d8 ON Registrar IS 'Restriccion CHECK que asegura que Estado no sea una cadena vacia';
-COMMENT ON CONSTRAINT Registrar_pkey ON Registrar IS 'Llave primaria compuesta por idCliente e idTarjeta';
+COMMENT ON CONSTRAINT Registrar_d6 ON Registrar IS 'Restriccion CHECK que asegura la unicidad de idCliente';
+COMMENT ON CONSTRAINT Registrar_d7 ON Registrar IS 'Restriccion CHECK que asegura la unicidad de idTarjeta';
+COMMENT ON CONSTRAINT Registrar_d8 ON Registrar IS 'Restriccion CHECK que asegura que FechaNacimiento sea menor o igual a la fecha actual';
+COMMENT ON CONSTRAINT Registrar_d9 ON Registrar IS 'Restriccion CHECK que asegura que Sexo sea Masculino, Femenino o No binario';
+COMMENT ON CONSTRAINT Registrar_d10 ON Registrar IS 'Restriccion CHECK que asegura que Estado no sea una cadena vacia';
 COMMENT ON CONSTRAINT Registrar_fkey1 ON Registrar IS 'Llave foranea de idCliente hacia Cliente(idCliente), ON UPDATE CASCADE ON DELETE RESTRICT';
 COMMENT ON CONSTRAINT Registrar_fkey2 ON Registrar IS 'Llave foranea de idTarjeta hacia Tarjeta(idTarjeta), ON UPDATE CASCADE ON DELETE RESTRICT';
 
@@ -1440,8 +1460,8 @@ ALTER TABLE Incluir ADD CONSTRAINT Incluir_d3
 CHECK(Cantidad > 0);
 
 --Entidad
-ALTER TABLE Incluir ADD CONSTRAINT Incluir_unique
-UNIQUE (idCanje, idPremio);
+ALTER TABLE Incluir ADD CONSTRAINT Incluir_pkey
+PRIMARY KEY (idCanje, idPremio);
 
 --Referencial
 -- idPremio 
@@ -1465,7 +1485,7 @@ COMMENT ON COLUMN Incluir.Cantidad IS 'Cantidad del premio incluida en el canje'
 COMMENT ON CONSTRAINT Incluir_d1 ON Incluir IS 'Restriccion check que asegura que idCanje sea mayor a 0';
 COMMENT ON CONSTRAINT Incluir_d2 ON Incluir IS 'Restriccion check que asegura que idPremio sea mayor a 0';
 COMMENT ON CONSTRAINT Incluir_d3 ON Incluir IS 'Restriccion check que asegura que Cantidad sea mayor a 0';
-COMMENT ON CONSTRAINT Incluir_unique ON Incluir IS 'Restriccion unique que asegura que la combinacion (idCanje, idPremio) no se repita';
+COMMENT ON CONSTRAINT Incluir_pkey ON Incluir IS 'Llave primaria basada en el premio que se canjea en un canje en particular';
 COMMENT ON CONSTRAINT Incluir_fkey1 ON Incluir IS 'Llave foranea de idCanje hacia Canje(idCanje), ON UPDATE CASCADE ON DELETE CASCADE';
 COMMENT ON CONSTRAINT Incluir_fkey2 ON Incluir IS 'Llave foranea de idPremio hacia Premio(idPremio), ON UPDATE CASCADE ON DELETE RESTRICT';
 
@@ -1652,7 +1672,9 @@ PRIMARY KEY (idSucursal, CURP);
 -- Correcciones: No usar llave primaria, pero usar UNIQUE, para que las tuplas no se repitan.
 ALTER TABLE Trabajar DROP CONSTRAINT Trabajar_pkey;
 
-ALTER TABLE Trabajar ADD CONSTRAINT Trabajar_u1 UNIQUE (idSucursal, CURP);
+-- Llave primaria
+ALTER TABLE Trabajar ADD CONSTRAINT Trabajar_pkey
+PRIMARY KEY (idSucursal, CURP);
 
 -- Referencial
 ALTER TABLE Trabajar ADD CONSTRAINT Trabajar_fkey1 
@@ -1670,7 +1692,7 @@ COMMENT ON COLUMN Trabajar.Salario IS 'Salario del empleado';
 COMMENT ON COLUMN Trabajar.HoraInicio IS 'Hora de inicio de la jornada del empleado';
 COMMENT ON COLUMN Trabajar.HoraFin IS 'Hora de fin de la jornada del empleado';
 
-COMMENT ON CONSTRAINT Trabajar_u1 ON Trabajar IS 'Restriccion UNIQUE que asegura la unicidad de la combinación idSucursal y CURP';
+COMMENT ON CONSTRAINT Trabajar_pkey ON Trabajar IS 'Llave primaria que asegura la unicidad de la combinación idSucursal y CURP';
 COMMENT ON CONSTRAINT Trabajar_d1 ON Trabajar IS 'Restriccion CHECK que valida que el salario sea mayor a 0';
 COMMENT ON CONSTRAINT Trabajar_d2 ON Trabajar IS 'Restriccion CHECK que valida que la hora de fin sea posterior a la hora de inicio';
 COMMENT ON CONSTRAINT Trabajar_fkey1 ON Trabajar IS 'Llave foránea que hace referencia a Sucursal. Usa borrado en RESTRICT y actualización en cascada';
