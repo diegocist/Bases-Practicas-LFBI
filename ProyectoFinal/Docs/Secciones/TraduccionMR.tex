@@ -2,12 +2,11 @@
 
 Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, se siguieron las reglas de traducción vistas durante el curso. De estas reglas podemos resaltar las siguientes consideraciones:
 
-\begin{itemize}
-    \item \textbf{Llaves Primarias y Foráneas:}
+     \subsection*{Llaves Primarias y Foráneas:}
     
     En cuanto a las llaves primarias, se mantuvieron las llaves primarias tomadas para las entidades durante la traducción realizada en el modelo ER. Respecto a las llaves foráneas, se colocaron solo en las tablas que almacenan el valor de una llave primaria correspondiente a otra entidad y son usadas para garantizar la integridad referencial dentro del diseño de la base de datos. Las llaves foráneas se usaron prácticamente para todas las relaciones que generaron tabla en este proceso de traducción y en las relaciones producidas por atributos multivaluados y subclases.
 
-    \item \textbf{Tipos de dato:}
+    \subsection*{Tipos de dato:}
     
     Para el diseño de este modelo, se usaron únicamente los siguientes tipos de dato:
     \begin{itemize}
@@ -34,7 +33,7 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
         Para casos en los que se requiere conocer un número que no necesariamente es un entero. En nuestra implementación, estos tipos de datos se utilizaron para representar valores monetarios.
     \end{itemize}
 
-    \item \textbf{Herencia:}
+    \subsection*{Herencia:}
     
     Las situaciones de herencia en nuestro modelo estuvieron dadas por las superclases de \textbf{Empleado} y \textbf{Juego}, ambas con herencia total disyuntiva y 4 subclases. De este modo, para evitar obtener muchas relaciones mediante la traducción al modelo Relacional derivadas de la eliminación de una tabla para la superclase, se decidió tomar la siguiente consideración de diseño:
 
@@ -135,7 +134,7 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
         \end{itemize}
     \end{itemize}
 
-    \item \textbf{Entidades (sin herencia):}
+    \subsection*{Entidades (sin herencia):}
     
     Estas entidades se modelaron como una relación usando los atributos planteados durante el diseño del modelo ER y agregando los atributos correspondientes a las relaciones con las que estuvieron conectadas en el mismo modelo.
 
@@ -229,7 +228,7 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
         \end{itemize}
     \end{itemize}
 
-    \item \textbf{Relaciones 1-1 (participación total o parcial de ambos lados):}
+\subsection*{Relaciones 1-1 (participación total o parcial de ambos lados):}
     
     Para estas relaciones se realizó una traducción tal cual de la relación. Podemos notar que al hacer esta traducción, algunos de los atributos se guardan dos veces dentro de la base de datos, lo cual implica un riesgo para la integridad de los mismos, pues estos datos deben coincidir. La solución a este problema se presentará en la implementación de la base de datos. De esta traducción se derivaron las tablas:
     \begin{itemize}
@@ -260,7 +259,7 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
         \end{itemize}
     \end{itemize}
 
-    \item \textbf{Relaciones N:M:}
+\subsection*{Relaciones N:M:}
     
     Siguiendo las reglas de traducción, estas relaciones generan tabla, almacenando las conexiones entre los ejemplares de las tablas que une y los atributos propios de la relación. De esta traducción se generaron las tablas:
     \begin{itemize}
@@ -299,11 +298,11 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
         \end{itemize}
     \end{itemize}
 
-    \item \textbf{Atributos calculados:}
+\subsection*{Atributos calculados:}
     
     Estos atributos no se ponen de manera explícita dentro del modelo, pues son características que podemos obtener del resto de atributos mediante operaciones entre ellos.
 
-    \item \textbf{Atributos Multivaluados:}
+\subsection*{Atributos Multivaluados:}
     
     Son atributos con múltiples valores; para manejarlos sin perder la atomicidad de los valores en el modelo, se usa una tabla para alojar los valores. De esta traducción se obtuvieron las tablas:
     \begin{itemize}
@@ -345,5 +344,4 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
             \item \texttt{HoraCierre} (PK): \texttt{TIME}
         \end{itemize}
     \end{itemize}
-\end{itemize}
 \newpage

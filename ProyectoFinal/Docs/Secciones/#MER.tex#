@@ -1,0 +1,300 @@
+\seccion{Modelo Entidad-Relación}
+A continuación se describirá el Modelo Entidad-Relación.
+\subsection*{Entidades fuertes}
+\begin{enumerate}
+    \item \textbf{SUCURSAL} Con los atributos:
+    \begin{itemize}
+        \item idSucursal: llave primaria de la entidad (simple)
+        \item Nombre: Nombre de la Sucursal (simple)
+        \item Telefono: Teléfono de la Sucursal (simple)
+        \item DíaApertura (compuesto y multivaluado) con atributos:
+        \begin{itemize}
+            \item HoraInicio: hora de apertura de la sucursal (simple)
+            \item HoraFin: hora de cierre de la sucursal (simple)
+            \item Día: día de la semana en que opera la sucursal (simple)
+        \end{itemize}
+        \item Dirección (compuesto) con atributos:
+        \begin{itemize}
+            \item Estado: entidad federativa donde se ubica la sucursal (simple)
+            \item Colonia: colonia donde se encuentra la sucursal (simple)
+            \item Calle: calle donde se ubica la sucursal (simple)
+            \item NúmExterior: número exterior del inmueble de la sucursal (simple)
+            \item NúmInterior: número interior del inmueble de la sucursal (simple)
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{TARJETA} Con los atributos:
+    \begin{itemize}
+        \item idTarjeta: llave primaria de la entidad (simple)
+        \item Estado: estado operativo de la tarjeta, ya sea activa, bloqueada o cancelada (simple)
+        \item Saldo: saldo monetario disponible en la tarjeta (calculado)
+        \item Puntos: puntos acumulados disponibles para canje (calculado)
+    \end{itemize}
+
+    \item \textbf{CLIENTE} Con los atributos:
+    \begin{itemize}
+        \item IdCliente: llave primaria de la entidad (simple)
+        \item NombreC (compuesto) con atributos:
+        \begin{itemize}
+            \item Nombre: nombre propio del cliente (simple)
+            \item ApellidoPaterno: apellido paterno del cliente (simple)
+            \item ApellidoMaterno: apellido materno del cliente (simple)
+        \end{itemize}
+        \item FechaNac: fecha de nacimiento del cliente (simple)
+        \item Edad: edad actual del cliente a partir de su fecha de nacimiento (calculado)
+        \item Sexo: sexo del cliente, ya sea masculino, femenino o no binario (simple)
+        \item CorreoElectronico: direcciones de correo electrónico del cliente (multivaluado)
+        \item Teléfono: números telefónicos del cliente (multivaluado)
+        \item NumVisita: cantidad de visitas registradas por el cliente en el mes (calculado)
+        \item RangoVIP: estatus VIP mensual del cliente obtenido al acumular al menos 10 visitas en el mes previo (calculado)
+    \end{itemize}
+
+    \item \textbf{MÁQUINA} Con los atributos:
+    \begin{itemize}
+        \item IdMaquina: llave primaria de la entidad (simple)
+        \item EstadoMaq: estado operativo de la máquina, ya sea activo, fuera de servicio o mantenimiento (simple)
+    \end{itemize}
+
+    \item \textbf{JUEGO} Con los atributos:
+    \begin{itemize}
+        \item IdJuego: llave primaria de la entidad (simple)
+        \item Nombre: nombre del juego (simple)
+        \item Costo: costo por partida en múltiplos de 10 (simple)
+    \end{itemize}
+
+    \item \textbf{PREMIO} Con los atributos:
+    \begin{itemize}
+        \item IdPremio: llave primaria de la entidad (simple)
+        \item Nombre: nombre del premio (simple)
+        \item CategoriaEdad: rango de edad al que va dirigido el premio, ya sea infantil, juvenil, adulto o todas (simple)
+        \item ValorAproximado: valor monetario aproximado del premio (simple)
+        \item CostoPuntos: cantidad de puntos necesarios para canjear el premio (simple)
+        \item CategoriaPuntos: clasificación del premio en bajos, medios o grandes según su costo en puntos (calculado)
+    \end{itemize}
+
+    \item \textbf{CANJE} Con los atributos:
+    \begin{itemize}
+        \item IdCanje: llave primaria de la entidad (simple)
+        \item Tiempo (compuesto) con atributos:
+        \begin{itemize}
+            \item Fecha: fecha en que se realizó el canje (simple)
+            \item Hora: hora en que se efectuó el canje (simple)
+        \end{itemize}
+        \item CantidadPremios: cantidad total de premios incluidos en el canje (calculado)
+        \item PuntosGastados: total de puntos utilizados en el canje (calculado)
+    \end{itemize}
+
+    \item \textbf{EMPLEADO} Con los atributos:
+    \begin{itemize}
+        \item CURP: llave primaria de la entidad (simple)
+        \item RFC: Registro Federal de Contribuyentes del empleado (simple)
+        \item NombreC (compuesto) con atributos:
+        \begin{itemize}
+            \item Nombre: nombre propio del empleado (simple)
+            \item Paterno: apellido paterno del empleado (simple)
+            \item Materno: apellido materno del empleado (simple)
+        \end{itemize}
+        \item FechaNacimiento: fecha de nacimiento del empleado (simple)
+        \item Correo: direcciones de correo electrónico del empleado (multivaluado)
+        \item Teléfono: números telefónicos del empleado (multivaluado)
+    \end{itemize}
+\end{enumerate}
+
+\newpage
+\section*{Subentidades (Herencia)}
+
+\begin{enumerate}
+    \item \textbf{DISPAROS} (subentidad de \textbf{JUEGO}) Con los atributos:
+    \begin{itemize}
+        \item PuntosPorAcierto: puntos otorgados por cada acierto en el juego (simple)
+    \end{itemize}
+
+    \item \textbf{DESTREZA} (subentidad de \textbf{JUEGO}) Con los atributos:
+    \begin{itemize}
+        \item PuntosPorAcierto: puntos otorgados por cada acierto en el juego (simple)
+    \end{itemize}
+
+    \item \textbf{RITMO} (subentidad de \textbf{JUEGO}) Con los atributos:
+    \begin{itemize}
+        \item PuntosTop5: puntos otorgados al quedar dentro de los primeros 5 lugares (simple)
+    \end{itemize}
+
+    \item \textbf{VELOCIDAD} (subentidad de \textbf{JUEGO}) Con los atributos:
+    \begin{itemize}
+        \item PuntosTop5: puntos otorgados al quedar dentro de los primeros 5 lugares (simple)
+    \end{itemize}
+
+    \item \textbf{GERENTE} (subentidad de \textbf{EMPLEADO}) Con los atributos:
+    \begin{itemize}
+        \item Cédula: cédula profesional del gerente (simple)
+    \end{itemize}
+
+    \item \textbf{CAJERO} (subentidad de \textbf{EMPLEADO}):
+    \begin{itemize}
+        \item No posee atributos propios adicionales; hereda todos los atributos de la superentidad \textbf{EMPLEADO}.
+    \end{itemize}
+
+    \item \textbf{ENCARGADOPREMIOS} (subentidad de \textbf{EMPLEADO}):
+    \begin{itemize}
+        \item No posee atributos propios adicionales; hereda todos los atributos de la superentidad \textbf{EMPLEADO}.
+    \end{itemize}
+
+    \item \textbf{TÉCNICO} (subentidad de \textbf{EMPLEADO}) Con los atributos:
+    \begin{itemize}
+        \item Especialidad: área de especialidad técnica (simple)
+        \item Certificacion: certificaciones técnicas con las que cuenta el empleado (multivaluado)
+    \end{itemize}
+\end{enumerate}
+
+\subsection*{Entidades débiles}
+
+\begin{enumerate}
+    \item \textbf{RECARGA} (entidad débil de \textbf{TARJETA}) Con los atributos:
+    \begin{itemize}
+        \item numRecarga: atributo discriminante o llave parcial de la entidad débil (simple)
+        \item Monto: monto monetario abonado a la tarjeta (simple)
+        \item Método: medio con el que se realizó el abono, ya sea efectivo, crédito, débito o PayPal (simple)
+        \item Tiempo (compuesto) con atributos:
+        \begin{itemize}
+            \item Fecha: fecha en que se efectuó la recarga (simple)
+            \item Hora: hora en que se efectuó la recarga (simple)
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{PARTIDA} (entidad débil de \textbf{MÁQUINA}) Con los atributos:
+    \begin{itemize}
+        \item numPartida: atributo discriminante o llave parcial de la entidad débil (simple)
+        \item FechaPartida: fecha en que se llevó a cabo la partida (simple)
+        \item HoraFin: hora en que finalizó la partida (simple)
+        \item Puntaje: puntaje obtenido en el juego durante la partida (simple)
+        \item PuntosObtenidos: cantidad de puntos ganados para la tarjeta al finalizar la partida (simple)
+    \end{itemize}
+\end{enumerate}
+
+
+\subsection*{Relaciones fuertes}
+
+\begin{enumerate}
+    \item \textbf{REGISTRAR} Cliente -- Tarjeta (1:1)
+    \begin{itemize}
+        \item \textbf{Cliente:} total (1,1). Todo cliente registrado en el sistema debe poseer obligatoriamente una y solo una tarjeta activa para ser identificado.
+        \item \textbf{Tarjeta:} total (1,1). Una tarjeta en el sistema debe estar asociada a un único cliente registrado.
+        \item Todo cliente requiere de únicamente una tarjeta, por lo que cada tarjeta está asignada a un único cliente.
+    \end{itemize}
+
+    \item \textbf{JUGAR} Partida -- Tarjeta (N:1)
+    \begin{itemize}
+        \item \textbf{Partida:} total (1,1). Toda partida requiere ser jugada mediante una y solo una tarjeta activa.
+        \item \textbf{Tarjeta:} parcial (0,N). Una tarjeta puede no haber jugado ninguna partida todavía o haber jugado múltiples partidas a lo largo del tiempo.
+        \item Para iniciar una partida se requiere de una única tarjeta activada, mientras que una misma tarjeta puede participar en múltiples partidas.
+    \end{itemize}
+
+    \item \textbf{Almacenar} Sucursal -- Premio (N:M)
+    \begin{itemize}
+        \item \textbf{Sucursal:} parcial (0,N). Una sucursal puede estar temporalmente sin un premio en particular o tener múltiples premios.
+        \item \textbf{Premio:} parcial (0,M). Un tipo de premio puede no estar disponible en una sucursal específica o estar almacenada en el inventario de varias sucursales.
+        \item Una sucursal puede almacenar múltiples premios, mientras que un mismo tipo de premio puede estar disponible en múltiples sucursales.
+    \end{itemize}
+
+    \item \textbf{PERTENECER} Sucursal -- Máquina (1:N)
+    \begin{itemize}
+        \item \textbf{Sucursal:} parcial (0,N). Una sucursal en remodelación puede no contar con máquinas asignadas, mientras que una sucursal activa alberga muchas.
+        \item \textbf{Máquina:} parcial (0,1). Una máquina puede no estar asignada a ninguna sucursal temporalmente o pertenecer a una única sucursal.
+        \item Una sucursal puede albergar múltiples máquinas y cada máquina pertenece a una única sucursal.
+    \end{itemize}
+
+    \item \textbf{INSTALAR} Máquina -- Juego (N:1)
+    \begin{itemize}
+        \item \textbf{Máquina:} total (1,1). Toda máquina debe tener instalado obligatoriamente un juego para poder operar.
+        \item \textbf{Juego:} parcial (0,N). Un juego puede no estar instalado todavía en ninguna máquina o estar instalado en múltiples máquinas.
+        \item Toda máquina debe tener instalado un único juego, mientras que un mismo juego puede estar instalado en varias máquinas de distintas sucursales.
+    \end{itemize}
+
+    \item \textbf{REPARAR} Técnico -- Máquina (N:M)
+    \begin{itemize}
+        \item \textbf{Técnico:} parcial (0,N). Un técnico contratado puede no haber realizado reparaciones aún o haber reparado múltiples máquinas.
+        \item \textbf{Máquina:} parcial (0,M). Una máquina nueva puede no haber necesitado reparaciones o ser reparada a lo largo de su vida útil.
+        \item Un técnico puede reparar múltiples máquinas y una máquina puede ser reparada por distintos técnicos en diferentes ocasiones, registrando en cada intervención la fecha, el tipo de mantenimiento y la descripción del problema.
+        \item \textbf{Tipo:} atributo de la relación que indica el tipo de reparación (simple)
+        \item \textbf{Problema:} atributo de la relación que describe el problema que presentó la máquina (simple)
+        \item \textbf{Fecha:} atributo de la relación que indica la fecha en que se realizó la reparación (simple)
+    \end{itemize}
+
+    \item \textbf{TRABAJAR} Empleados -- Sucursal (N:M)
+    \begin{itemize}
+        \item \textbf{Empleados:} total (1,N). Todo empleado debe estar asignado obligatoriamente a al menos una sucursal para trabajar.
+        \item \textbf{Sucursal:} total (1,M). Una sucursal debe contar obligatoriamente con un equipo de al menos un empleado para poder operar.
+        \item Una sucursal cuenta con múltiples empleados y un empleado puede trabajar en una o más sucursales, registrándose en esta relación su fecha de contratación, salario y horario de trabajo.
+    \end{itemize}
+
+    \item \textbf{ADMINISTRAR} Gerente -- Sucursal (1:1)
+    \begin{itemize}
+        \item \textbf{Gerente:} total (1,1). Todo gerente registrado administra obligatoriamente una única sucursal.
+        \item \textbf{Sucursal:} total (1,1). Toda sucursal requiere tener obligatoriamente un único gerente asignado.
+        \item Todo gerente administra obligatoriamente una única sucursal y cada sucursal es administrada por un único gerente.
+    \end{itemize}
+
+    \item \textbf{REALIZAR} Cajero -- Recarga (1:N)
+    \begin{itemize}
+        \item \textbf{Cajero:} parcial (0,N). Un cajero puede no haber realizado recargas aún o realizar una gran cantidad de recargas.
+        \item \textbf{Recarga:} total (1,1). Toda recarga tiene que ser procesada y cobrada obligatoriamente por un único cajero.
+        \item Un cajero puede efectuar muchas recargas, mientras que cada recarga es atendida por un único cajero.
+    \end{itemize}
+
+    \item \textbf{EFECTUAR} Tarjeta -- Canje (1:N)
+    \begin{itemize}
+        \item \textbf{Tarjeta:} parcial (0,N). Una tarjeta puede no haber realizado ningún canje de premios aún o haber acumulado múltiples canjes.
+        \item \textbf{Canje:} total (1,1). Todo canje registrado debe estar asociado obligatoriamente a la tarjeta que utilizó sus puntos.
+        \item Una tarjeta puede realizar múltiples canjes a lo largo del tiempo, mientras que una transacción de canje pertenece a una sola tarjeta.
+    \end{itemize}
+
+    \item \textbf{ATENDER} EncargadoPremios -- Canje (1:N)
+    \begin{itemize}
+        \item \textbf{EncargadoPremios:} parcial (0,N). Un encargado de premios puede no haber procesado ningún canje aún o haber atendido múltiples solicitudes.
+        \item \textbf{Canje:} total (1,1). Todo canje de premios debe ser procesado y entregado obligatoriamente por un único encargado de premios.
+        \item Un encargado de premios puede procesar varios canjes durante su jornada, pero cada canje es atendido por un solo encargado.
+    \end{itemize}
+    
+    \item \textbf{OCURRIR\_EN} Sucursal -- Canje (1:N)
+    \begin{itemize}
+        \item \textbf{Sucursal:} parcial (0,N). Una sucursal nueva puede no registrar canjes aún o llevar a cabo una gran cantidad de ellos.
+        \item \textbf{Canje:} total (1,1). Todo canje debe realizarse obligatoriamente dentro de las instalaciones de una sucursal específica.
+        \item En una sucursal se pueden llevar a cabo múltiples canjes de premios, mientras que cada transacción de canje ocurre en una única sucursal.
+    \end{itemize}
+
+    \item \textbf{INCLUIR} Canje -- Premio (M:N)
+    \begin{itemize}
+        \item \textbf{Canje:} total (1,N). Todo canje registrado debe incluir obligatoriamente al menos un premio entregado al cliente.
+        \item \textbf{Premio:} parcial (0,M). Un premio del catálogo puede no haber sido reclamado todavía en ningún canje o haber sido incluido en múltiples canjes.
+        \item Un canje puede involucrar la entrega de uno o varios premios distintos, y un mismo tipo de premio puede ser parte de múltiples canjes, registrándose en la relación la cantidad entregada de cada premio.
+        \item \textbf{Cantidad:} atributo de la relación que indica la cantidad de premios entregados en el canje (simple)
+    \end{itemize}
+
+    \item \textbf{REGISTRAR\_EN} Sucursal -- Recarga (1:N)
+    \begin{itemize}
+        \item \textbf{Sucursal:} parcial (0,N). Una sucursal puede estar recién abierta y no registrar recargas aún, o haber procesado múltiples recargas.
+        \item \textbf{Recarga:} total (1,1). Toda recarga de saldo debe registrarse obligatoriamente en la sucursal física donde se realizó.
+        \item Una sucursal puede procesar varias recargas de tarjetas, mientras que cada operación de recarga se realiza en una sola sucursal.
+    \end{itemize}
+    
+\end{enumerate}
+
+\newpage
+\subsection*{Relaciones débiles}
+
+\begin{enumerate}
+    \item \textbf{PEDIR} Tarjeta -- Recarga (1:N)
+    \begin{itemize}
+        \item \textbf{Tarjeta:} parcial (0,N). Una tarjeta recién adquirida puede no haber realizado recargas o contar con múltiples recargas registradas.
+        \item \textbf{Recarga:} total (1,1). Una recarga no puede existir sin estar ligada a la tarjeta que recibe el saldo.
+        \item Una tarjeta puede recibir múltiples recargas, mientras que cada recarga pertenece a una única tarjeta y se identifica débilmente a través de esta mediante su atributo discriminante (\texttt{numRecarga}).
+    \end{itemize}
+
+    \item \textbf{REPRODUCIR} Máquina -- Partida (1:N)
+    \begin{itemize}
+        \item \textbf{Máquina:} parcial (0,N). Una máquina recién instalada o fuera de servicio puede no registrar partidas, o acumular múltiples partidas jugadas.
+        \item \textbf{Partida:} total (1,1). Toda partida depende existencial e identificativamente de la máquina física en la que se ejecuta.
+        \item Una máquina puede generar varias partidas a lo largo del tiempo, mientras que cada partida se ejecuta en una única máquina y se identifica débilmente a través de esta mediante su atributo discriminante (\texttt{numPartida}).
+    \end{itemize}
+\end{enumerate}
+\newpage
