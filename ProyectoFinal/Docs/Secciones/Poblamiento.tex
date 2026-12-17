@@ -1,1 +1,204 @@
 \seccion{Poblamiento de la Base de Datos}
+
+\subsection*{Generación de Datos con Python y Faker}
+ 
+\subsubsection*{Faker}
+\noindent Faker es una biblioteca de Python cuyo principal objetivo es generar datos falsos de la forma más realista posible. Su potencia se apoya en dos pilares fundamentales:
+ 
+\begin{itemize}
+    \item Un amplio catálogo de generadores de datos, conocidos como \emph{providers}, que permiten simular casi cualquier tipo de información.
+    \item Soporte para múltiples idiomas y regiones, lo que posibilita generar datos coherentes y culturalmente consistentes para distintos países.
+\end{itemize}
+\noindent Entre muchos otros tipos, Faker permite generar datos de personas (nombre, apellido, fecha de nacimiento, profesión), direcciones, correos electrónicos, fechas y horas, coordenadas geográficas, etc.\\
+ 
+\noindent En este proyecto se usa la configuración regional \texttt{es\_MX} y únicamente para generar \textbf{nombres y apellidos}. Los demás datos (CURP, RFC, fechas, correos, teléfonos y estados de tarjeta) se construyen con reglas propias usando el módulo \texttt{random}. Ambos scripts fijan la semilla en $2026$, por lo que cada ejecución produce los mismos datos, siempre que no de modifique el código.
+ 
+\medskip
+\noindent La ejecución requiere instalar la biblioteca y, opcionalmente, permite indicar el nombre del archivo de salida:
+\begin{lstlisting}
+pip install faker
+python3 Empleado.py [salida.sql]
+python3 ClienteTarjeta.py [salida.sql]
+\end{lstlisting}
+ 
+%=====================================================================
+\subsubsection*{Empleado, CorreoEmpleado y TelefonoEmpleado}
+\noindent El script \texttt{Empleado.py} genera las sentencias \texttt{insert} de las tablas \texttt{Empleado}, \texttt{CorreoEmpleado} y \texttt{TelefonoEmpleado}, y las escribe por defecto en \texttt{Empleado.sql}.\\
+
+\textbf{Importaciones}
+\begin{lstlisting}
+import random
+import re
+import sys
+import unicodedata
+from datetime import date, timedelta
+ 
+from faker import Faker
+\end{lstlisting}
+\begin{itemize}
+    \item \texttt{random}: selecciones y números aleatorios.
+    \item \texttt{re}: expresiones regulares para validar CURP, RFC y teléfonos.
+    \item \texttt{sys}: lectura del nombre del archivo de salida.
+    \item \texttt{unicodedata}: eliminación de acentos en los textos.
+    \item \texttt{date}, \texttt{timedelta}: cálculo de fechas de nacimiento.
+    \item \texttt{Faker}: generación de nombres y apellidos.
+\end{itemize}
+ 
+\paragraph{Constantes}
+\noindent Controlan la cantidad y el formato de los datos:
+\begin{lstlisting}
+N_SUCURSALES = 1000   # numero de sucursales, hay un gerente por cada una
+VOC, CON = "AEIOU", "BCDFGHJKLMNPQRSTVWXYZ"  # vocales y consonantes para armar la CURP
+SEMILLA = 2026        # hace que los datos aleatorios sean reproducibles
+FECHA_REF = date(2026, 12, 15)   # referencia para calcular las edades
+EMPLEADOS_POR_TIPO = {"Tecnico": 1000, "EncargadoPremios": 1000, "Cajero": 1000}
+PCT_EMPLEADOS_2_CORREOS = 0.20   # probabilidad de tener 2 correos
+PCT_EMPLEADOS_2_TELEFONOS = 0.20 # probabilidad de tener 2 telefonos
+TIPO_EMPLEADO_INT = {"Gerente": 0, "Tecnico": 1, "EncargadoPremios": 2, "Cajero": 3}
+CURP_RE = re.compile(r"[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]")
+RFC_RE = re.compile(r"[A-Z]{4}[0-9]{6}[A-Z0-9]{3}")
+TEL_RE = re.compile(r"[0-9]{10}")
+DOMINIOS = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com.mx", "icloud.com", "live.com.mx"]
+ESTADOS_CURP = ["AS", "BC", "BS", "CC", "CL", "CM", "CS", "CH", "DF", "DG", "GT", "GR", "HG", "JC", "MC", "MN",
+                "MS", "NT", "NL", "OC", "PL", "QT", "QR", "SP", "SL", "SR", "TC", "TS", "TL", "VZ", "YN", "ZS"]
+\end{lstlisting}
+ 
+\textbf{Normalización}
+
+\begin{lstlisting}
+def limpia(s):
+    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode()
+    return "".join(c for c in s.upper() if c.isalpha()) or "X"
+ 
+ 
+def cons_interna(s):
+    return next((c for c in s[1:] if c in CON), "X")
+\end{lstlisting}
+\noindent Quita acentos, convierte a mayúsculas y conserva solo letras, devuelve \texttt{X} si no queda ninguna, \texttt{cons\_interna} obtiene la primera consonante que no está en la primera posición.\\ \\
+\textbf{Generación de la CURP}
+\begin{lstlisting}
+def make_curp(nom, pat, mat, nac, sexo_hm):
+    nom, pat, mat = limpia(nom), limpia(pat), limpia(mat)
+    vocal = next((c for c in pat[1:] if c in VOC), "X")
+    c = pat[0] + vocal + mat[0] + nom[0] + nac.strftime("%y%m%d") + sexo_hm + random.choice(ESTADOS_CURP)
+    c += cons_interna(pat) + cons_interna(mat) + cons_interna(nom)
+    return c + random.choice("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ") + str(random.randint(0, 9))
+\end{lstlisting}
+Respeta la estructura, pero los dos últimos caracteres no se calculan con las reglas oficiales.\\ \\
+\textbf{Fecha de nacimiento}
+\begin{lstlisting}
+def nacimiento(min_edad, max_edad):
+    dmin = int(min_edad * 365.25) + 1
+    dmax = int((max_edad + 1) * 365.25) - 1
+    return FECHA_REF - timedelta(days=random.randint(dmin, dmax))
+\end{lstlisting}
+\noindent Elige al azar una fecha que quede dentro del rango indicado. Para los empleados es de 18 a 65 años.
+ 
+\paragraph{Correos y teléfonos únicos}
+\begin{lstlisting}
+def slug(s):
+    return limpia(s.split()[0]).lower()
+ 
+ 
+def correo_unico(nombre, paterno, usados):
+    while True:
+        c = "%s.%s%d@%s" % (slug(nombre), slug(paterno), random.randint(1, 9999), random.choice(DOMINIOS))
+        if c not in usados:
+            usados.add(c)
+            return c
+ 
+ 
+def telefono_unico(usados):
+    while True:
+        t = "".join(random.choices("0123456789", k=10))
+        if t not in usados:
+            usados.add(t)
+            return t
+\end{lstlisting}
+\noindent El correo tiene la forma \texttt{nombre.apellido} seguido de un número y un dominio aleatorio; de los nombres compuestos solo se usa la primera palabra. El teléfono es una cadena de 10 dígitos. En ambos casos se usa un conjunto de valores \texttt{usados} para evitar repeticiones.\\ \\
+\textbf{Generación de empleados}
+
+\begin{lstlisting}
+def generar_empleados(fake, n_suc):
+    conteo = {"Gerente": n_suc}
+    conteo.update(EMPLEADOS_POR_TIPO)
+    tipos = [t for t, n in conteo.items() for _ in range(n)]
+    random.shuffle(tipos)
+    emp, curps, rfcs = [], set(), set()
+    for tipo in tipos:
+        hm = random.choice("HM")
+        nombre = fake.first_name_male() if hm == "H" else fake.first_name_female()
+        pat, mat = fake.last_name(), fake.last_name()
+        nac = nacimiento(18, 65)
+        curp = make_curp(nombre, pat, mat, nac, hm)
+        while curp in curps:
+            curp = make_curp(nombre, pat, mat, nac, hm)
+        curps.add(curp)
+        rfc = curp[:10] + "".join(random.choices("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", k=3))
+        while rfc in rfcs:
+            rfc = curp[:10] + "".join(random.choices("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", k=3))
+        rfcs.add(rfc)
+        emp.append({"CURP": curp, "FechaNacimiento": nac, "Nombre": nombre, "ApellidoMaterno": mat,
+                    "ApellidoPaterno": pat, "RFC": rfc, "tipoEmpleado": tipo})
+    return emp
+\end{lstlisting}
+\noindent  Para cada empleado se elige el sexo, se generan nombre y apellidos con Faker, la fecha de nacimiento, la CURP y el RFC. El RFC toma los primeros 10 caracteres de la CURP y agrega 3 caracteres aleatorios. Si una CURP o un RFC se repite, se vuelve a generar.\\ \\
+\textbf{Contactos de los empleados}
+\begin{lstlisting}
+def generar_contactos_empleado(emp):
+    correos, tels, uc, ut = [], [], set(), set()
+    for e in emp:
+        n = 2 if random.random() < PCT_EMPLEADOS_2_CORREOS else 1
+        for _ in range(n):
+            correos.append({"CURP": e["CURP"], "Correo": correo_unico(e["Nombre"], e["ApellidoPaterno"], uc)})
+        n = 2 if random.random() < PCT_EMPLEADOS_2_TELEFONOS else 1
+        for _ in range(n):
+            tels.append({"CURP": e["CURP"], "Telefono": telefono_unico(ut)})
+    return correos, tels
+\end{lstlisting}
+\noindent Todo empleado recibe al menos un correo y un teléfono. Cada uno tiene una probabilidad de 20\% de recibir un segundo correo o teleono. \\ \\
+\textbf{Construcción del DML}
+\begin{lstlisting}
+def sql_val(v):
+    if v is None:
+        return "null"
+    if isinstance(v, (int, float)):
+        return str(v)
+    return "'" + str(v).replace("'", "''") + "'"
+ 
+ 
+def seccion(nombre, cols, filas):
+    ins = "insert into %s (%s) values (" % (nombre, ", ".join(cols))
+    return ("/*\n  Poblamiento %s\n*/\n" % nombre
+            + "".join(ins + ", ".join(sql_val(f[c]) for c in cols) + ");\n" for f in filas) + "\n")
+\end{lstlisting}
+\noindent La función \texttt{sql\_val} da a cada valor el formato que requiere SQL, incluidos los nulos y las comillas dentro de los textos. Por cad tabla se crea un comentario en el encabezado y un \texttt{insert} por cada fila.
+ 
+\textbf{Programa principal}
+\begin{lstlisting}
+if __name__ == "__main__":
+    salida = sys.argv[1] if len(sys.argv) > 1 else "Empleado.sql"
+    random.seed(SEMILLA)
+    Faker.seed(SEMILLA)
+    fake = Faker("es_MX")
+ 
+    emp = generar_empleados(fake, N_SUCURSALES)
+    correos, telefonos = generar_contactos_empleado(emp)
+    for e in emp:
+        e["FechaNacimiento"] = e["FechaNacimiento"].isoformat()
+        e["tipoEmpleado"] = TIPO_EMPLEADO_INT[e["tipoEmpleado"]]   
+ 
+    assert len({e["CURP"] for e in emp}) == len(emp) and len({e["RFC"] for e in emp}) == len(emp)
+    assert all(CURP_RE.fullmatch(e["CURP"]) and RFC_RE.fullmatch(e["RFC"]) for e in emp)
+    assert all(TEL_RE.fullmatch(t["Telefono"]) for t in telefonos)
+ 
+    with open(salida, "w", encoding="utf-8") as f:
+        f.write(seccion("Empleado", ["CURP", "FechaNacimiento", "Nombre", "ApellidoMaterno", "ApellidoPaterno",
+                                     "RFC", "tipoEmpleado"], emp))
+        f.write(seccion("CorreoEmpleado", ["CURP", "Correo"], correos))
+        f.write(seccion("TelefonoEmpleado", ["CURP", "Telefono"], telefonos))
+    print("Empleado %d | CorreoEmpleado %d | TelefonoEmpleado %d -> %s"
+          % (len(emp), len(correos), len(telefonos), salida))
+\end{lstlisting}
+\noindent El programa fija las semillas de \texttt{random} y de Faker, genera los datos, convierte las fechas a formato ISO y el tipo de empleado a un entero de 0 a 3. Antes de escribir el archivo, valida mediante assert el formato y la unicidad de los CURP y RFC. Además, verifica que los números telefónicos tengan 10 dígitos.
+ 
