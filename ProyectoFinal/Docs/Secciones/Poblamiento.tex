@@ -1,30 +1,20 @@
-\seccion{Poblamiento de la Base de Datos}
-
 \subsection*{Generación de Datos con Python y Faker}
- 
-\subsubsection*{Faker}
-\noindent Faker es una biblioteca de Python cuyo principal objetivo es generar datos falsos de la forma más realista posible. Su potencia se apoya en dos pilares fundamentales:
- 
-\begin{itemize}
-    \item Un amplio catálogo de generadores de datos, conocidos como \emph{providers}, que permiten simular casi cualquier tipo de información.
-    \item Soporte para múltiples idiomas y regiones, lo que posibilita generar datos coherentes y culturalmente consistentes para distintos países.
-\end{itemize}
-\noindent Entre muchos otros tipos, Faker permite generar datos de personas (nombre, apellido, fecha de nacimiento, profesión), direcciones, correos electrónicos, fechas y horas, coordenadas geográficas, etc.\\
- 
-\noindent En este proyecto se usa la configuración regional \texttt{es\_MX} y únicamente para generar \textbf{nombres y apellidos}. Los demás datos (CURP, RFC, fechas, correos, teléfonos y estados de tarjeta) se construyen con reglas propias usando el módulo \texttt{random}. Ambos scripts fijan la semilla en $2026$, por lo que cada ejecución produce los mismos datos, siempre que no de modifique el código.
+
+\noindent Para generar un volumen de datos consistente con 1000 sucursales, las tablas de Empleados, Clientes y Tarjetas se poblaron mediante scripts en Python con la biblioteca Faker. Generar los datos de esta forma permite intervenir en distintos aspectos de la generación y combinarse con la lectura de otros archivos \texttt{DML}.\\ \\
+En este proyecto se usa la configuración regional \texttt{es\_MX} y únicamente para generar nombres y apellidos. Los demás datos (CURP, RFC, fechas, correos, teléfonos y estados de tarjeta) se construyen con reglas propias usando el módulo \texttt{random}. Ambos scripts fijan la semilla en $2026$, por lo que cada ejecución produce los mismos datos, siempre que no se modifique el código.
  
 \medskip
-\noindent La ejecución requiere instalar la biblioteca y, opcionalmente, permite indicar el nombre del archivo de salida:
+\noindent La ejecución requiere instalar la biblioteca:
+
 \begin{lstlisting}
 pip install faker
+\end{lstlisting}
+
+\noindent Permite indicar el nombre del archivo de salida:
+\begin{lstlisting}
 python3 Empleado.py [salida.sql]
 python3 ClienteTarjeta.py [salida.sql]
 \end{lstlisting}
- 
-%=====================================================================
-\subsubsection*{Empleado, CorreoEmpleado y TelefonoEmpleado}
-\noindent El script \texttt{Empleado.py} genera las sentencias \texttt{insert} de las tablas \texttt{Empleado}, \texttt{CorreoEmpleado} y \texttt{TelefonoEmpleado}, y las escribe por defecto en \texttt{Empleado.sql}.\\
-
 \textbf{Importaciones}
 \begin{lstlisting}
 import random
@@ -43,9 +33,11 @@ from faker import Faker
     \item \texttt{date}, \texttt{timedelta}: cálculo de fechas de nacimiento.
     \item \texttt{Faker}: generación de nombres y apellidos.
 \end{itemize}
- 
-\paragraph{Constantes}
-\noindent Controlan la cantidad y el formato de los datos:
+%=====================================================================
+\subsubsection*{Empleado, CorreoEmpleado y TelefonoEmpleado}
+\noindent El script \texttt{Empleado.py} genera los \texttt{insert} de las tablas \texttt{Empleado}, \texttt{CorreoEmpleado} y \texttt{TelefonoEmpleado} y los escribe en un archivo \texttt{Empleado.sql}.\\ \\
+\noindent \textbf{Constantes}\\ 
+\noindent Controlan la cantidad y el formato de los datos.
 \begin{lstlisting}
 N_SUCURSALES = 1000   # numero de sucursales, hay un gerente por cada una
 VOC, CON = "AEIOU", "BCDFGHJKLMNPQRSTVWXYZ"  # vocales y consonantes para armar la CURP
@@ -63,8 +55,8 @@ ESTADOS_CURP = ["AS", "BC", "BS", "CC", "CL", "CM", "CS", "CH", "DF", "DG", "GT"
                 "MS", "NT", "NL", "OC", "PL", "QT", "QR", "SP", "SL", "SR", "TC", "TS", "TL", "VZ", "YN", "ZS"]
 \end{lstlisting}
  
-\textbf{Normalización}
-
+\noindent \textbf{Normalización}\\
+\noindent Quita acentos, convierte a mayúsculas y conserva solo letras; devuelve \texttt{X} si no queda ninguna. \texttt{cons\_interna} obtiene la primera consonante que no está en la primera posición.
 \begin{lstlisting}
 def limpia(s):
     s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode()
@@ -74,8 +66,9 @@ def limpia(s):
 def cons_interna(s):
     return next((c for c in s[1:] if c in CON), "X")
 \end{lstlisting}
-\noindent Quita acentos, convierte a mayúsculas y conserva solo letras, devuelve \texttt{X} si no queda ninguna, \texttt{cons\_interna} obtiene la primera consonante que no está en la primera posición.\\ \\
-\textbf{Generación de la CURP}
+
+\noindent \textbf{Generación de la CURP}\\
+Respeta la estructura, pero los dos últimos caracteres no se calculan con las reglas oficiales.
 \begin{lstlisting}
 def make_curp(nom, pat, mat, nac, sexo_hm):
     nom, pat, mat = limpia(nom), limpia(pat), limpia(mat)
@@ -84,17 +77,18 @@ def make_curp(nom, pat, mat, nac, sexo_hm):
     c += cons_interna(pat) + cons_interna(mat) + cons_interna(nom)
     return c + random.choice("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ") + str(random.randint(0, 9))
 \end{lstlisting}
-Respeta la estructura, pero los dos últimos caracteres no se calculan con las reglas oficiales.\\ \\
-\textbf{Fecha de nacimiento}
+
+\noindent \textbf{Fecha de nacimiento}\\
+\noindent Elige al azar una fecha que quede dentro del rango indicado. Para los empleados es de 18 a 65 años.
 \begin{lstlisting}
 def nacimiento(min_edad, max_edad):
     dmin = int(min_edad * 365.25) + 1
     dmax = int((max_edad + 1) * 365.25) - 1
     return FECHA_REF - timedelta(days=random.randint(dmin, dmax))
 \end{lstlisting}
-\noindent Elige al azar una fecha que quede dentro del rango indicado. Para los empleados es de 18 a 65 años.
- 
-\paragraph{Correos y teléfonos únicos}
+\newpage
+\noindent \textbf{Correos y teléfonos únicos}\\
+\noindent El correo tiene la forma \texttt{nombre.apellido} seguido de un número y un dominio aleatorio. El teléfono es una cadena de 10 dígitos. En ambos casos se usa un conjunto \texttt{usados} para evitar repeticiones.
 \begin{lstlisting}
 def slug(s):
     return limpia(s.split()[0]).lower()
@@ -115,8 +109,9 @@ def telefono_unico(usados):
             usados.add(t)
             return t
 \end{lstlisting}
-\noindent El correo tiene la forma \texttt{nombre.apellido} seguido de un número y un dominio aleatorio; de los nombres compuestos solo se usa la primera palabra. El teléfono es una cadena de 10 dígitos. En ambos casos se usa un conjunto de valores \texttt{usados} para evitar repeticiones.\\ \\
-\textbf{Generación de empleados}
+
+\noindent \textbf{Generación de empleados}\\
+\noindent  Para cada empleado se elige el sexo, se generan nombre y apellidos con Faker, la fecha de nacimiento, la CURP y el RFC. 
 
 \begin{lstlisting}
 def generar_empleados(fake, n_suc):
@@ -142,8 +137,9 @@ def generar_empleados(fake, n_suc):
                     "ApellidoPaterno": pat, "RFC": rfc, "tipoEmpleado": tipo})
     return emp
 \end{lstlisting}
-\noindent  Para cada empleado se elige el sexo, se generan nombre y apellidos con Faker, la fecha de nacimiento, la CURP y el RFC. El RFC toma los primeros 10 caracteres de la CURP y agrega 3 caracteres aleatorios. Si una CURP o un RFC se repite, se vuelve a generar.\\ \\
-\textbf{Contactos de los empleados}
+
+\noindent \textbf{Contactos de los empleados}\\
+\noindent Todo empleado recibe al menos un correo y un teléfono, y cada uno tiene una probabilidad de 20\% de recibir un segundo correo o teléfono.
 \begin{lstlisting}
 def generar_contactos_empleado(emp):
     correos, tels, uc, ut = [], [], set(), set()
@@ -156,8 +152,8 @@ def generar_contactos_empleado(emp):
             tels.append({"CURP": e["CURP"], "Telefono": telefono_unico(ut)})
     return correos, tels
 \end{lstlisting}
-\noindent Todo empleado recibe al menos un correo y un teléfono. Cada uno tiene una probabilidad de 20\% de recibir un segundo correo o teleono. \\ \\
-\textbf{Construcción del DML}
+\noindent \textbf{Construcción del DML}\\ 
+\noindent La función \texttt{sql\_val} da a cada valor el formato que requiere SQL. Por cada tabla se crea un comentario con el nombre de la tabla y un \texttt{insert} por cada fila.
 \begin{lstlisting}
 def sql_val(v):
     if v is None:
@@ -172,9 +168,9 @@ def seccion(nombre, cols, filas):
     return ("/*\n  Poblamiento %s\n*/\n" % nombre
             + "".join(ins + ", ".join(sql_val(f[c]) for c in cols) + ");\n" for f in filas) + "\n")
 \end{lstlisting}
-\noindent La función \texttt{sql\_val} da a cada valor el formato que requiere SQL, incluidos los nulos y las comillas dentro de los textos. Por cad tabla se crea un comentario en el encabezado y un \texttt{insert} por cada fila.
- 
-\textbf{Programa principal}
+
+\noindent \textbf{Programa principal}\\ 
+\noindent El programa fija las semillas de \texttt{random} y de Faker, genera los datos, convierte las fechas a formato ISO y el tipo de empleado a un entero de 0 a 3. Antes de escribir el archivo, valida mediante assert el formato y la unicidad de las CURP y los RFC. Además, verifica que los números telefónicos tengan 10 dígitos.
 \begin{lstlisting}
 if __name__ == "__main__":
     salida = sys.argv[1] if len(sys.argv) > 1 else "Empleado.sql"
@@ -197,8 +193,225 @@ if __name__ == "__main__":
                                      "RFC", "tipoEmpleado"], emp))
         f.write(seccion("CorreoEmpleado", ["CURP", "Correo"], correos))
         f.write(seccion("TelefonoEmpleado", ["CURP", "Telefono"], telefonos))
-    print("Empleado %d | CorreoEmpleado %d | TelefonoEmpleado %d -> %s"
-          % (len(emp), len(correos), len(telefonos), salida))
 \end{lstlisting}
-\noindent El programa fija las semillas de \texttt{random} y de Faker, genera los datos, convierte las fechas a formato ISO y el tipo de empleado a un entero de 0 a 3. Antes de escribir el archivo, valida mediante assert el formato y la unicidad de los CURP y RFC. Además, verifica que los números telefónicos tengan 10 dígitos.
+
  
+%==============================================================================================================================================================================================================================================================================================================
+\subsubsection*{Cliente, CorreoCliente, TelefonoCliente, Tarjeta y Registrar}
+
+\noindent El script \texttt{ClienteTarjeta.py} genera los \texttt{insert} de las tablas \texttt{Cliente}, \texttt{CorreoCliente}, \texttt{TelefonoCliente}, \texttt{Tarjeta} y \texttt{Registrar} y los escribe en \texttt{ClienteTarjeta.sql}.\\ \\
+\noindent Se importan las mismas bibliotecas que en \texttt{Empleado.py}, con la misma función.\\ \\
+\textbf{Constantes} \\ 
+\noindent Se generan 5000 clientes. El 5\% de las tarjetas está bloqueada y otro 5\% cancelada. 1000 clientes tienen dos teléfonos y 500 tienen dos correos. 
+\begin{lstlisting}
+SEMILLA = 2026
+FECHA_REF = date(2026, 12, 15)
+N_CLIENTES = 5000
+PCT_TARJETA_BLOQUEADA = 0.05
+PCT_TARJETA_CANCELADA = 0.05
+N_CLIENTES_2_TELEFONOS = 1000
+N_CLIENTES_2_CORREOS = 500
+ESTADO_TARJETA = {"activa": "Activa", "bloqueada": "Bloqueada", "cancelada": "Cancelada"}
+SEXOS = {"M": "Masculino", "F": "Femenino", "NB": "No binario"}
+DOMINIOS = ["gmail.com", "hotmail.com", "outlook.com", "yahoo.com.mx", "icloud.com", "live.com.mx"]
+\end{lstlisting}
+\noindent \textbf{Limpieza de texto}\\ 
+\noindent Quita acentos, convierte a mayúsculas y conserva solo letras. \texttt{cons\_interna} obtiene la primera consonante interna. 
+
+\begin{lstlisting}
+def limpia(s):
+    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode()
+    return "".join(c for c in s.upper() if c.isalpha()) or "X"
+
+def cons_interna(s):
+    return next((c for c in s[1:] if c in CON), "X")
+
+\end{lstlisting}
+
+\newpage
+\noindent \textbf{Fecha de nacimiento}\\ 
+\noindent Elige al azar una fecha tal que quede en un rango indicado la edad usando \texttt{FECHA\_REF}.
+
+\begin{lstlisting}
+def nacimiento(min_edad, max_edad):
+    """Fecha de nacimiento tal que la edad a FECHA_REF queda entre min_edad y max_edad."""
+    dmin = int(min_edad * 365.25) + 1
+    dmax = int((max_edad + 1) * 365.25) - 1
+    return FECHA_REF - timedelta(days=random.randint(dmin, dmax))
+\end{lstlisting}
+
+\noindent \textbf{Correos y teléfonos únicos}\\
+\noindent El correo combina nombre, apellido paterno, un número y un dominio aleatorio. El teléfono es una cadena de 10 dígitos. 
+\begin{lstlisting}
+def slug(s):
+ return limpia(s.split()[0]).lower() #Prepara un nombre para usarlo dentro de un correo
+
+
+def correo_unico(nombre, paterno, usados):
+    while True:
+        c = "%s.%s%d@%s" % (slug(nombre), slug(paterno), random.randint(1, 9999), random.choice(DOMINIOS))
+        if c not in usados:
+            usados.add(c)
+            return c
+
+
+def telefono_unico(usados):
+    while True:
+        t = "".join(random.choices("0123456789", k=10))   
+        if t not in usados:
+            usados.add(t)
+            return t
+\end{lstlisting}
+
+
+\noindent \textbf{Generación de clientes}\\
+\noindent El sexo se elige con pesos de 48\% masculino, 48\% femenino y 4\% no binario y con base en eso se generan los nombres. Las edades se generan en un rango de 0 a 120 años.
+\begin{lstlisting}
+def nombre_sexo(fake, sexo):
+    if sexo == "M":
+        return fake.first_name_male()
+    if sexo == "F":
+        return fake.first_name_female()
+    return random.choice([fake.first_name_male, fake.first_name_female])()
+
+
+def generar_clientes(fake):
+    clientes = []
+    for _ in range(N_CLIENTES):
+        sexo = random.choices(list(SEXOS), weights=[48, 48, 4])[0]
+        clientes.append({"Nombre": nombre_sexo(fake, sexo), "ApellidoPaterno": fake.last_name(),
+                         "ApellidoMaterno": fake.last_name(), "FechaNacimiento": nacimiento(0,120),
+                         "Sexo": SEXOS[sexo]})
+    return clientes
+\end{lstlisting}
+
+\noindent \textbf{Generación de tarjetas}\\
+\noindent Se construye una lista con 4500 tarjetas activas, 250 bloqueadas y 250 canceladas y se mezclan.
+\begin{lstlisting}
+def generar_tarjetas():
+    n_b = round(N_CLIENTES * PCT_TARJETA_BLOQUEADA)
+    n_c = round(N_CLIENTES * PCT_TARJETA_CANCELADA)
+    estados = (["activa"] * (N_CLIENTES - n_b - n_c) + ["bloqueada"] * n_b + ["cancelada"] * n_c)
+    random.shuffle(estados)
+    return [ESTADO_TARJETA[e] for e in estados]
+\end{lstlisting}
+
+\noindent \textbf{Contactos de los clientes}\\
+\noindent Con \texttt{random.sample} se eligen, sin repetición, los clientes que tendrán dos teléfonos y los que tendrán dos correos.
+\begin{lstlisting}
+def generar_contactos_cliente(clientes):
+    n = len(clientes)
+    con2_tel = set(random.sample(range(n), N_CLIENTES_2_TELEFONOS))
+    con2_cor = set(random.sample(range(n), N_CLIENTES_2_CORREOS))
+    tels, correos, uc, ut = [], [], set(), set()
+    for i, c in enumerate(clientes, 1):
+        for _ in range(2 if (i - 1) in con2_tel else 1):
+            tels.append({"idCliente": i, "Telefono": telefono_unico(ut)})
+        for _ in range(2 if (i - 1) in con2_cor else 1):
+            correos.append({"idCliente": i, "Correo": correo_unico(c["Nombre"], c["ApellidoPaterno"], uc)})
+    return tels, correos
+\end{lstlisting}
+\noindent \textbf{Construcción del DML}\\
+\noindent \texttt{sql\_val} convierte cada valor a un literal SQL y \texttt{seccion} genera un \texttt{insert} por fila con un comentario con el nombre de la tabla.
+\begin{lstlisting}
+def sql_val(v):
+    if v is None:
+        return "null"
+    if isinstance(v, (int, float)):
+        return str(v)
+    return "'" + str(v).replace("'", "''") + "'"
+
+
+def seccion(nombre, cols, filas):
+    ins = "insert into %s (%s) values (" % (nombre, ", ".join(cols))
+    return ("/*\n  Poblamiento %s\n*/\n" % nombre
+            + "".join(ins + ", ".join(sql_val(f[c]) for c in cols) + ");\n" for f in filas) + "\n")
+\end{lstlisting}
+\newpage
+\noindent \textbf{Programa principal}\\
+\noindent La relación \texttt{Registrar} es uno a uno: al cliente $i$ le corresponde la tarjeta $i$, y sus atributos se copian de \texttt{Cliente} y \texttt{Tarjeta}. El archivo se escribe en el orden \texttt{Cliente}, contactos, \texttt{Tarjeta} y \texttt{Registrar} para que las referencias existan al momento de insertarlas.
+
+\begin{lstlisting}
+if __name__ == "__main__":
+    salida = sys.argv[1] if len(sys.argv) > 1 else "ClienteTarjeta.sql"
+    random.seed(SEMILLA)
+    Faker.seed(SEMILLA)
+    fake = Faker("es_MX")
+
+    clientes = generar_clientes(fake)                    # Cliente
+    estados = generar_tarjetas()                         # Tarjeta
+    telefonos, correos = generar_contactos_cliente(clientes)   # TelefonoCliente y CorreoCliente
+    for c in clientes:
+        c["FechaNacimiento"] = c["FechaNacimiento"].isoformat()
+
+    tarjetas = [{"Estado": e} for e in estados]
+    # Registrar (1:1 total): el cliente i se registra con la tarjeta i; los datos se copian de Cliente y Tarjeta
+    registrar = [{"idCliente": i, "idTarjeta": i, "Nombre": c["Nombre"], "ApellidoPaterno": c["ApellidoPaterno"],
+                  "ApellidoMaterno": c["ApellidoMaterno"], "FechaNacimiento": c["FechaNacimiento"],
+                  "Sexo": c["Sexo"], "Estado": estados[i - 1]}
+                 for i, c in enumerate(clientes, 1)]
+
+    with open(salida, "w", encoding="utf-8") as f:       # orden de carga: Cliente, contactos, Tarjeta, Registrar
+        f.write(seccion("Cliente", ["Nombre", "ApellidoPaterno", "ApellidoMaterno", "FechaNacimiento", "Sexo"], clientes))
+        f.write(seccion("CorreoCliente", ["idCliente", "Correo"], correos))
+        f.write(seccion("TelefonoCliente", ["idCliente", "Telefono"], telefonos))
+        f.write(seccion("Tarjeta", ["Estado"], tarjetas))
+        f.write(seccion("Registrar", ["idCliente", "idTarjeta", "Nombre", "ApellidoPaterno", "ApellidoMaterno",
+                                      "FechaNacimiento", "Sexo", "Estado"], registrar))
+\end{lstlisting}
+\vspace{-0.4 cm}
+\subsubsection*{Incluir}
+\noindent El script \texttt{Incluir.py} genera las sentencias de la relación \texttt{Incluir} (\texttt{idCanje}, \texttt{idPremio}, \texttt{Cantidad}). A diferencia de los anteriores, no utiliza Faker; toma como base un archivo \texttt{CanjePremio.sql}, que contiene los identificadores de Canje y Premio. Recibe como primer argumento el archivo de entrada y, opcionalmente, el nombre del archivo de salida:
+\begin{lstlisting}
+python3 Incluir.py CanjePremio.sql [Incluir.sql]
+\end{lstlisting}
+
+\noindent\textbf{Importaciones}
+\begin{lstlisting}
+import random
+import re
+import sys
+\end{lstlisting}
+
+\noindent\textbf{Constantes}
+\begin{itemize}
+\item \texttt{CANTIDAD}: las cantidades posibles (1, 2 o 3) y sus probabilidades de salir (80\%, 15\% y 5\%), respectivamente.
+\item \texttt{RE\_FILA\_CANJE}: identifica las filas de los \texttt{insert} de Canje, formadas por tres números enteros, una CURP de 18 caracteres, una hora y una fecha. De cada una captura el primer número, que se toma como \texttt{idCanje}.
+\item \texttt{RE\_FILA\_PREMIO}: identifica las filas de los \texttt{insert} de Premio, formadas por dos textos, un entero y un número que puede tener decimales.
+\end{itemize}
+\begin{lstlisting}
+SEMILLA = 2026
+CANTIDAD = ([1, 2, 3], [80, 15, 5])
+RE_FILA_CANJE = re.compile(r"^\((\d+),\s*\d+,\s*\d+,\s*'[A-Z0-9]{18}',\s*'[\d:]+',\s*'\d+/\d+/\d+'\)", re.M)
+RE_FILA_PREMIO = re.compile(r"^\('(?:[^']|'')*',\s*'\w+',\s*\d+,\s*[\d.]+\)", re.M)
+\end{lstlisting}
+
+\noindent\textbf{Lectura del archivo de entrada}\\
+\noindent Se lee el archivo completo, se obtienen los identificadores de todos los canjes y cuántos premios hay.
+\begin{lstlisting}
+entrada = sys.argv[1]
+salida = sys.argv[2] if len(sys.argv) > 2 else "Incluir.sql"
+
+texto = open(entrada, encoding="utf-8").read()
+ids_canje = [int(i) for i in RE_FILA_CANJE.findall(texto)]
+n_premios = len(RE_FILA_PREMIO.findall(texto))
+\end{lstlisting}
+
+
+\medskip
+\noindent\textbf{Generación de las filas}\\
+\noindent Para cada canje se elige al azar un premio, entre 1 y el total de premios, y una cantidad según las probabilidades de \texttt{CANTIDAD}. Se usa un generador de números aleatorios propio (\texttt{rng}, de \emph{random number generator}).
+
+\begin{lstlisting}
+rng = random.Random(SEMILLA)
+filas = [(c, rng.randint(1, n_premios), rng.choices(*CANTIDAD)[0]) for c in ids_canje]
+\end{lstlisting}
+
+\medskip
+\noindent\textbf{Construcción del DML}\\
+\noindent Se escribe una sola sentencia \texttt{insert} con todas las filas separadas por comas, precedida de un comentario. Al final se muestra en pantalla el número de canjes, premios y filas generadas.
+\begin{lstlisting}
+with open(salida, "w", encoding="utf-8") as f:
+    f.write("/*\nPoblamiento Incluir\n*/\ninsert into Incluir (idCanje, idPremio, Cantidad) values\n")
+    f.write(",\n".join(f"({c}, {p}, {q})" for c, p, q in filas) + ";\n")
+\end{lstlisting}
