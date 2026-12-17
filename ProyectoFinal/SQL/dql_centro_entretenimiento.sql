@@ -1,0 +1,34 @@
+-- Consulta 1.
+-- Identifica las sucursales con maquinas en mantenimiento o fuera de servicio y que porcentaje de sus maquinas representan.
+SELECT s.idSucursal,
+       s.Nombre AS sucursal,
+       s.Estado,
+       COUNT(m.idMaquina) AS total_maquinas,
+       SUM(CASE WHEN m.EstadoMaquina = 'mantenimiento'     THEN 1 ELSE 0 END) AS en_mantenimiento,
+       SUM(CASE WHEN m.EstadoMaquina = 'fuera de servicio' THEN 1 ELSE 0 END) AS fuera_de_servicio,
+       ROUND(100.0 * SUM(CASE WHEN m.EstadoMaquina <> 'activo' THEN 1 ELSE 0 END)
+             / COUNT(m.idMaquina), 1) AS pct_no_operativas
+FROM Sucursal s
+JOIN Maquina m ON m.idSucursal = s.idSucursal
+GROUP BY s.idSucursal, s.Nombre, s.Estado
+HAVING SUM(CASE WHEN m.EstadoMaquina <> 'activo' THEN 1 ELSE 0 END) >= 1
+ORDER BY pct_no_operativas DESC, total_maquinas DESC, s.idSucursal;
+
+-- Consulta 2.
+-- Identifica los premios que se han canjeado en mayor cantidad que las unidades recibidas en los almacenes, para saber cuales reabastecer primero.
+SELECT p.idPremio,
+       p.Nombre,
+       p.CategoriaEdad,
+       p.CostoPuntos,
+       COALESCE(r.recibidas, 0) AS unidades_recibidas,
+       COALESCE(c.canjeadas, 0) AS unidades_canjeadas,
+       COALESCE(c.canjeadas, 0) - COALESCE(r.recibidas, 0) AS deficit
+FROM Premio p
+LEFT JOIN (SELECT idPremio, SUM(CantidadRecibida) AS recibidas
+           FROM Almacenamiento
+           GROUP BY idPremio) r ON r.idPremio = p.idPremio
+LEFT JOIN (SELECT idPremio, SUM(Cantidad) AS canjeadas
+           FROM Incluir
+           GROUP BY idPremio) c ON c.idPremio = p.idPremio
+WHERE COALESCE(c.canjeadas, 0) > COALESCE(r.recibidas, 0)
+ORDER BY deficit DESC, p.idPremio;
