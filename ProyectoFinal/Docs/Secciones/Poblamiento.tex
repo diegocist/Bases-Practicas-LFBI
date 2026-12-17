@@ -86,7 +86,6 @@ def nacimiento(min_edad, max_edad):
     dmax = int((max_edad + 1) * 365.25) - 1
     return FECHA_REF - timedelta(days=random.randint(dmin, dmax))
 \end{lstlisting}
-\newpage
 \noindent \textbf{Correos y teléfonos únicos}\\
 \noindent El correo tiene la forma \texttt{nombre.apellido} seguido de un número y un dominio aleatorio. El teléfono es una cadena de 10 dígitos. En ambos casos se usa un conjunto \texttt{usados} para evitar repeticiones.
 \begin{lstlisting}
@@ -228,7 +227,6 @@ def cons_interna(s):
 
 \end{lstlisting}
 
-\newpage
 \noindent \textbf{Fecha de nacimiento}\\ 
 \noindent Elige al azar una fecha tal que quede en un rango indicado la edad usando \texttt{FECHA\_REF}.
 
@@ -327,7 +325,7 @@ def seccion(nombre, cols, filas):
     return ("/*\n  Poblamiento %s\n*/\n" % nombre
             + "".join(ins + ", ".join(sql_val(f[c]) for c in cols) + ");\n" for f in filas) + "\n")
 \end{lstlisting}
-\newpage
+
 \noindent \textbf{Programa principal}\\
 \noindent La relación \texttt{Registrar} es uno a uno: al cliente $i$ le corresponde la tarjeta $i$, y sus atributos se copian de \texttt{Cliente} y \texttt{Tarjeta}. El archivo se escribe en el orden \texttt{Cliente}, contactos, \texttt{Tarjeta} y \texttt{Registrar} para que las referencias existan al momento de insertarlas.
 
