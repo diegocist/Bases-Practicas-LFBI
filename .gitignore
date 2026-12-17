@@ -80,3 +80,10 @@ application-local.properties
 *.bbl
 *.blg
 
+
+*.csv
+Canje.sql
+Certificacion.sql
+Recarga.sql
+Reparar.sql
+Trabajar.sql
