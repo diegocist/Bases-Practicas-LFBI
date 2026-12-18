@@ -181,3 +181,339 @@ JOIN (
 JOIN Sucursal s ON s.idSucursal = ph.idSucursal
 GROUP BY s.idSucursal, s.Nombre, s.Estado, r.min_partidas, r.max_partidas
 ORDER BY (r.max_partidas - r.min_partidas) DESC, r.max_partidas DESC, s.idSucursal;
+
+-- Consulta 9.
+-- Identifica los premios con un abastecimiento mayor y una cantidad de canjes menor o igual 
+-- respecto al promedio de su propia sucursal, así como las sucursales que registran el mayor 
+-- número de canjes para cada premio.
+SELECT s1.idSucursal AS idSucursalOrigen,
+       s1.Nombre AS SucursalOrigen,
+       p.idPremio,
+       p.Nombre AS PremioARotar,
+       abasto.TotalAbastecimiento AS Abastecimiento,
+       GREATEST(canjeado.TotalCanjeado, 0) AS CanjesRecibidos,
+       abasto.TotalAbastecimiento - GREATEST(canjeado.TotalCanjeado, 0) AS StockSobranteOrigen,
+       s2.idSucursal AS idSucursalDestino,
+       s2.Nombre AS SucursalDestino
+FROM Sucursal AS s1
+JOIN (
+   --Calculo del abastecimiento total de cada premio por sucursal.
+   SELECT idSucursal, idPremio, SUM(CantidadRecibida) AS TotalAbastecimiento
+   FROM Almacenamiento
+   GROUP BY idSucursal, idPremio
+   HAVING SUM(CantidadRecibida) > 0
+) AS abasto
+ON abasto.idSucursal = s1.idSucursal
+JOIN Premio AS p ON abasto.idPremio = p.idPremio
+LEFT JOIN (
+   --Calculo de los canjes totales por cada premio abastecido
+   SELECT ca.idSucursal, inc.idPremio, SUM(inc.Cantidad) AS TotalCanjeado
+   FROM Canje AS ca
+   JOIN Incluir AS inc ON ca.idCanje = inc.idCanje
+   GROUP BY ca.idSucursal, inc.idPremio
+) AS canjeado ON abasto.idSucursal = canjeado.idSucursal
+       AND abasto.idPremio = canjeado.idPremio       
+JOIN (
+   -- Calculo del promedio de abastecimiento y de canjes de todos los premios de cada sucursal
+   SELECT e2.idSucursal,
+          AVG(e2.TotalAbastecido) AS PromAbastecido,
+          AVG(GREATEST(s2.TotalCanjeado, 0)) AS PromCanjeado
+   FROM (
+       SELECT idSucursal, idPremio, SUM(CantidadRecibida) AS TotalAbastecido
+       FROM Almacenamiento
+       GROUP BY idSucursal, idPremio
+       HAVING SUM(CantidadRecibida) > 0
+   ) AS e2
+   LEFT JOIN (
+       SELECT ca2.idSucursal, inc2.idPremio, SUM(inc2.Cantidad) AS TotalCanjeado
+       FROM Canje AS ca2
+       JOIN Incluir AS inc2 ON ca2.idCanje = inc2.idCanje
+       GROUP BY ca2.idSucursal, inc2.idPremio
+   ) AS s2 ON e2.idSucursal = s2.idSucursal
+          AND e2.idPremio = s2.idPremio
+   GROUP BY e2.idSucursal
+) AS prom ON abasto.idSucursal = prom.idSucursal
+LEFT JOIN (
+   -- Calculo de la sucursal con mas canjes de cada premio
+	SELECT c1.idPremio, c1.idSucursal, c1.TotalCanjeado
+   	FROM (
+        SELECT ca3.idSucursal, inc3.idPremio, SUM(inc3.Cantidad) AS TotalCanjeado
+       	FROM Canje AS ca3
+       	JOIN Incluir AS inc3 ON ca3.idCanje = inc3.idCanje
+       	GROUP BY ca3.idSucursal, inc3.idPremio
+   	) AS c1
+   	JOIN (
+       SELECT idPremio, MAX(TotalCanjeado) AS MaxCanjes
+       FROM (
+           SELECT ca4.idSucursal, inc4.idPremio, SUM(inc4.Cantidad) AS TotalCanjeado
+           FROM Canje AS ca4
+           JOIN Incluir AS inc4 ON ca4.idCanje = inc4.idCanje
+           GROUP BY ca4.idSucursal, inc4.idPremio
+       ) AS c2
+       GROUP BY idPremio
+   ) AS mx ON c1.idPremio = mx.idPremio
+          AND c1.TotalCanjeado = mx.MaxCanjes
+) AS destino
+ ON destino.idPremio = abasto.idPremio
+AND destino.idSucursal <> abasto.idSucursal
+AND destino.TotalCanjeado > GREATEST(canjeado.TotalCanjeado, 0)
+--Recuperacion del nombre de cada sucursal.
+LEFT JOIN Sucursal AS s2 ON destino.idSucursal = s2.idSucursal
+--Filtramos a las tuplas con problemas de almacenamiento
+WHERE abasto.TotalAbastecimiento > prom.PromAbastecido
+ AND GREATEST(canjeado.TotalCanjeado, 0) <= prom.PromCanjeado
+ORDER BY s1.idSucursal ASC;
+
+-- Consulta 10.
+-- Obtiene las máquinas con dos o más reparaciones dentro de un intervalo de 60 días 
+-- durante los últimos dos años registrados.
+SELECT m.idMaquina,
+      s.Nombre AS Sucursal,
+      j.Nombre AS Juego,
+      m.EstadoMaquina,
+      MAX(numreparaciones.CantidadReparaciones) AS CTReparaciones
+FROM Maquina AS m
+JOIN Sucursal AS s ON s.idSucursal = m.idSucursal
+JOIN Juego AS j ON j.idJuego = m.idJuego
+JOIN (
+   -- Subconsulta para obtener el numero de reparaciones de las maquinas  en los 60 dias siguientes a cada fecha de reparacion
+   -- durante los últimos dos años registrados.
+   SELECT es.idMaquina,
+          es.Fecha,
+          COUNT(*) AS CantidadReparaciones
+   FROM (
+   	   -- Subconsulta para obtener las fechas distintas de reparaciones de cada maquina 
+   	   -- durante los últimos dos años registrados.
+       SELECT DISTINCT idMaquina, Fecha
+       FROM Reparar
+       WHERE Fecha BETWEEN (SELECT MAX(Fecha) FROM Reparar) - INTERVAL '2 YEAR'
+                AND (SELECT MAX(Fecha) FROM Reparar)
+   ) AS es
+   JOIN Reparar AS es2
+     ON es.idMaquina = es2.idMaquina
+    AND es2.Fecha BETWEEN es.Fecha AND es.Fecha + INTERVAL '60 DAYS'
+   GROUP BY es.idMaquina, es.Fecha
+   HAVING COUNT(*) >= 2
+) AS numreparaciones ON numreparaciones.idMaquina = m.idMaquina
+GROUP BY m.idMaquina, s.Nombre, j.Nombre, m.EstadoMaquina
+ORDER BY CTReparaciones DESC, idMaquina ASC;
+
+
+-- Consulta 11.
+-- Obtiene los clientes con una tarjeta activa y sin actividad durante los últimos 90 días 
+-- respecto a la última actividad registrada en la base de datos.
+SELECT c.idCliente,
+       c.Nombre,
+       c.ApellidoPaterno,
+       c.ApellidoMaterno,
+       r.idTarjeta,
+       ultima.FechaUltimaActividad
+FROM Cliente AS c
+JOIN Registrar AS r ON c.idCliente = r.idCliente
+JOIN Tarjeta AS t ON r.idTarjeta = t.idTarjeta
+LEFT JOIN (
+	-- Subconsulta para recuperar la fecha de la ultima actividad de cada tarjeta
+    SELECT idTarjeta, MAX(Fecha) AS FechaUltimaActividad
+    FROM (
+        SELECT idTarjeta, FechaPartida AS Fecha FROM Partida
+        UNION ALL
+        SELECT idTarjeta, Fecha FROM Recarga
+        UNION ALL
+        SELECT idTarjeta, Fecha FROM Canje
+    ) AS actividad
+    GROUP BY idTarjeta
+) AS ultima ON r.idTarjeta = ultima.idTarjeta
+WHERE t.Estado = 'Activa'
+  AND (
+      ultima.FechaUltimaActividad IS NULL
+      OR ultima.FechaUltimaActividad < (
+      	  -- Subconsulta para obtener la fecha de 90 dias antes de
+      	  -- la actividad mas reciente registrada.
+          SELECT MAX(Fecha) - INTERVAL '90 days'
+          FROM (
+              SELECT MAX(FechaPartida) AS Fecha FROM Partida
+              UNION ALL
+              SELECT MAX(Fecha) FROM Recarga
+              UNION ALL
+              SELECT MAX(Fecha) FROM Canje
+          ) AS fechas
+      )
+  )
+ORDER BY ultima.FechaUltimaActividad DESC;
+
+
+-- Consulta 12.
+-- Muestra el premio más canjeado de cada sucursal, junto con las unidades canjeadas del premio, 
+-- el total de unidades canjeadas en la sucursal y el porcentaje que representa respecto a dicho total. 
+SELECT s.idSucursal,
+       s.Nombre AS Sucursal,
+       p.idPremio,
+       p.Nombre AS Premio,
+       total.TotalCanjeado,
+       totalps.TotalSucursal,
+       (100.0 * total.TotalCanjeado / totalps.TotalSucursal)::NUMERIC(5,2) AS PorcentajeDelTotal
+FROM (
+	-- Calculo del total de unidades canjeadas por cada premio en cada sucursal
+   SELECT c1.idSucursal,
+          inc1.idPremio,
+          SUM(inc1.Cantidad) AS TotalCanjeado
+   FROM Canje AS c1
+   JOIN Incluir AS inc1 ON c1.idCanje = inc1.idCanje
+   GROUP BY c1.idSucursal, inc1.idPremio
+) AS total
+JOIN (
+	-- Calculo del total de unidades canjeadas del premio mas canjeado y el total de unidades canjeadas en una sucursal.
+   SELECT total2.idSucursal,
+          MAX(total2.TotalCanjeado) AS MaxCanjes,
+          SUM(total2.TotalCanjeado) AS TotalSucursal
+   FROM (
+       SELECT c2.idSucursal,
+              inc2.idPremio,
+              SUM(inc2.Cantidad) AS TotalCanjeado
+       FROM Canje AS c2
+       JOIN Incluir AS inc2 ON c2.idCanje = inc2.idCanje
+       GROUP BY c2.idSucursal, inc2.idPremio
+   ) AS total2
+   GROUP BY total2.idSucursal
+) AS totalps
+ ON total.idSucursal = totalps.idSucursal
+AND total.TotalCanjeado = totalps.MaxCanjes
+-- Para recuperar el nombre de la sucursal
+JOIN Sucursal AS s ON total.idSucursal = s.idSucursal
+-- Para recuperar el nombre del premio
+JOIN Premio AS p ON total.idPremio = p.idPremio
+-- Ordenamos para mostrar a las sucursales con mas dependencia de un premio primero.
+ORDER BY PorcentajeDelTotal DESC;
+
+
+-- Consulta 13.
+-- Obtiene la cantidad de máquinas activas, en mantenimiento y fuera de servicio de las sucursales  en donde el número 
+-- de máquinas inactivas (en mantenimiento o fuera de servicio) supere al número de máquinas activas. 
+SELECT s.idSucursal, 
+	s.Nombre AS Sucursal,
+	-- Se filtran y cuentan las maquinas de acuerdo a su estado
+      COUNT(m.idMaquina) FILTER (WHERE m.EstadoMaquina = 'activo') AS Activas,
+      COUNT(m.idMaquina) FILTER (WHERE m.EstadoMaquina = 'mantenimiento') AS Mantenimiento,
+      COUNT(m.idMaquina) FILTER (WHERE m.EstadoMaquina = 'fuera de servicio') AS FueraDeServicio,
+      COUNT(m.idMaquina) FILTER (WHERE m.EstadoMaquina IN ('mantenimiento', 'fuera de servicio')) AS TotalInactivas,
+      -- Se cuenta el total de maquinas
+      COUNT(m.idMaquina) AS TotalMaquinas
+FROM Sucursal s
+JOIN Maquina m ON s.idSucursal = m.idSucursal
+GROUP BY s.idSucursal, s.Nombre
+-- Se seleccionan solo las sucursales con mas de la mitad de sus maquinas inactivas.
+HAVING (COUNT(m.idMaquina) FILTER (WHERE m.EstadoMaquina IN ('mantenimiento', 'fuera de servicio'))) * 2
+      > COUNT(m.idMaquina)
+ORDER BY TotalMaquinas DESC;
+
+
+-- Consulta 14.
+-- Calcula el trimestre con mas visitas de cada año por estado y el numero de visitas de dicho trimestre.
+SELECT visitas.Estado,
+       visitas.Anio,
+       visitas.Trimestre,
+       visitas.TotalVisitas
+FROM (
+	-- Subconsulta para obtener la cantidad de visitas por cada estado, año y trimestre. 
+    SELECT operaciones.Estado,
+           EXTRACT(YEAR FROM operaciones.Fecha) AS Anio,
+           EXTRACT(QUARTER FROM operaciones.Fecha) AS Trimestre,
+           COUNT(*) AS TotalVisitas
+    FROM (
+        SELECT s.Estado, p.idTarjeta, p.FechaPartida AS Fecha
+        FROM Partida AS p
+        JOIN Maquina AS m ON p.idMaquina = m.idMaquina
+        JOIN Sucursal AS s ON m.idSucursal = s.idSucursal
+        UNION
+        SELECT s.Estado, r.idTarjeta, r.Fecha
+        FROM Recarga AS r
+        JOIN Sucursal AS s ON r.idSucursal = s.idSucursal
+        UNION
+        SELECT s.Estado, c.idTarjeta, c.Fecha
+        FROM Canje AS c
+        JOIN Sucursal AS s ON c.idSucursal = s.idSucursal
+    ) AS operaciones
+    GROUP BY operaciones.Estado,
+             EXTRACT(YEAR FROM operaciones.Fecha),
+             EXTRACT(QUARTER FROM operaciones.Fecha)
+) AS visitas
+WHERE visitas.TotalVisitas = (
+	-- Subconsulta para calcular el maximo numero de visitas en un trimestre para el estado y año evaluados.
+    SELECT MAX(visitas2.TotalVisitas)
+    FROM (
+    	-- Subconsulta para obtener la cantidad de visitas de cada estado, año y trimestre
+        SELECT operaciones2.Estado,
+               EXTRACT(YEAR FROM operaciones2.Fecha)::INT AS Anio,
+               COUNT(*) AS TotalVisitas
+        FROM (
+            SELECT s.Estado, p.idTarjeta, p.FechaPartida AS Fecha
+            FROM Partida AS p
+            JOIN Maquina AS m ON p.idMaquina = m.idMaquina
+            JOIN Sucursal AS s ON m.idSucursal = s.idSucursal
+            UNION
+            SELECT s.Estado, r.idTarjeta, r.Fecha
+            FROM Recarga AS r
+            JOIN Sucursal AS s ON r.idSucursal = s.idSucursal
+            UNION
+            SELECT s.Estado, c.idTarjeta, c.Fecha
+            FROM Canje AS c
+            JOIN Sucursal AS s ON c.idSucursal = s.idSucursal
+        ) AS operaciones2
+        GROUP BY operaciones2.Estado,
+                 EXTRACT(YEAR FROM operaciones2.Fecha),
+                 EXTRACT(QUARTER FROM operaciones2.Fecha)
+    ) AS visitas2
+    WHERE visitas2.Estado = visitas.Estado
+      AND visitas2.Anio = visitas.Anio
+)
+ORDER BY visitas.Anio, visitas.Estado, visitas.Trimestre ASC;
+
+
+-- Consulta 15.
+-- Obtiene el tipo de juego con más partidas y la cantidad de partidas registradas en dicho tipo,
+-- por estado y por categoría de edad: Infantil, Juvenil y Adulto.
+SELECT s.Estado,
+       ce.CategoriaEdad,
+       tj.TipoJuego,
+       COUNT(p.numPartida) AS TotalPartidas
+FROM Cliente c
+JOIN Registrar r ON c.idCliente = r.idCliente
+JOIN Partida p ON r.idTarjeta = p.idTarjeta
+JOIN Maquina m ON p.idMaquina = m.idMaquina
+JOIN Sucursal s ON m.idSucursal = s.idSucursal
+JOIN Juego j ON m.idJuego = j.idJuego
+JOIN (
+    -- Join para asignar el nombre del tipo de juego de acuerdo con su codigo en Juego (0 a 3).
+    VALUES (0, 'Disparos'),
+           (1, 'Destreza'),
+           (2, 'Ritmo'),
+           (3, 'Velocidad')
+) AS tj(Categoria, TipoJuego)
+  ON j.Categoria = tj.Categoria
+JOIN (
+    -- Join para agregar las categorias de edad e identificar cada partida de acuerdo con su categoria.
+    VALUES (1, 'Infantil', 0, 12),
+           (2, 'Juvenil', 13, 17),
+           (3, 'Adulto', 18, 150)
+) AS ce(Orden, CategoriaEdad, MinEdad, MaxEdad)
+  ON EXTRACT(YEAR FROM AGE(p.FechaPartida, c.FechaNacimiento))
+     BETWEEN ce.MinEdad AND ce.MaxEdad
+GROUP BY s.Estado, ce.Orden, ce.CategoriaEdad, ce.MinEdad, ce.MaxEdad, tj.TipoJuego
+HAVING COUNT(p.numPartida) >= ALL (
+    -- Subconsulta para calcular el numero de partidas por categoria de juego para el estado y categoria de edad evaluados.
+    SELECT COUNT(p2.numPartida)
+    FROM Cliente c2
+    JOIN Registrar r2 ON c2.idCliente = r2.idCliente
+    JOIN Partida p2 ON r2.idTarjeta = p2.idTarjeta
+    JOIN Maquina m2 ON p2.idMaquina = m2.idMaquina
+    JOIN Sucursal s2 ON m2.idSucursal = s2.idSucursal
+    JOIN Juego j2 ON m2.idJuego = j2.idJuego
+    WHERE s2.Estado = s.Estado
+      AND EXTRACT(YEAR FROM AGE(p2.FechaPartida, c2.FechaNacimiento))
+          BETWEEN ce.MinEdad AND ce.MaxEdad
+    GROUP BY j2.Categoria
+)
+ORDER BY s.Estado, ce.Orden, tj.TipoJuego;
+
+
+
