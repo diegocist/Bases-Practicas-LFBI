@@ -194,9 +194,92 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
     \centering
     \includegraphics[width=0.8\textwidth]{imagenes/consulta6.png}
 \end{figure}
-       
+
     \newpage
+
+    \item Comparar los ingresos por recargas frente al costo de nómina de cada sucursal y calcular su balance operativo.
+
+    Esta consulta permite contrastar el monto total recaudado por recargas con el gasto en salarios registrado en \texttt{Trabajar} para cada sede, además de mostrar cuántos empleados laboran en ella y el balance operativo resultante. Esto resulta útil para evaluar la situación financiera básica de cada sucursal, dimensionar qué tan lejos están los ingresos de cubrir el costo de personal y contar con una base concreta para ajustar los precios de las recargas y el costo en puntos de los premios.
+
+    La consulta devuelve un total de 1,000 registros, ordenados de mayor a menor balance operativo e ingresos por recargas. En la siguiente tabla se muestran únicamente los primeros 10 resultados obtenidos:
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{|c|c|c|c|c|c|c|}
+            \hline
+            \begin{tabular}{@{}c@{}}\textbf{ID} \\ \textbf{sucursal}\end{tabular} &
+            \textbf{Sucursal} &
+            \textbf{Estado} &
+            \begin{tabular}{@{}c@{}}\textbf{Total de} \\ \textbf{empleados}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Nómina} \\ \textbf{total}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Ingresos por} \\ \textbf{recargas}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Balance} \\ \textbf{operativo}\end{tabular} \\ \hline
+            817 & Sucursal Moderna & Sonora & 4 & 46,241.24 & 1,643.51 & -44,597.73 \\ \hline
+            602 & Sucursal San Pedro & Tlaxcala & 4 & 47,115.71 & 1,884.35 & -45,231.36 \\ \hline
+            121 & Sucursal Reforma & Chiapas & 4 & 47,869.35 & 2,553.58 & -45,315.77 \\ \hline
+            527 & Sucursal La Paz & Aguascalientes & 4 & 47,223.45 & 1,859.84 & -45,363.61 \\ \hline
+            796 & Sucursal Lindavista & Baja California & 4 & 47,058.00 & 1,447.25 & -45,610.75 \\ \hline
+            969 & Sucursal Reforma & Campeche & 4 & 46,993.85 & 1,307.99 & -45,685.86 \\ \hline
+            748 & Sucursal Cumbres & Aguascalientes & 4 & 47,262.50 & 1,467.27 & -45,795.23 \\ \hline
+            378 & Sucursal Guadalupe & Chihuahua & 4 & 48,154.03 & 2,315.69 & -45,838.34 \\ \hline
+            240 & Sucursal Providencia & Estado de Mexico & 4 & 47,017.62 & 1,110.06 & -45,907.56 \\ \hline
+            211 & Sucursal Arboledas & Coahuila & 4 & 46,682.75 & 719.31 & -45,963.44 \\ \hline
+            \multicolumn{7}{|c|}{$\vdots$} \\ \hline
+        \end{tabular}%
+    }
+\end{table}
+
+    Al presentar los resultados, se incluye el identificador de cada sucursal porque el atributo \texttt{Nombre} no es único en la tabla \texttt{Sucursal}; de hecho, en esta muestra aparece \texttt{Sucursal Reforma} en dos estados distintos (ID 121 en Chiapas e ID 969 en Campeche).
+
+    En los resultados se observa que las ganancias obtenidas por recargas no son favorables para ninguna sucursal. Las diez sedes mejor posicionadas cuentan con 4 empleados y una nómina que va de \$46,241.24 (Sucursal Moderna, ID 817) a \$48,154.03 (Sucursal Guadalupe, ID 378), mientras que sus ingresos por recargas apenas oscilan entre \$719.31 (Sucursal Arboledas, ID 211) y \$2,553.58 (Sucursal Reforma, ID 121). Debido a que la tabla está ordenada de mayor a menor balance operativo y el mejor registro presenta un déficit de -\$44,597.73 (llegando a -\$45,963.44 en la décima fila), las 990 sucursales restantes arrastran pérdidas aún mayores.
+
+    De lo anterior se concluye que los ingresos provenientes únicamente de las recargas están muy lejos de sostener los costos de personal en toda la cadena. A partir de esta información se puede deducir la necesidad de revisar y ajustar los precios de las recargas y el esquema de costos en puntos de los premios para mejorar el margen obtenido. Aunque la empresa podría apoyarse en convenios con otras compañías o en fuentes alternas de ingreso para amortiguar los gastos, resulta indispensable aplicar un plan de recuperación para retomar el control de las ganancias, el cual debe enfocarse también en aumentar de forma sostenida el número de clientes que asisten y recargan en cada sucursal.
     
+    \newpage
+
+    \item Identificar las horas con menor afluencia de partidas dentro del horario de apertura de cada sucursal y compararlas con su hora pico.
+    
+    Esta consulta permite localizar, dentro del horario de funcionamiento registrado en \texttt{DiaApertura}, las horas en que cada sucursal registra la menor cantidad de partidas (horas valle) y contrastarlas con su hora de mayor demanda (partidas pico). Esto resulta útil para diseñar estrategias comerciales como ofertas 2x1 o descuentos focalizados en los horarios con menos clientela, buscando incentivar la asistencia sin afectar las franjas más concurridas.
+
+    La consulta devuelve un total de 536 registros, ordenados de mayor a menor diferencia entre las partidas pico y las partidas valle, y por mayor volumen de partidas pico. En la siguiente tabla se muestran únicamente los primeros 10 resultados obtenidos:
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{|c|c|c|c|c|c|}
+            \hline
+            \begin{tabular}{@{}c@{}}\textbf{ID} \\ \textbf{sucursal}\end{tabular} &
+            \textbf{Sucursal} &
+            \textbf{Estado} &
+            \begin{tabular}{@{}c@{}}\textbf{Horas} \\ \textbf{valle}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Partidas} \\ \textbf{valle}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Partidas} \\ \textbf{pico}\end{tabular} \\ \hline
+            952 & Sucursal Moderna & Yucatan & 19:00, 21:00 & 1 & 10 \\ \hline
+            510 & Sucursal Providencia & Nuevo Leon & 10:00, 19:00, 20:00 & 1 & 9 \\ \hline
+            770 & Sucursal Guadalupe & Guanajuato & 16:00 & 1 & 9 \\ \hline
+            76 & Sucursal Satelite & Jalisco & 9:00, 14:00, 20:00 & 1 & 8 \\ \hline
+            250 & Sucursal Miravalle & Durango & 8:00 & 1 & 8 \\ \hline
+            328 & Sucursal Santa Fe & Oaxaca & 9:00, 18:00, 20:00, 21:00 & 1 & 8 \\ \hline
+            415 & Sucursal Reforma & Puebla & 8:00, 10:00 & 1 & 8 \\ \hline
+            440 & Sucursal Moderna & Queretaro & 9:00 & 1 & 8 \\ \hline
+            506 & Sucursal San Pedro & Campeche & 15:00, 20:00 & 1 & 8 \\ \hline
+            826 & Sucursal Juarez & Sinaloa & 17:00 & 1 & 8 \\ \hline
+            \multicolumn{6}{|c|}{$\vdots$} \\ \hline
+        \end{tabular}%
+    }
+\end{table}
+
+    Al presentar los resultados, se incluye el identificador de cada sucursal porque el atributo \texttt{Nombre} no es único (en esta muestra aparece \texttt{Sucursal Moderna} con ID 952 en Yucatán e ID 440 en Querétaro). Asimismo, cuando una sucursal empata su mínimo en dos o más horarios, todos se agrupan en la columna de horas valle en una misma fila, considerando únicamente las horas operativas que registran al menos una partida.
+
+    En la muestra se observa una diferencia marcada entre las horas valle y las horas pico: las diez sucursales listadas registran apenas 1 partida en sus franjas de menor afluencia frente a picos de 8 a 10 partidas (encabezados por Sucursal Moderna, ID 952, con una brecha de 9 partidas, seguida por Providencia, ID 510, y Guadalupe, ID 770, con 8 partidas de diferencia). Además, varios horarios valle se repiten entre distintas sedes: las 20:00 aparecen en cuatro de las diez sucursales (ID 510, 76, 328 y 506), las 9:00 en tres (ID 76, 328 y 440), y las 8:00, 10:00, 19:00 y 21:00 en dos sedes cada una.
+
+    De lo anterior se concluye que esta información permite definir ofertas y promociones ajustadas a cada sucursal durante sus horas con menos clientela, priorizando las sedes donde la brecha entre la hora pico y la hora valle es más amplia. Asimismo, al notar que ciertos horarios de baja actividad se repiten en varias sucursales, resulta viable organizar campañas por zonas o regiones para aplicar descuentos diferenciados, y conviene indagar en el conjunto completo de resultados si existen horarios habituales que se repitan como horas valle en la mayoría de las sedes para implementar una oferta general válida en todas las sucursales.
+
+    \newpage
+
     \item Identificar los premios con un abastecimiento mayor y una cantidad de canjes menor o igual respecto al promedio de su propia sucursal, así como las sucursales que registran el mayor número de canjes para cada premio.
 
     Esta consulta permite identificar las sucursales donde existen premios con mucho abasto, pero con una baja cantidad de canjes (menor o igual al promedio de la sucursal) y, al mismo tiempo, detectar qué otras sucursales presentan la mayor demanda de dichos productos. 
