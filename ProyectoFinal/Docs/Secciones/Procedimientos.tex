@@ -1,1 +1,204 @@
-\seccion{Procedimientos Almacenados/Funciones y Disparadores}
+\seccion{Procedimientos Almacenados y Disparadores}
+\subsection*{Disparadores}
+
+\subsection*{Procedimientos Almacenados}
+
+A continuación se presentan los procedimientos almacenados que se implementaron en la base de datos, junto con una breve descripción de su funcionalidad y el código SQL correspondiente.
+
+\subsubsection*{\texttt{registrar\_juego\_y\_maquinas}}
+
+Notemos que, al traducir la herencia total disyuntiva de \texttt{Juego} al modelo relacional y la consideración de diseño tomada, cada juego debe quedar registrado tanto en la tabla \texttt{Juego} como en exactamente una de sus cuatro tablas hijas (\texttt{Disparos}, \texttt{Destreza}, \texttt{Ritmo} o \texttt{Velocidad}) según el valor de \texttt{Categoria}. Además, para que el juego pueda utilizarse en una sucursal, es necesario dar de alta las máquinas físicas correspondientes en \texttt{Maquina}.
+
+Para evitar registros incompletos o inconsistencias entre la superclase y sus subclases, este procedimiento recibe los datos del juego (\texttt{p\_nombre}, \texttt{p\_costo}, \texttt{p\_categoria}), la sucursal destino (\texttt{p\_idSucursal}), la cantidad de máquinas a instalar (\texttt{p\_numMaquinas}) y su estado operativo inicial (\texttt{p\_estadoInicial}). Su funcionamiento se divide en las siguientes etapas:
+
+\begin{itemize}
+    \item \textbf{Validaciones iniciales:} Verifica que el nombre no sea vacío, que el costo por partida sea mayor a 0 y múltiplo de 10, que la categoría se encuentre en el rango de 0 a 3, que el número de máquinas sea positivo, que el estado inicial pertenezca al dominio permitido y que la sucursal exista en \texttt{Sucursal}.
+    \item \textbf{Alta del juego y su especialización:} Inserta la tupla en \texttt{Juego} recuperando el \texttt{idJuego} generado y, mediante una estructura condicional, inserta el registro correspondiente en la subclase asignando los puntos establecidos en el caso de uso (1 punto por acierto en \texttt{Disparos} y \texttt{Destreza}; 20 puntos por Top 5 en \texttt{Ritmo} y \texttt{Velocidad}).
+    \item \textbf{Instalación de máquinas:} Recorre un ciclo \texttt{FOR} de 1 hasta \texttt{p\_numMaquinas} para insertar cada máquina en \texttt{Maquina} asociada a la sucursal y al juego recién creado, informando el resultado mediante \texttt{RAISE NOTICE}.
+\end{itemize}
+
+De este modo, en una sola llamada se garantiza la integridad de la herencia de \texttt{Juego} y se facilita el despliegue de varias máquinas del mismo título en una sucursal.
+
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE registrar_juego_y_maquinas(
+    p_nombre VARCHAR(50),
+    p_costo INT,
+    p_categoria INT,
+    p_idSucursal INT,
+    p_numMaquinas INT DEFAULT 1,
+    p_estadoInicial VARCHAR(20) DEFAULT 'activo'
+)
+AS $$
+DECLARE
+    v_sucursal Sucursal%ROWTYPE;
+    v_idJuego INT;
+    v_categoria VARCHAR(20);
+    v_i INT;
+BEGIN
+    IF p_nombre IS NULL OR p_nombre = '' THEN
+        RAISE EXCEPTION 'El nombre del juego no puede estar vacío.';
+    END IF;
+
+    IF p_costo IS NULL OR p_costo <= 0 OR p_costo % 10 <> 0 THEN
+        RAISE EXCEPTION 'El costo % no es válido: debe ser mayor a 0 y múltiplo de 10.', p_costo;
+    END IF;
+
+    IF p_categoria IS NULL OR p_categoria NOT IN (0, 1, 2, 3) THEN
+        RAISE EXCEPTION 'La categoría % no es válida (0: Disparos, 1: Destreza, 2: Ritmo, 3: Velocidad).', p_categoria;
+    END IF;
+
+    IF p_numMaquinas IS NULL OR p_numMaquinas <= 0 THEN
+        RAISE EXCEPTION 'La cantidad de máquinas (%) debe ser mayor a 0.', p_numMaquinas;
+    END IF;
+
+    IF p_estadoInicial IS NULL OR p_estadoInicial NOT IN ('activo', 'fuera de servicio', 'mantenimiento') THEN
+        RAISE EXCEPTION 'El estado inicial "%" no es válido.', p_estadoInicial;
+    END IF;
+
+    -- Se verifica que exista la sucursal
+    SELECT * INTO v_sucursal
+    FROM Sucursal
+    WHERE idSucursal = p_idSucursal;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La sucursal % no existe.', p_idSucursal;
+    END IF;
+
+    -- Se inserta el juego y se guarda el id generado
+    INSERT INTO Juego (Nombre, Costo, Categoria)
+    VALUES (p_nombre, p_costo, p_categoria)
+    RETURNING idJuego INTO v_idJuego;
+
+    -- Se inserta en la subclase correspondiente con sus puntos por regla del negocio
+    IF p_categoria = 0 THEN
+        v_categoria := 'Disparos';
+        INSERT INTO Disparos (idJuego, PuntosPorAcierto)
+        VALUES (v_idJuego, 1);
+    ELSIF p_categoria = 1 THEN
+        v_categoria := 'Destreza';
+        INSERT INTO Destreza (idJuego, PuntosPorAcierto)
+        VALUES (v_idJuego, 1);
+    ELSIF p_categoria = 2 THEN
+        v_categoria := 'Ritmo';
+        INSERT INTO Ritmo (idJuego, PuntosTop5)
+        VALUES (v_idJuego, 20);
+    ELSIF p_categoria = 3 THEN
+        v_categoria := 'Velocidad';
+        INSERT INTO Velocidad (idJuego, PuntosTop5)
+        VALUES (v_idJuego, 20);
+    END IF;
+
+    -- Se registran las máquinas en la sucursal
+    FOR v_i IN 1..p_numMaquinas LOOP
+        INSERT INTO Maquina (idSucursal, idJuego, EstadoMaquina)
+        VALUES (p_idSucursal, v_idJuego, p_estadoInicial);
+    END LOOP;
+
+    RAISE NOTICE 'Se registró el juego % ("%", categoría %, costo $%) con % máquina(s) en la sucursal %.',
+                 v_idJuego, p_nombre, v_categoria, p_costo, p_numMaquinas, v_sucursal.Nombre;
+END;
+$$
+LANGUAGE plpgsql;
+\end{lstlisting}
+
+\vspace{0.4cm}
+
+\subsubsection*{\texttt{reabastecer\_premio\_sucursal}}
+
+En nuestro diseño, el inventario de premios por sucursal se controla mediante la tabla \texttt{Almacenamiento}, cuya llave primaria compuesta es \texttt{(idSucursal, idPremio, FechaRotacion)}. Notemos que si una sucursal recibe dos entregas del mismo premio en una misma fecha, una inserción directa provocaría un conflicto de llave primaria; además, el atributo \texttt{CategoriaPuntos} de \texttt{Premio} se omitió del modelo físico por ser calculado.
+
+Así, este procedimiento encapsula el registro de ingresos de premios recibiendo \texttt{p\_idSucursal}, \texttt{p\_idPremio}, \texttt{p\_cantidadRecibida} y \texttt{p\_fechaRotacion} (que toma la fecha actual por omisión), realizando las siguientes acciones:
+
+\begin{itemize}
+    \item \textbf{Validaciones:} Comprueba que existan tanto la sucursal como el premio indicados, que la cantidad recibida sea mayor a 0 y que la fecha de rotación no sea posterior a la fecha actual.
+    \item \textbf{Clasificación por puntos:} Evalúa \texttt{CostoPuntos} del premio para determinar dinámicamente su categoría (\textit{Premios Bajos} de 20 a 1,000 puntos, \textit{Premios Medios} de 1,001 a 3,999 puntos y \textit{Premios Grandes} a partir de 4,000 puntos).
+    \item \textbf{Inserción o acumulación:} Consulta si ya existe una tupla en \texttt{Almacenamiento} para la combinación de sucursal, premio y fecha; si existe, suma las nuevas unidades mediante un \texttt{UPDATE}, y en caso contrario inserta el nuevo lote con \texttt{INSERT}, notificando el resultado en ambos casos.    
+\end{itemize}
+
+De esta manera, se mantiene actualizado el historial de rotaciones de inventario por sucursal sin errores por duplicidad en un mismo día y respetando las categorías definidas en el caso de uso.
+
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE reabastecer_premio_sucursal(
+    p_idSucursal INT,
+    p_idPremio INT,
+    p_cantidadRecibida INT,
+    p_fechaRotacion DATE DEFAULT CURRENT_DATE
+)
+AS $$
+DECLARE
+    v_sucursal Sucursal%ROWTYPE;
+    v_premio Premio%ROWTYPE;
+    v_fecha DATE;
+    v_cantidad_actual INT;
+    v_cantidad_final INT;
+    v_categoria_puntos VARCHAR(35);
+BEGIN
+    v_fecha := COALESCE(p_fechaRotacion, CURRENT_DATE);
+
+    -- Se verifica que existan la sucursal y el premio
+    SELECT * INTO v_sucursal
+    FROM Sucursal
+    WHERE idSucursal = p_idSucursal;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La sucursal % no existe.', p_idSucursal;
+    END IF;
+
+    SELECT * INTO v_premio
+    FROM Premio
+    WHERE idPremio = p_idPremio;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'El premio % no existe.', p_idPremio;
+    END IF;
+
+    IF p_cantidadRecibida IS NULL OR p_cantidadRecibida <= 0 THEN
+        RAISE EXCEPTION 'La cantidad recibida (%) debe ser mayor a 0.', p_cantidadRecibida;
+    END IF;
+
+    IF v_fecha > CURRENT_DATE THEN
+        RAISE EXCEPTION 'La fecha de rotación (%) no puede ser futura.', v_fecha;
+    END IF;
+
+    -- Categoría del premio según su costo en puntos
+    IF v_premio.CostoPuntos BETWEEN 20 AND 1000 THEN
+        v_categoria_puntos := 'Premios Bajos';
+    ELSIF v_premio.CostoPuntos BETWEEN 1001 AND 3999 THEN
+        v_categoria_puntos := 'Premios Medios';
+    ELSIF v_premio.CostoPuntos >= 4000 THEN
+        v_categoria_puntos := 'Premios Grandes';
+    ELSE
+        v_categoria_puntos := 'Menor al mínimo de canje';
+    END IF;
+
+    -- Si ya hay un registro ese mismo día se acumula la cantidad; si no, se inserta
+    SELECT CantidadRecibida INTO v_cantidad_actual
+    FROM Almacenamiento
+    WHERE idSucursal = p_idSucursal
+      AND idPremio = p_idPremio
+      AND FechaRotacion = v_fecha;
+
+    IF FOUND THEN
+        v_cantidad_final := v_cantidad_actual + p_cantidadRecibida;
+
+        UPDATE Almacenamiento
+        SET CantidadRecibida = v_cantidad_final
+        WHERE idSucursal = p_idSucursal
+          AND idPremio = p_idPremio
+          AND FechaRotacion = v_fecha;
+
+        RAISE NOTICE 'Se agregaron % unidades de "%" (%) en la sucursal %. Total del %: %.',
+                     p_cantidadRecibida, v_premio.Nombre, v_categoria_puntos,
+                     v_sucursal.Nombre, v_fecha, v_cantidad_final;
+    ELSE
+        INSERT INTO Almacenamiento (idSucursal, idPremio, FechaRotacion, CantidadRecibida)
+        VALUES (p_idSucursal, p_idPremio, v_fecha, p_cantidadRecibida);
+
+        RAISE NOTICE 'Se registró el ingreso de % unidades de "%" (%) en la sucursal % el %.',
+                     p_cantidadRecibida, v_premio.Nombre, v_categoria_puntos,
+                     v_sucursal.Nombre, v_fecha;
+    END IF;
+END;
+$$
+LANGUAGE plpgsql;
+\end{lstlisting}
