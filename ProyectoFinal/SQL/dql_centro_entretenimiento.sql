@@ -142,7 +142,8 @@ WHERE t.Estado = 'Activa'
 ORDER BY c.ApellidoPaterno, c.Nombre;
 
 -- Consulta 7.
--- Compara los ingresos por recargas contra la nomina de cada sucursal, para saber cuales cubren sus costos de personal.
+-- Compara los ingresos por recargas contra la nómina total de cada sucursal
+-- y calcula su balance operativo para evaluar si cubren sus costos de personal.
 SELECT s.idSucursal,
        s.Nombre AS sucursal,
        s.Estado,
@@ -153,6 +154,8 @@ SELECT s.idSucursal,
               - COALESCE(nom.nomina_total, 0))::NUMERIC, 2) AS balance_operativo
 FROM Sucursal s
 LEFT JOIN (
+    -- Subconsulta para obtener el total de empleados y el costo total de nómina
+    -- registrados en cada sucursal.
     SELECT idSucursal,
            COUNT(*) AS total_empleados,
            SUM(Salario) AS nomina_total
@@ -160,6 +163,8 @@ LEFT JOIN (
     GROUP BY idSucursal
 ) nom ON nom.idSucursal = s.idSucursal
 LEFT JOIN (
+    -- Subconsulta para calcular el monto total recaudado por recargas
+    -- en cada sucursal.
     SELECT idSucursal,
            SUM(Monto) AS ingresos_recargas
     FROM Recarga
@@ -168,15 +173,19 @@ LEFT JOIN (
 ORDER BY balance_operativo DESC, ingresos_recargas DESC, s.idSucursal;
 
 -- Consulta 8.
--- Identifica las horas con menos partidas dentro del horario de apertura de cada sucursal y las compara con su hora pico,
--- para saber en que horarios conviene aplicar promociones o descuentos.
+-- Identifica las horas con menor cantidad de partidas dentro del horario de apertura
+-- de cada sucursal y las compara con su hora pico, para detectar franjas de baja afluencia.
 WITH partidas_por_hora AS (
+    -- Subconsulta para contar las partidas jugadas por hora en cada sucursal
+    -- dentro de su horario de funcionamiento registrado en DiaApertura.
     SELECT m.idSucursal,
            EXTRACT(HOUR FROM p.HoraFin)::INT AS hora,
            COUNT(*) AS partidas
     FROM Partida p
     JOIN Maquina m ON m.idMaquina = p.idMaquina
     WHERE EXISTS (
+        -- Subconsulta para verificar que la hora de fin de la partida
+        -- se encuentre dentro del horario de apertura de la sucursal.
         SELECT 1
         FROM DiaApertura da
         WHERE da.idSucursal = m.idSucursal
@@ -193,6 +202,8 @@ SELECT s.idSucursal,
        r.max_partidas AS partidas_pico
 FROM partidas_por_hora ph
 JOIN (
+    -- Subconsulta para obtener la cantidad mínima y máxima de partidas por hora
+    -- registradas en cada sucursal.
     SELECT idSucursal,
            MIN(partidas) AS min_partidas,
            MAX(partidas) AS max_partidas
