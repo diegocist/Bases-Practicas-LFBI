@@ -1,6 +1,7 @@
+------------------------- DISPARADORES -------------------------
+
 -- Disparador trg_partida_maquina_disponible
 -- Impide registrar partidas en máquinas que no estén 'activo'.
-
 CREATE OR REPLACE FUNCTION fn_validar_maquina_disponible()
 RETURNS TRIGGER
 AS $$
@@ -32,7 +33,61 @@ BEFORE INSERT OR UPDATE OF idMaquina ON Partida
 FOR EACH ROW
 EXECUTE PROCEDURE fn_validar_maquina_disponible();
 
--- Procedimientos Almacenados
+-- Disparador valida_administrar
+-- Verifica que los atributos de dirección y cédula coincidan con las llaves foráneas
+CREATE OR REPLACE FUNCTION valida_administrar()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_cedula_gerente VARCHAR(20);
+    v_sucursal RECORD;
+BEGIN
+    -- Se obtiene la cédula asociada al CURP
+    SELECT Cedula INTO v_cedula_gerente
+    FROM Gerente
+    WHERE CURP = NEW.CURP;
+
+    -- Se valida la existencia del gerente adicionalmente a la restricción del FK
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'El gerente con CURP % no existe.', NEW.CURP;
+    END IF;
+
+    -- Se verifica la coincidencia
+    IF NEW.Cedula IS DISTINCT FROM v_cedula_gerente THEN
+        RAISE EXCEPTION 'La cédula (%) no coincide con la registrada para el gerente con CURP % (%).',
+            NEW.Cedula, NEW.CURP, v_cedula_gerente;
+    END IF;
+
+    -- Se obtienen los datos de la sucursal
+    SELECT Telefono, Nombre, Colonia, Estado, Calle, NumExterior, NumInterior
+    INTO v_sucursal
+    FROM Sucursal
+    WHERE idSucursal = NEW.idSucursal;
+
+    -- Se valida existencia de la sucursal adicionalmente a la restricción del FK
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La sucursal con ID % no existe.', NEW.idSucursal;
+    END IF;
+
+    -- Se verifica la coincidencia
+    IF NEW.Colonia IS DISTINCT FROM v_sucursal.Colonia OR
+       NEW.Estado IS DISTINCT FROM v_sucursal.Estado OR
+       NEW.Calle IS DISTINCT FROM v_sucursal.Calle OR
+       NEW.NumExterior IS DISTINCT FROM v_sucursal.NumExterior OR
+       NEW.NumInterior IS DISTINCT FROM v_sucursal.NumInterior THEN
+        RAISE EXCEPTION 'La dirección proporcionada no coincide con la registrada para la sucursal %.',
+            NEW.idSucursal;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_validar_administrar
+BEFORE INSERT OR UPDATE ON Administrar
+FOR EACH ROW
+EXECUTE FUNCTION valida_administrar();
+
+------------------ PROCEDIMIENTOS ALMACENADOS ------------------
 
 -- Procedimiento registrar_juego_y_maquinas
 -- Registra un juego en Juego y en su tabla hija según la categoría,
