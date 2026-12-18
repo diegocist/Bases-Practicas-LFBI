@@ -32,3 +32,28 @@ LEFT JOIN (SELECT idPremio, SUM(Cantidad) AS canjeadas
            GROUP BY idPremio) c ON c.idPremio = p.idPremio
 WHERE COALESCE(c.canjeadas, 0) > COALESCE(r.recibidas, 0)
 ORDER BY deficit DESC, p.idPremio;
+
+-- Consulta 3.
+-- Clasifica a los estados por el monto total en recargas dentro de la sucursales que abarcan durante 2025.
+select
+	a.estado,
+	sum(r.montoIndividual) as montoEstado
+from (
+	select
+		idsucursal,
+		estado
+	from administrar
+) a
+join (
+	select
+		idsucursal,
+		sum(monto) as montoIndividual
+	from recarga
+	where
+		fecha >= date('2025-01-01')
+		and fecha < date('2026-01-01')
+	group by idsucursal
+) r
+on a.idsucursal = r.idsucursal
+group by estado
+order by montoestado desc;
