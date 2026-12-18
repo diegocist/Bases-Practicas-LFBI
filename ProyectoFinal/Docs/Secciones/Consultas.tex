@@ -1,0 +1,321 @@
+\newpage
+\seccion{Consultas}
+\begin{enumerate}[parsep=6pt, itemsep=14pt]
+    
+    \item 
+    \item 
+    \item 
+    \item
+    
+    
+    \newpage
+    \item Identificar los premios con un abastecimiento mayor y una cantidad de canjes menor o igual respecto al promedio de su propia sucursal, así como las sucursales que registran el mayor número de canjes para cada premio.
+
+
+    Esta consulta permite identificar las sucursales donde existen premios con mucho abasto, pero con una baja cantidad de canjes (menor o igual al promedio de la sucursal) y, al mismo tiempo, detectar qué otras sucursales presentan la mayor demanda de dichos productos. Al incluir la igualdad en la condición de canjes, también se contemplan las sucursales con inventario abastecido cuyo promedio de canjes es cero.
+
+
+    Lo anterior resulta útil, ya que facilita coordinar traslados de inventario entre sucursales para mantener un abasto eficiente. Además, conservar artículos sin salida en una ubicación mientras otras registran una mayor demanda puede provocar su deterioro y generar una pérdida económica para la empresa, al desperdiciar productos ya adquiridos.
+
+
+    La consulta muestra un total de 599 registros, ordenados de menor a mayor respecto al id de la sucursal de origen. En la siguiente tabla se muestran únicamente los primeros 10 resultados obtenidos (ordenados por identificador de la sucursal origen):
+
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+            \hline
+            \begin{tabular}{@{}c@{}}\textbf{ID Suc.} \\ \textbf{origen}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Sucursal} \\ \textbf{origen}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{ID} \\ \textbf{premio}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Premio} \\ \textbf{a rotar}\end{tabular} &
+            \textbf{Abastecimiento} &
+            \begin{tabular}{@{}c@{}}\textbf{Canjes} \\ \textbf{recibidos}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Almacenamiento} \\ \textbf{sobrante}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{ID Suc.} \\ \textbf{destino}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Sucursal} \\ \textbf{destino}\end{tabular} \\ \hline
+            2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 43 & \begin{tabular}{@{}c@{}}Mochila \\ infantil\end{tabular} & 181 & 0 & 181 & 523 & \begin{tabular}{@{}c@{}}Sucursal \\ Polanco\end{tabular} \\ \hline
+            2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 43 & \begin{tabular}{@{}c@{}}Mochila \\ infantil\end{tabular} & 181 & 0 & 181 & 341 & \begin{tabular}{@{}c@{}}Sucursal \\ Guadalupe\end{tabular} \\ \hline
+            2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 43 & \begin{tabular}{@{}c@{}}Mochila \\ infantil\end{tabular} & 181 & 0 & 181 & 84 & \begin{tabular}{@{}c@{}}Sucursal \\ Arboledas\end{tabular} \\ \hline
+            2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 43 & \begin{tabular}{@{}c@{}}Mochila \\ infantil\end{tabular} & 181 & 0 & 181 & 721 & \begin{tabular}{@{}c@{}}Sucursal \\ Analco\end{tabular} \\ \hline
+            2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 118 & \begin{tabular}{@{}c@{}}Rompecabezas \\ de 100 piezas\end{tabular} & 136 & 0 & 136 & 153 & \begin{tabular}{@{}c@{}}Sucursal \\ Lindavista\end{tabular} \\ \hline
+            15 & \begin{tabular}{@{}c@{}}Sucursal \\ San Pedro\end{tabular} & 721 & \begin{tabular}{@{}c@{}}Licuadora \\ personal\end{tabular} & 167 & 0 & 167 & 365 & \begin{tabular}{@{}c@{}}Sucursal \\ Guadalupe\end{tabular} \\ \hline
+            15 & \begin{tabular}{@{}c@{}}Sucursal \\ San Pedro\end{tabular} & 721 & \begin{tabular}{@{}c@{}}Licuadora \\ personal\end{tabular} & 167 & 0 & 167 & 563 & \begin{tabular}{@{}c@{}}Sucursal \\ Arboledas\end{tabular} \\ \hline
+            16 & \begin{tabular}{@{}c@{}}Sucursal \\ Chapultepec\end{tabular} & 23 & \begin{tabular}{@{}c@{}}Carrito de \\ control remoto\end{tabular} & 149 & 0 & 149 & 259 & \begin{tabular}{@{}c@{}}Sucursal \\ Cumbres\end{tabular} \\ \hline
+            22 & \begin{tabular}{@{}c@{}}Sucursal \\ Las Palmas\end{tabular} & 412 & \begin{tabular}{@{}c@{}}Gorra \\ deportiva\end{tabular} & 198 & 0 & 198 & 582 & \begin{tabular}{@{}c@{}}Sucursal \\ Valle Oriente\end{tabular} \\ \hline
+            22 & \begin{tabular}{@{}c@{}}Sucursal \\ Las Palmas\end{tabular} & 412 & \begin{tabular}{@{}c@{}}Gorra \\ deportiva\end{tabular} & 198 & 0 & 198 & 383 & \begin{tabular}{@{}c@{}}Sucursal \\ Miravalle\end{tabular} \\ \hline
+            \multicolumn{9}{|c|}{$\vdots$} \\ \hline
+        \end{tabular}%
+    }
+\end{table}
+
+    Al presentar los resultados, se incluyen los identificadores de cada sucursal y de cada premio con el objetivo de distinguir con precisión los registros a los que se hace referencia, pues el atributo \texttt{Nombre} no es único en ninguna de las dos tablas. Asimismo, se muestran todas las sucursales con la mayor demanda en caso de empate en el número de canjes del premio en cuestión.
+
+    En esta muestra se observan cuatro sucursales origen distintas: Sucursal Reforma (ID 2), Sucursal San Pedro (ID 15), Sucursal Chapultepec (ID 16) y Sucursal Las Palmas (ID 22). Entre ellas aparecen cinco premios diferentes cuyos abastecimientos van de 136 a 198 unidades y que no registran ningún canje, por lo que todo el inventario permanece como almacenamiento sobrante. También destacan varios empates en la demanda de destino: Mochila infantil (ID 43, en Sucursal Reforma) cuenta con cuatro sucursales empatadas (Polanco, Guadalupe, Arboledas y Analco); Licuadora personal (ID 721, en Sucursal San Pedro) presenta dos (Guadalupe y Arboledas); y Gorra deportiva (ID 412, en Sucursal Las Palmas) muestra al menos dos en esta sección (Valle Oriente y Miravalle). Además, entre los destinos se repiten nombres con distinto identificador: Sucursal Guadalupe (ID 341 e ID 365) y Sucursal Arboledas (ID 84 e ID 563).
+
+    De lo anterior se concluye que los premios mostrados en estas cuatro sucursales no están teniendo salida, ya que acumulan inventarios altos sin un solo canje. Por ello, conviene considerar su traslado hacia las sucursales destino identificadas, verificando primero el inventario disponible en cada sede receptora (y definiendo cómo repartir las unidades cuando hay varias sucursales empatadas), con el fin de evitar que los productos permanezcan inmovilizados y aumentar la probabilidad de darles salida.
+
+    \newpage
+    \item Obtener las máquinas con dos o más reparaciones dentro de un intervalo de 60 días durante los últimos dos años registrados.
+
+    Esta consulta permite identificar las máquinas que acumulan al menos dos reparaciones en un lapso de 60 días dentro de los dos años previos a la fecha más reciente registrada en \texttt{Reparar}. Esto resulta útil, ya que ofrece un primer indicador para detectar equipos con intervenciones frecuentes y evaluar si requieren una revisión a profundidad o un posible reemplazo, con el fin de evitar futuras interrupciones del servicio.
+
+    La consulta devuelve un total de 105 registros, ordenados de mayor a menor número de reparaciones y por identificador de máquina. En la siguiente tabla se muestran únicamente los primeros 10 resultados obtenidos:
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{|c|c|c|c|c|}
+            \hline
+            \textbf{ID Máquina} & \textbf{Sucursal} & \textbf{Juego} & \textbf{Estado} & \textbf{Reparaciones (60 días)} \\ \hline
+            297 & Sucursal La Paz & Bytecard & mantenimiento & 3 \\ \hline
+            656 & Sucursal Lindavista & Zontrax & activo & 3 \\ \hline
+            676 & Sucursal Americana & Trippledex & activo & 3 \\ \hline
+            768 & Sucursal Reforma & Cookley & mantenimiento & 3 \\ \hline
+            27 & Sucursal Narvarte & Fintone & fuera de servicio & 2 \\ \hline
+            33 & Sucursal Lindavista & Treeflex & activo & 2 \\ \hline
+            38 & Sucursal Americana & Quo Lux & activo & 2 \\ \hline
+            48 & Sucursal Moderna & Ventosanzap & activo & 2 \\ \hline
+            55 & Sucursal Valle Oriente & It & activo & 2 \\ \hline
+            56 & Sucursal Santa Fe & Daltfresh & activo & 2 \\ \hline
+            \multicolumn{5}{|c|}{$\vdots$} \\ \hline
+        \end{tabular}%
+    }
+\end{table}
+
+    En los resultados se observa que, durante los últimos dos años registrados (tomando como referencia la fecha máxima de la tabla \texttt{Reparar}), únicamente cuatro máquinas alcanzaron el pico máximo de 3 reparaciones en un intervalo de 60 días: dos en mantenimiento (ID 297 y 768) y dos activas (ID 656 y 676). Dado el ordenamiento descendente y el filtro aplicado, las 101 máquinas restantes registran 2 reparaciones; en las seis filas visibles de ese grupo hay cinco equipos activos (ID 33, 38, 48, 55 y 56) y uno fuera de servicio (ID 27).
+
+    De lo anterior se concluye que la atención prioritaria debe centrarse en las cuatro máquinas con 3 reparaciones en 60 días. Por una parte, en los equipos 297 y 768 conviene aprovechar su mantenimiento actual para revisar su estado completo y valorar un posible reemplazo; por otra parte, las máquinas 656 y 676 siguen activas, por lo que resulta conveniente programarles una revisión preventiva para evitar fallas durante la operación. Respecto a las 101 máquinas con 2 reparaciones, conviene dar seguimiento a las que continúan activas y evaluar, en las que están fuera de servicio (como la máquina con ID 27), si resulta rentable repararlas o reemplazarlas.
+
+\newpage
+
+    \newpage
+    \item Obtener los clientes sin actividad durante los últimos 90 días respecto a la última actividad registrada.
+
+    Esta consulta permite identificar a los clientes con tarjeta activa que no han registrado partidas, recargas ni canjes en los 90 días previos a la fecha de actividad más reciente guardada en la base de datos, además de mostrar la fecha de su última actividad. Esto resulta útil para detectar clientes que dejaron de asistir y considerar programas que los animen a regresar (como promociones, descuentos o recordatorios), con el fin de recuperarlos antes de que dejen de visitar las sucursales de forma definitiva.
+
+    La consulta devuelve un total de 3,647 registros, ordenados de la fecha de última actividad más reciente a la más antigua. En la siguiente tabla se muestran tres muestras representativas de 5 filas cada una: los primeros registros (filas 1 a 5), un bloque con la actividad más reciente dentro del filtro (filas 461 a 465) y los últimos registros (filas 3,643 a 3,647):
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{|c|c|c|c|c|c|}
+            \hline
+            \textbf{ID Cliente} &
+            \textbf{Nombre} &
+            \begin{tabular}{@{}c@{}}\textbf{Apellido} \\ \textbf{paterno}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Apellido} \\ \textbf{materno}\end{tabular} &
+            \textbf{ID Tarjeta} &
+            \begin{tabular}{@{}c@{}}\textbf{Última} \\ \textbf{actividad}\end{tabular} \\ \hline
+            4 & Estela & Mata & Cintrón & 4 & \texttt{NULL} \\ \hline
+            7 & Mitzy & Berríos & Perea & 7 & \texttt{NULL} \\ \hline
+            15 & Daniel & Yáñez & Olivera & 15 & \texttt{NULL} \\ \hline
+            20 & Antonio & Lucero & Montes & 20 & \texttt{NULL} \\ \hline
+            53 & Gonzalo & Chapa & Benítez & 53 & \texttt{NULL} \\ \hline
+            \multicolumn{6}{|c|}{$\vdots$} \\ \hline
+            1314 & Emilio & Vergara & Navarro & 1314 & 2026-09-15 \\ \hline
+            1316 & Alma & Casas & Posada & 1316 & 2026-09-15 \\ \hline
+            2064 & Rosario & Olivárez & Leal & 2064 & 2026-09-15 \\ \hline
+            3931 & Cristobal & Riojas & Saldaña & 3931 & 2026-09-15 \\ \hline
+            4992 & Isaac & Carrasco & Quiñónez & 4992 & 2026-09-15 \\ \hline
+            \multicolumn{6}{|c|}{$\vdots$} \\ \hline
+            2753 & Francisco & Ávila & Solorzano & 2753 & 2020-12-29 \\ \hline
+            637 & Cynthia & Córdova & Badillo & 637 & 2020-12-24 \\ \hline
+            2917 & David & Moya & Ulloa & 2917 & 2020-12-24 \\ \hline
+            4269 & Paola & Armas & Ledesma & 4269 & 2020-12-23 \\ \hline
+            2827 & Norma & Flores & Piña & 2827 & 2020-12-18 \\ \hline
+        \end{tabular}%
+\end{table}
+
+    Para determinar qué clientes entran en el filtro de 90 días, se tomó como referencia la fecha más reciente registrada entre las tablas \texttt{Partida}, \texttt{Recarga} y \texttt{Canje}. Los valores \texttt{NULL} en la columna de última actividad corresponden a clientes con tarjeta activa que nunca han registrado movimientos en ninguna de esas tres tablas.
+
+    Al contrastar los tres bloques de la tabla se observan tres situaciones distintas:
+    \begin{itemize}
+        \item \textbf{Filas 1 a 5 (\texttt{NULL}):} clientes con tarjeta activa que nunca han jugado, recargado ni canjeado premios.
+        \item \textbf{Filas 461 a 465 (\texttt{2026-09-15}):} clientes que sí utilizaban su tarjeta y apenas superaron el límite de los 90 días sin actividad.
+        \item \textbf{Filas 3,643 a 3,647 (\texttt{2020-12-18} a \texttt{2020-12-29}):} clientes cuya última actividad ocurrió hace cerca de 6 años, lo que refleja un abandono muy prolongado.
+    \end{itemize}
+
+    De lo anterior se concluye que, dentro de los 3,647 clientes sin actividad reciente, no conviene aplicar la misma estrategia para todos. Por un lado, el grupo con actividad más reciente (\texttt{2026-09-15}) es el más viable para campañas de reactivación; para el bloque sin movimientos (\texttt{NULL}) se podrían crear incentivos de primera visita; y para los registros antiguos resulta más difícil atraerlos de nuevo, por lo que las campañas destinadas a su reincorporación deberían ser de bajo costo (o evaluar si vale la pena eliminar esas cuentas si no responden).
+
+    
+\newpage
+\item Mostrar el premio más canjeado de cada sucursal, junto con las unidades canjeadas del premio, el total de unidades canjeadas en la sucursal y el porcentaje que representa respecto a dicho total.
+
+    Esta consulta permite identificar, en cada sucursal, el premio con mayor cantidad de unidades canjeadas y qué proporción representa frente al total de unidades canjeadas en esa misma sucursal. Esto resulta útil para detectar qué premios sostienen la demanda de cada ubicación, priorizar su abastecimiento y evaluar si existe una alta dependencia de un solo producto.
+
+    La consulta devuelve un total de 1,888 registros, ordenados de mayor a menor porcentaje de participación. En la siguiente tabla se muestran los primeros 5 y los últimos 10 resultados:
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{|c|c|c|c|c|c|c|}
+            \hline
+            \begin{tabular}{@{}c@{}}\textbf{ID} \\ \textbf{sucursal}\end{tabular} &
+            \textbf{Sucursal} &
+            \begin{tabular}{@{}c@{}}\textbf{ID} \\ \textbf{premio}\end{tabular} &
+            \textbf{Premio} &
+            \begin{tabular}{@{}c@{}}\textbf{Unidades} \\ \textbf{canjeadas}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Total de} \\ \textbf{la sucursal}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Porcentaje} \\ \textbf{del total (\%)}\end{tabular} \\ \hline
+            272 & Sucursal Miravalle & 421 & Lámpara LED & 1 & 1 & 100.00 \\ \hline
+            544 & Sucursal Analco & 115 & Burbujas de jabón & 1 & 1 & 100.00 \\ \hline
+            145 & Sucursal Moderna & 597 & Organizador de escritorio & 3 & 3 & 100.00 \\ \hline
+            195 & Sucursal Moderna & 722 & Botella térmica & 1 & 1 & 100.00 \\ \hline
+            789 & Sucursal Obrera & 62 & Figura coleccionable & 1 & 1 & 100.00 \\ \hline
+            \multicolumn{7}{|c|}{$\vdots$} \\ \hline
+            38 & Sucursal Narvarte & 703 & Cartera de piel & 1 & 7 & 14.29 \\ \hline
+            38 & Sucursal Narvarte & 898 & Pelota antiestrés & 1 & 7 & 14.29 \\ \hline
+            778 & Sucursal Coyoacan & 851 & Rompecabezas familiar & 1 & 8 & 12.50 \\ \hline
+            778 & Sucursal Coyoacan & 356 & Lámpara LED & 1 & 8 & 12.50 \\ \hline
+            778 & Sucursal Coyoacan & 117 & Figura coleccionable & 1 & 8 & 12.50 \\ \hline
+            778 & Sucursal Coyoacan & 742 & Termo de acero & 1 & 8 & 12.50 \\ \hline
+            778 & Sucursal Coyoacan & 192 & Rompecabezas de 100 piezas & 1 & 8 & 12.50 \\ \hline
+            778 & Sucursal Coyoacan & 102 & Dinosaurio de juguete & 1 & 8 & 12.50 \\ \hline
+            778 & Sucursal Coyoacan & 190 & Rompecabezas de 100 piezas & 1 & 8 & 12.50 \\ \hline
+            778 & Sucursal Coyoacan & 778 & Paleta gigante & 1 & 8 & 12.50 \\ \hline
+        \end{tabular}%
+    }
+\end{table}
+
+    Al igual que en la consulta de inventario, se incluyen los identificadores de sucursal y de premio porque el atributo \texttt{Nombre} no es único en ninguna de las dos tablas. También se decidió mostrar los empates entre premios de una misma sucursal.
+
+    Al comparar ambos extremos se observan dos patrones opuestos. En los primeros cinco registros, las sucursales Miravalle, Analco, Moderna (ambas sedes) y Obrera alcanzan un 100.00\% de participación en un solo premio, pero con apenas 1 a 3 unidades canjeadas en total. En cambio, en los últimos diez registros aparece Sucursal Narvarte (ID 38), con dos de sus siete premios empatados en 1 unidad (14.29\% cada uno; los cinco restantes quedan fuera de la muestra), seguida del caso completo de Sucursal Coyoacan (ID 778), donde se muestran los ocho premios distintos que suman el total de 8 unidades canjeadas (12.50\% cada uno).
+
+    De lo anterior se concluye que existen sucursales aparentemente muy dependientes de un premio, tal como se muestra en los primeros cinco registros; sin embargo, el número de canjes es muy bajo (no supera las 3 unidades), de modo que esa concentración aún no implica un riesgo real. Por otra parte, se observan casos como Sucursal Narvarte (14.29\% por premio sobre un total de siete) y Sucursal Coyoacan (12.50\% por premio sobre un total de ocho), que muestran una demanda totalmente repartida sin un líder claro, lo que representa una menor dependencia hacia un único producto.
+\newpage
+
+\item Calcular la cantidad de máquinas activas, en mantenimiento y fuera de servicio de las sucursales en donde el número de máquinas inactivas (en mantenimiento o fuera de servicio) supere al número de máquinas activas.
+
+    Esta consulta muestra el estado de las máquinas en las sucursales donde hay más equipos inactivos (en mantenimiento o fuera de servicio) que activos. Esto ayuda a detectar sedes que operan por debajo de su capacidad o que se quedaron sin máquinas disponibles, para priorizar reparaciones y evaluar posibles reemplazos.
+
+    La consulta devuelve un total de 103 registros, ordenados de mayor a menor total de máquinas. En la siguiente tabla se muestran las primeras 10 filas (1 a 10) y las últimas 5 filas (99 a 103):
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{|c|c|c|c|c|c|c|}
+            \hline
+            \begin{tabular}{@{}c@{}}\textbf{ID} \\ \textbf{sucursal}\end{tabular} &
+            \textbf{Sucursal} &
+            \textbf{Activas} &
+            \textbf{Mantenimiento} &
+            \begin{tabular}{@{}c@{}}\textbf{Fuera de} \\ \textbf{servicio}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Total} \\ \textbf{inactivas}\end{tabular} &
+            \begin{tabular}{@{}c@{}}\textbf{Total} \\ \textbf{máquinas}\end{tabular} \\ \hline
+            447 & Sucursal Centro & 2 & 1 & 2 & 3 & 5 \\ \hline
+            439 & Sucursal Valle Oriente & 1 & 1 & 2 & 3 & 4 \\ \hline
+            901 & Sucursal La Paz & 1 & 0 & 3 & 3 & 4 \\ \hline
+            743 & Sucursal Arboledas & 1 & 2 & 0 & 2 & 3 \\ \hline
+            361 & Sucursal Analco & 1 & 1 & 1 & 2 & 3 \\ \hline
+            808 & Sucursal Condesa & 1 & 1 & 1 & 2 & 3 \\ \hline
+            383 & Sucursal Miravalle & 1 & 0 & 2 & 2 & 3 \\ \hline
+            62 & Sucursal Americana & 1 & 0 & 2 & 2 & 3 \\ \hline
+            186 & Sucursal Narvarte & 0 & 1 & 1 & 2 & 2 \\ \hline
+            607 & Sucursal San Pedro & 0 & 0 & 2 & 2 & 2 \\ \hline
+            \multicolumn{7}{|c|}{$\vdots$} \\ \hline
+            154 & Sucursal Satelite & 0 & 1 & 0 & 1 & 1 \\ \hline
+            312 & Sucursal Lindavista & 0 & 1 & 0 & 1 & 1 \\ \hline
+            188 & Sucursal Juarez & 0 & 1 & 0 & 1 & 1 \\ \hline
+            780 & Sucursal Cumbres & 0 & 0 & 1 & 1 & 1 \\ \hline
+            149 & Sucursal La Paz & 0 & 0 & 1 & 1 & 1 \\ \hline
+        \end{tabular}%
+    }
+\end{table}
+    Se incluye el identificador de cada sucursal porque el atributo \texttt{Nombre} no es único.
+
+    En las primeras diez filas aparecen las únicas ocho sucursales que aún conservan alguna máquina activa: Sucursal Centro (ID 447, con 2 activas de 5) y siete sedes con 1 activa de 3 o 4 equipos, seguidas de dos sucursales con 2 máquinas y ninguna activa (Narvarte y San Pedro). En contraste, las últimas cinco filas muestran el caso más común del resultado: sedes con un solo equipo detenido.
+
+    Por otro lado, al revisar las 103 filas completas, 95 sucursales no tienen ninguna máquina activa: 11 cuentan con dos equipos y 84 tienen una sola máquina. En conjunto, estas sucursales suman 134 máquinas: apenas 9 activas, 56 en mantenimiento y 69 fuera de servicio.
+
+    En conclusión, la gran mayoría de las sucursales listadas (95 de 103) están detenidas por completo, aunque predominan sedes pequeñas de una sola máquina. Para atender el problema conviene priorizar las ubicaciones con más equipos afectados, junto con las de dos máquinas sin ninguna activa, y evaluar si resulta rentable reparar o reemplazar las máquinas fuera de servicio.
+    
+    
+\newpage
+    \item Calcular el trimestre con más visitas de cada año por estado y el número de visitas de dicho trimestre.
+
+    Esta consulta muestra qué trimestre tuvo más visitas en cada estado y en cada año registrado, contando una visita por tarjeta, fecha y estado. Esto ayuda a ver cuándo suele haber más demanda en cada región para preparar el abasto de premios, programar el mantenimiento de las máquinas y observar cómo cambia la actividad de la empresa con el paso de los años.
+
+    La consulta devuelve un total de 244 registros, ordenados por año, estado y trimestre (incluyendo los empates entre trimestres de un mismo estado y año). En la siguiente tabla se muestran las primeras 10 filas (1 a 10) y las últimas 10 filas (235 a 244):
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Estado} & \textbf{Año} & \textbf{Trimestre} & \textbf{Total de visitas} \\ \hline
+        Baja California & 2020 & 4 & 1 \\ \hline
+        Baja California Sur & 2020 & 4 & 1 \\ \hline
+        Campeche & 2020 & 4 & 2 \\ \hline
+        CDMX & 2020 & 4 & 4 \\ \hline
+        Chiapas & 2020 & 4 & 1 \\ \hline
+        Chihuahua & 2020 & 4 & 1 \\ \hline
+        Coahuila & 2020 & 4 & 2 \\ \hline
+        Colima & 2020 & 4 & 1 \\ \hline
+        Durango & 2020 & 4 & 1 \\ \hline
+        Estado de Mexico & 2020 & 4 & 1 \\ \hline
+        \multicolumn{4}{|c|}{$\vdots$} \\ \hline
+        Quintana Roo & 2026 & 4 & 49 \\ \hline
+        San Luis Potosi & 2026 & 4 & 51 \\ \hline
+        Sinaloa & 2026 & 4 & 86 \\ \hline
+        Sonora & 2026 & 4 & 59 \\ \hline
+        Tabasco & 2026 & 4 & 66 \\ \hline
+        Tamaulipas & 2026 & 4 & 61 \\ \hline
+        Tlaxcala & 2026 & 4 & 82 \\ \hline
+        Veracruz & 2026 & 4 & 62 \\ \hline
+        Yucatan & 2026 & 4 & 93 \\ \hline
+        Zacatecas & 2026 & 4 & 81 \\ \hline
+    \end{tabular}
+\end{table}
+
+    Al comparar los dos bloques de la tabla se nota un salto claro en el número de visitas: los primeros diez registros son del cuarto trimestre de 2020 y van de 1 a 4 visitas (con CDMX a la cabeza y sin Aguascalientes, que no tuvo visitas ese año), mientras que los últimos diez son del cuarto trimestre de 2026 y alcancan entre 49 y 93 visitas (con Quintana Roo en el valor más bajo del bloque y Yucatán, Sinaloa, Tlaxcala y Zacatecas arriba de 80).
+
+    Al revisar las 244 filas completas, se observa que el número de estados con actividad pasa de 24 en 2020 a los 32 a partir de 2021. Entre 2021 y 2024 los picos por estado se mantienen bajos y estables (de 5 a 18 visitas), repartidos entre los cuatro trimestres. En 2025 las cifras suben de forma marcada (de 16 a 46 visitas por estado) y en 2026 alcanzan entre 35 y 98 visitas, con el cuarto trimestre a la cabeza en los 32 estados.
+
+    De lo anterior se concluye que las visitas por estado crecen con fuerza en 2025 y 2026, sobre todo hacia el cierre de 2026, mientras que entre 2021 y 2024 el volumen es tan bajo que no marca una temporada alta fija por estado. Por ahora, lo más práctico es reforzar la operación y el abasto de premios hacia el final del año.
+
+\newpage
+
+    \item Obtener el tipo de juego con más partidas y la cantidad de partidas registradas en dicho tipo, por estado y por categoría de edad: Infantil, Juvenil y Adulto.
+
+    Esta consulta muestra qué tipo de juego registra más partidas en cada estado según la categoría de edad del cliente, junto con el total alcanzado. Esto ayuda a ver patrones de uso por región y por grupo de edad para orientar promociones, ubicar premios cerca de las máquinas más usadas por cada público y priorizar mantenimientos.
+
+    La consulta devuelve un total de 112 registros, ordenados por estado, categoría de edad (Infantil, Juvenil y Adulto) y tipo de juego, incluyendo empates. En la siguiente tabla se muestran las primeras 6 filas (Aguascalientes y Baja California) y las últimas 7 filas (Yucatán y Zacatecas, filas 106 a 112):
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Estado} & \textbf{Categoría de edad} & \textbf{Tipo de juego} & \textbf{Total de partidas} \\ \hline
+        Aguascalientes & Infantil & Velocidad & 20 \\ \hline
+        Aguascalientes & Juvenil & Velocidad & 16 \\ \hline
+        Aguascalientes & Adulto & Velocidad & 83 \\ \hline
+        Baja California & Infantil & Destreza & 9 \\ \hline
+        Baja California & Juvenil & Destreza & 5 \\ \hline
+        Baja California & Adulto & Destreza & 52 \\ \hline
+        \multicolumn{4}{|c|}{$\vdots$} \\ \hline
+        Yucatan & Infantil & Destreza & 26 \\ \hline
+        Yucatan & Juvenil & Destreza & 15 \\ \hline
+        Yucatan & Adulto & Destreza & 89 \\ \hline
+        Zacatecas & Infantil & Velocidad & 8 \\ \hline
+        Zacatecas & Juvenil & Destreza & 6 \\ \hline
+        Zacatecas & Juvenil & Velocidad & 6 \\ \hline
+        Zacatecas & Adulto & Velocidad & 47 \\ \hline
+    \end{tabular}
+\end{table}
+
+    En los cuatro estados mostrados se repite el tipo ganador en todas las edades: Velocidad en Aguascalientes y Zacatecas (aunque en este último empata con Destreza en Juvenil), y Destreza en Baja California y Yucatán. Al revisar el resto de los resultados, el mismo patrón vuelve a aparecer en lugares como San Luis Potosí y Sinaloa, ambos con Ritmo.
+
+    Además, en los 32 estados la categoría Adulto encabeza en número de partidas, seguida casi siempre por Infantil y al final Juvenil.
+
+    En conclusión, el tipo de juego líder cambia según el estado; sin embargo, dentro de cada uno suele coincidir entre edades. Por ello, conviene organizar promociones, ubicación de premios y mantenimientos alrededor del tipo que domina en cada región.
+        
+
+\end{enumerate}
+
