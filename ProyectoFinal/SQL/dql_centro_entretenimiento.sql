@@ -85,3 +85,36 @@ WHERE p.FechaPartida >= CURRENT_DATE - INTERVAL '1 month'
 GROUP BY st.idSucursal, st.Nombre, r.Sexo
 ORDER BY TotalPartidas DESC
 LIMIT 1;
+
+-- Consulta 5.
+-- Identifica a los empleados cuyo salario supera el promedio de los salarios de la sucursal donde trabajan.
+SELECT e.CURP,
+       e.Nombre,
+       e.ApellidoPaterno,
+       t.idSucursal,
+       t.Salario
+FROM Empleado e
+JOIN Trabajar t ON t.CURP = e.CURP
+WHERE t.Salario > (
+    SELECT AVG(t2.Salario)
+    FROM Trabajar t2
+    WHERE t2.idSucursal = t.idSucursal
+)
+ORDER BY t.idSucursal, t.Salario DESC;
+
+-- Consulta 6.
+-- Identifica a los clientes cuya tarjeta está activa y que no aparecen en ninguna partida.
+SELECT c.idCliente,
+       c.Nombre,
+       c.ApellidoPaterno,
+       t.idTarjeta
+FROM Cliente c
+JOIN Registrar r ON r.idCliente = c.idCliente
+JOIN Tarjeta t ON t.idTarjeta = r.idTarjeta
+WHERE t.Estado = 'Activa'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM Partida pa
+      WHERE pa.idTarjeta = t.idTarjeta
+  )
+ORDER BY c.ApellidoPaterno, c.Nombre;
