@@ -413,3 +413,166 @@ with open(salida, "w", encoding="utf-8") as f:
     f.write("/*\nPoblamiento Incluir\n*/\ninsert into Incluir (idCanje, idPremio, Cantidad) values\n")
     f.write(",\n".join(f"({c}, {p}, {q})" for c, p, q in filas) + ";\n")
 \end{lstlisting}
+
+\subsection*{Generación de Datos con Mockaroo}
+
+\noindent Las tablas \texttt{Juego}, \texttt{Disparos}, \texttt{Destreza}, \texttt{Ritmo}, \texttt{Velocidad}, \texttt{Premio}, \texttt{Sucursal}, \texttt{DiaApertura}, \texttt{Maquina} y \texttt{Almacenamiento} se poblaron con Mockaroo. Para estos casos se eligió porque permite definir cada columna con el tipo de dato y las restricciones del DDL, y exportar el resultado directamente como sentencias \texttt{insert}.\\ \\
+La versión gratuita genera hasta 1000 filas por descarga, por lo que las tablas que superan ese número (como \texttt{Juego} y \texttt{DiaApertura}) se obtuvieron combinando varias descargas del mismo esquema o varios esquemas de la misma tabla.
+
+\medskip
+\noindent \textbf{Configuración general}\\
+\noindent En todos los esquemas de Mockaroo se usó la misma configuración de salida:
+\begin{itemize}
+    \item \textbf{Format:} \texttt{SQL}.
+    \item \textbf{Table Name:} el nombre exacto de la tabla del DDL (por ejemplo, \texttt{Juego}).
+    \item \textbf{Nombre de los campos:} idéntico al de las columnas del DDL y sin acentos.
+    \item \textbf{blank:} $0\%$ en todos los campos, salvo en \texttt{NumInterior} de \texttt{Sucursal}, que acepta \texttt{NULL}.
+    \item \textbf{Llaves primarias \texttt{SERIAL}:} no se generan (\texttt{idJuego}, \texttt{idSucursal}, \texttt{idPremio} e \texttt{idMaquina}). Solo generamos las llaves foráneas, que apuntan a filas existentes.
+\end{itemize}
+
+\noindent Para que las llaves foráneas existan al momento de insertarlas, los archivos generados con Mockaroo se pegan en el \texttt{DML} en este orden: \texttt{Juego}, \texttt{Disparos}, \texttt{Destreza}, \texttt{Ritmo}, \texttt{Velocidad}, \texttt{Premio}, \texttt{Sucursal}, \texttt{DiaApertura}, \texttt{Maquina} y \texttt{Almacenamiento}. \\ \\
+
+\subsubsection*{Juego, Disparos, Destreza, Ritmo y Velocidad}
+
+\noindent \texttt{Juego} es una superclase con herencia total y disjunta, por lo que cada juego debe existir en exactamente una de sus cuatro tablas hijas, según el valor de \texttt{Categoria} (0 Disparos, 1 Destreza, 2 Ritmo y 3 Velocidad). Para que esto se cumpla sin necesidad de consultar la base, los identificadores de las tablas hijas se calcularon a partir del orden en que PostgreSQL asigna el \texttt{idJuego}.\\ \\
+\noindent \textbf{Juego (4000 filas)}\\
+\noindent Descargamos cuatro veces las 1000 filas, y las pegamos una tras otra en el \texttt{DML}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3cm} p{3cm} p{7.5cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{Nombre} & App Name & Sin valores vacíos. \\
+\texttt{Costo} & Custom List & Los múltiplos de 10 entre 10 y 600, selección aleatoria. \\
+\texttt{Categoria} & Sequence & Inicia en 0, paso 1, repetición 1 y reinicio en 4. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent La lista de costos garantiza el \texttt{CHECK} de que el costo sea mayor a 0 y múltiplo de 10. La secuencia de \texttt{Categoria} produce el ciclo $0,1,2,3,0,1,2,3,\ldots$ y, como 1000 es múltiplo de 4, el ciclo se reinicia al inicio de cada descarga. De esta forma, el juego con \texttt{idJuego} $=n$ tiene la categoría $(n-1) \bmod 4$, y hay exactamente 1000 juegos de cada categoría.
+
+\medskip
+\noindent \textbf{Tablas hijas (1000 filas cada una)}\\
+\noindent Cada tabla hija usa una secuencia de \texttt{idJuego} con paso 4 que inicia en el primer identificador de su categoría. El segundo campo es un número con mínimo y máximo iguales, porque el DDL exige un valor exacto mediante un \texttt{CHECK}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{2.6cm} p{3.6cm} p{3.4cm} p{3.6cm}}
+\toprule
+\textbf{Tabla} & \textbf{\texttt{idJuego} (Sequence)} & \textbf{Segundo campo} & \textbf{Valor fijo} \\
+\midrule
+\texttt{Disparos} & Inicio 1, paso 4 & \texttt{PuntosPorAcierto} & 1 \\
+\texttt{Destreza} & Inicio 2, paso 4 & \texttt{PuntosPorAcierto} & 1 \\
+\texttt{Ritmo} & Inicio 3, paso 4 & \texttt{PuntosTop5} & 20 \\
+\texttt{Velocidad} & Inicio 4, paso 4 & \texttt{PuntosTop5} & 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Con 1000 filas y paso 4, cada tabla recorre sus identificadores hasta el 3997, 3998, 3999 y 4000, respectivamente, de modo que se cubren los 4000 juegos sin repeticiones y cada juego queda en la tabla que corresponde a su categoría.
+
+\subsubsection*{Premio}
+
+\noindent \texttt{Premio} tiene 1000 filas, obtenidas con cuatro esquemas de 250 filas, uno por cada valor de \texttt{CategoriaEdad} (\texttt{Infantil}, \texttt{Juvenil}, \texttt{Adulto} y \texttt{Todas}). Se hizo de esta manera para que cada nombre de premio pertenezca siempre a la misma categoría; si el nombre y la categoría se generaran en campos independientes, un mismo premio, por ejemplo un peluche, podría aparecer como premio para adultos.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.2cm} p{3cm} p{7.3cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{Nombre} & Custom List & Lista de 20 nombres propios de la categoría, aleatoria. \\
+\texttt{CategoriaEdad} & Custom List & Un solo valor, distinto en cada esquema. \\
+\texttt{CostoPuntos} & Number & Entero entre 100 y 5000. \\
+\texttt{ValorAproximado} & Formula & \texttt{field('CostoPuntos') * 0.5}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Algunos ejemplos de las listas de nombres son: peluche de oso, pelota saltarina y yo-yo (\texttt{Infantil}); balón de fútbol, audífonos inalámbricos y patineta (\texttt{Juvenil}); smartwatch, termo de acero y cafetera personal (\texttt{Adulto}); y juego de mesa familiar, taza y playera de PuellaGame (\texttt{Todas}). El valor aproximado se calcula como la mitad del costo en puntos, siguiendo la regla de negocio que relaciona ambos atributos. Los nombres pueden repetirse entre filas, pues la llave primaria es \texttt{idPremio} y el DDL no exige que el nombre sea único.
+
+\subsubsection*{Sucursal y DiaApertura}
+
+\noindent \textbf{Sucursal (1000 filas)}\\
+\noindent Se generan 1000 sucursales porque la relación \texttt{Administrar} asocia a cada sucursal con exactamente un gerente, y el script de empleados crea 1000 gerentes.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.2cm} p{3.2cm} p{7.1cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{Telefono} & Regular Expression & \texttt{[0-9]\{10\}}. \\
+\texttt{Colonia} & Custom List & Lista de colonias, aleatoria. \\
+\texttt{Nombre} & Formula & \texttt{'Sucursal ' + field('Colonia')}. \\
+\texttt{Estado} & Custom List & Los 32 estados de la república, aleatoria. \\
+\texttt{Calle} & Custom List & Lista de calles, aleatoria. \\
+\texttt{NumExterior} & Number & Entero entre 1 y 9999. \\
+\texttt{NumInterior} & Number & Entero entre 1 y 999, con $40\%$ de \texttt{blank}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \texttt{NumInterior} es el único atributo opcional, por lo que se deja vacío en el $40\%$ de las filas y Mockaroo lo exporta como \texttt{NULL}. Las listas de estados, colonias y calles se escribieron sin acentos ni apóstrofes para evitar problemas dentro de los \texttt{insert}. Con 32 estados y 1000 sucursales, cada estado tiene alrededor de 30 sucursales.
+
+\medskip
+\noindent \textbf{DiaApertura (7000 filas)}\\
+\noindent Cada sucursal tiene un horario para cada día de la semana, es decir, $1000 \times 7 = 7000$ filas. Como la versión gratuita permite 1000 filas por descarga, se usaron siete esquemas, uno por día, con los mismos campos y un solo valor distinto en \texttt{Dia}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.2cm} p{3.2cm} p{7.1cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idSucursal} & Sequence & Inicio 1, paso 1 (de 1 a 1000). \\
+\texttt{Dia} & Custom List & Un solo valor por esquema: \texttt{Lu}, \texttt{Ma}, \texttt{Mi}, \texttt{Ju}, \texttt{Vi}, \texttt{Sa} o \texttt{Do}. \\
+\texttt{HoraApertura} & Custom List & De 08:00 a 11:00 cada 30 minutos. \\
+\texttt{HoraCierre} & Custom List & De 18:00 a 22:00 cada 30 minutos. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent El DDL exige que la hora de cierre sea posterior a la de apertura. Como todas las aperturas son antes de las 11:00 y todos los cierres son después de las 18:00, la restricción se cumple en cualquier combinación.
+
+\subsubsection*{Maquina y Almacenamiento}
+
+\noindent \textbf{Maquina (1000 filas)}\\
+\noindent Cada máquina pertenece a una sucursal y tiene instalado un juego. Sus dos llaves foráneas se generan con números aleatorios dentro del rango de identificadores que existen.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.4cm} p{3cm} p{7.1cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idSucursal} & Number & Entero entre 1 y 1000. \\
+\texttt{idJuego} & Number & Entero entre 1 y 4000. \\
+\texttt{EstadoMaquina} & Custom List & \texttt{activo} seis veces, \texttt{mantenimiento} y \texttt{fuera de servicio}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent Repetir seis veces el valor \texttt{activo} en la lista hace que alrededor del $75\%$ de las máquinas esté en operación y el resto en mantenimiento o fuera de servicio, lo que es más realista. Los valores respetan exactamente el dominio del \texttt{CHECK}.
+
+\medskip
+\noindent \textbf{Almacenamiento (1000 filas)}\\
+\noindent Registra cuántas unidades de un premio recibió una sucursal en una fecha de rotación de inventario.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.4cm} p{3cm} p{7.1cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idSucursal} & Number & Entero entre 1 y 1000. \\
+\texttt{idPremio} & Number & Entero entre 1 y 1000. \\
+\texttt{FechaRotacion} & Date & Del 2025-01-01 al 2026-12-15, formato \texttt{yyyy-mm-dd}. \\
+\texttt{CantidadRecibida} & Number & Entero entre 0 y 200. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent La fecha máxima evita rotaciones posteriores a la fecha de referencia del proyecto.
