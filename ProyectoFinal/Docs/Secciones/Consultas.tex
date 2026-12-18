@@ -46,7 +46,7 @@
     \end{center}
 
     De esto se obtiene que la Sucursal Moderna fue la que auspició la mayor cantidad de partidas en el último mes, y que en ese intervalo de tiempo el género de usuarios que más partidas jugó fue el masculino, lo que puede fundamentar estrategias de marketing orientadas a atraer los demás géneros para incrementar la popularidad en el público general.
-    
+    \newpage
     \item La consulta identifica, dentro de cada especialidad técnica, a los 10 técnicos con más reparaciones registradas, junto con las máquinas distintas que atendieron, el número de certificaciones que poseen y la fecha de su última reparación. \\ \\
 Combina \texttt{Tecnico}, \texttt{Empleado}, \texttt{Reparar} y \texttt{Certificacion}. Una subconsulta agrupa las reparaciones por técnico; otra cuenta sus certificaciones (con \texttt{LEFT JOIN} para no perder a quienes no tienen ninguna), y una subconsulta correlacionada calcula el lugar de cada técnico dentro de su especialidad contando cuántos compañeros de la misma especialidad tienen más reparaciones. Solo se conservan los lugares 1 a 10, por lo que los empates pueden dejar más de 10 filas por especialidad.
 
@@ -118,7 +118,7 @@ Se observa que el técnico con más reparaciones es Jaime Fernández, de la espe
 Además, en 115 de los 121 técnicos listados el número de máquinas distintas coincide con el de reparaciones, por lo que casi nunca vuelven a reparar la misma máquina. En cuanto a certificaciones, todos los técnicos de la lista tienen 2.
 
 Conviene usar este ranking para repartir mantenimientos y para identificar a los técnicos con mejor desempeño que puedan capacitar al resto del personal.
-
+\newpage
 
     \item La consulta detecta los premios que se han canjeado en mayor cantidad que las unidades recibidas en los almacenes de las sucursales, para saber cuáles conviene reabastecer primero. \\ \\
 Parte de \texttt{Premio} y la une con dos subconsultas: una suma las unidades recibidas por premio en \texttt{Almacenamiento} y otra suma las unidades canjeadas por premio en \texttt{Incluir}. Ambas usan \texttt{LEFT JOIN} y \texttt{COALESCE} para que un premio sin entradas o sin canjes cuente como cero. El filtro \texttt{WHERE} deja únicamente los premios con más canjes que unidades recibidas, y el faltante es la diferencia entre ambos.
@@ -176,7 +176,7 @@ Para este caso es importante considerar la manera en la que se poblaron las tabl
 En un caso real esto no ocurriría, ya que un premio no puede canjearse si antes no ingresó a una sucursal. Aun así, la consulta cumple su propósito; debido a que detecta correctamente los premios cuyos canjes superan las unidades recibidas y muestra qué premios requieren atención. Con datos reales servirá para priorizar el reabastecimiento de los premios con mayor faltante y encontrar entradas de inventario que no se hayan capturado en el sistema.
 
 En este caso, el resultado depende en gran parte de los datos generados para la prueba, pero la consulta es válida y funciona sin cambios cuando las entradas y los canjes se capturan de forma consistente.
-
+\newpage
     \item La consulta identifica a los empleados cuyo salario supera el promedio de los salarios de la sucursal en la que trabajan. \\ \\
 Combina \texttt{Empleado} con \texttt{Trabajar} para obtener nombre y CURP que registra el salario y la sucursal de cada relación laboral. La subconsulta calcula el promedio de salarios por sucursal, de modo que la comparación se hace contra el grupo de compañeros de la misma sucursal y no contra el total de la empresa.
 
@@ -203,11 +203,12 @@ La primera es revisar la equidad salarial dentro de cada sucursal. Si alguien ga
 
 En total, la consulta devolvió 1582 empleados cuyo salario supera el promedio de su sucursal. Esto representa el 39.55\% de los 4000 empleados.
 
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{imagenes/consulta5.png}
 \end{figure}
 
+\newpage
     \item La consulta identifica a los clientes cuya tarjeta está en estado \texttt{Activa} y que no tienen ninguna partida registrada.\\ \\ 
 Une \texttt{Cliente}, \texttt{Registrar} (que relaciona cliente y tarjeta) y \texttt{Tarjeta}, y usa \texttt{NOT EXISTS} para verificar que no exista ningún registro en \texttt{Partida} asociado a esa tarjeta.
 
@@ -234,7 +235,7 @@ Esta consulta puede servir para mandar promociones o recordatorios a los cliente
 
 La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registradas. Esto equivale al 37.71\% de las tarjetas activas.
 
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{imagenes/consulta6.png}
 \end{figure}
@@ -483,8 +484,6 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
 
     De lo anterior se concluye que la reincidencia de reparaciones está acotada a una fracción moderada de la flota, pero exige atención preventiva porque la mayoría de los equipos afectados sigue operando. La prioridad debe centrarse en las cuatro máquinas con 3 reparaciones en 60 días: aprovechar el mantenimiento actual de los equipos 297 y 768 para revisar su estado completo y valorar un reemplazo, y programar una revisión preventiva en las máquinas activas 656 y 676. Respecto al grupo de 2 reparaciones, conviene monitorear las 73 máquinas que continúan activas y evaluar, en las 14 fuera de servicio, si resulta rentable repararlas o sustituirlas.
 
-
-\newpage
 
     \newpage
     \item Obtener los clientes sin actividad durante los últimos 90 días respecto a la última actividad registrada.
