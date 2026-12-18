@@ -1,6 +1,76 @@
 \seccion{Procedimientos Almacenados y Disparadores}
 \subsection*{Disparadores}
 
+\subsubsection*{\texttt{trg\_partida\_maquina\_disponible}}
+
+En nuestro diseño, el estado operativo de una máquina vive en la tabla \texttt{Maquina} (atributo \texttt{EstadoMaquina}, con los valores \texttt{activo}, \texttt{mantenimiento} y \texttt{fuera de servicio}), mientras que las partidas se registran en la tabla \texttt{Partida}. La regla de negocio establece que solo se puede jugar en una máquina que esté en operación, pero esta regla no puede expresarse con una restricción \texttt{CHECK}, ya que un \texttt{CHECK} únicamente evalúa los valores de la fila que se está insertando y aquí es necesario consultar otra tabla.
+
+Por ello se implementó un disparador que se ejecuta automáticamente antes de insertar una partida, o de modificar la máquina asociada a una partida existente, y que cancela la operación cuando la máquina no está activa. El disparador consta de dos partes: la función \texttt{fn\_validar\_maquina\_disponible}, que contiene la lógica de validación, y el disparador \texttt{trg\_partida\_maquina\_disponible}, que la asocia con la tabla \texttt{Partida}. Su funcionamiento se divide en las siguientes etapas:
+
+\begin{itemize}
+    \item \textbf{Evento:} Se activa con \texttt{BEFORE INSERT OR UPDATE OF idMaquina ON Partida}, para cada fila (\texttt{FOR EACH ROW}). Al ser un disparador \texttt{BEFORE}, la validación ocurre antes de que la fila se guarde. Al limitar el \texttt{UPDATE} al atributo \texttt{idMaquina}, también se impide cambiar una partida a una máquina no disponible.
+    \item \textbf{Consulta de la máquina:} Mediante la variable \texttt{NEW}, que contiene los valores de la fila que se pretende guardar, obtiene de \texttt{Maquina} la tupla correspondiente a \texttt{NEW.idMaquina} y la guarda en una variable de tipo \texttt{Maquina\%ROWTYPE}.
+    \item \textbf{Validación de existencia:} Si no se encuentra la máquina, se lanza una excepción indicando que no existe.
+    \item \textbf{Validación de estado:} Si el estado de la máquina es distinto de \texttt{activo}, se lanza una excepción que indica la máquina y el estado en el que se encuentra, y la inserción se cancela.
+    \item \textbf{Aceptación:} Si la máquina existe y está activa, la función devuelve \texttt{NEW} y la partida se registra con normalidad.
+\end{itemize}
+
+De esta manera, la regla se aplica de forma automática sin depender de que cada aplicación o usuario la recuerde.
+
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION fn_validar_maquina_disponible()
+RETURNS TRIGGER
+AS $$
+DECLARE
+    v_maquina Maquina%ROWTYPE;
+BEGIN
+    -- Se consulta la máquina donde se quiere registrar la partida
+    SELECT * INTO v_maquina
+    FROM Maquina
+    WHERE idMaquina = NEW.idMaquina;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La máquina % no existe.', NEW.idMaquina;
+    END IF;
+
+    -- Solo se puede jugar en máquinas activas
+    IF v_maquina.EstadoMaquina <> 'activo' THEN
+        RAISE EXCEPTION 'No se puede registrar la partida: la máquina % está en estado "%".',
+                        NEW.idMaquina, v_maquina.EstadoMaquina;
+    END IF;
+
+    RETURN NEW;
+END;
+$$
+LANGUAGE plpgsql;
+
+CREATE OR REPLACE TRIGGER trg_partida_maquina_disponible
+BEFORE INSERT OR UPDATE OF idMaquina ON Partida
+FOR EACH ROW
+EXECUTE PROCEDURE fn_validar_maquina_disponible();
+\end{lstlisting}
+
+\noindent \textbf{Pruebas}\\
+\noindent Para comprobar el funcionamiento del disparador se hicieron dos pruebas sobre la base ya poblada. Primero se buscó una máquina que no estuviera activa y una tarjeta activa:
+
+\begin{lstlisting}[language=SQL]
+SELECT idMaquina, EstadoMaquina FROM Maquina WHERE EstadoMaquina <> 'activo' LIMIT 1;
+SELECT idTarjeta FROM Tarjeta WHERE Estado = 'Activa' LIMIT 1;
+\end{lstlisting}
+
+\noindent En la primera prueba se intentó insertar una partida en la máquina que no está activa, y el disparador rechazó la inserción con el mensaje de error definido en la función:
+
+\begin{lstlisting}[language=SQL]
+INSERT INTO Partida (idMaquina, numPartida, idTarjeta, FechaPartida, HoraFin, PuntosObtenidos, Puntaje)
+VALUES (4, 99999, 1, '2026-12-15', '17:32', 100, 100);
+-- ERROR: No se puede registrar la partida: la máquina 4 está en estado "fuera de servicio".
+\end{lstlisting}
+
+\noindent En la segunda prueba se repitió la misma inserción con una máquina en estado \texttt{activo}, y la partida se registró sin errores. Después se eliminó el registro de prueba con \texttt{DELETE FROM Partida WHERE numPartida = 99999;}.
+
+\medskip
+\noindent \textbf{Nota}\\
+\noindent El disparador se creó después de poblar la base de datos, por lo que solo valida las inserciones y modificaciones posteriores. Los datos de prueba, generados de forma aleatoria, incluyen partidas registradas en máquinas que no están activas; esas filas no se modifican, el disparador evita que se agreguen nuevas.
 \subsection*{Procedimientos Almacenados}
 
 A continuación se presentan los procedimientos almacenados que se implementaron en la base de datos, junto con una breve descripción de su funcionalidad y el código SQL correspondiente.
