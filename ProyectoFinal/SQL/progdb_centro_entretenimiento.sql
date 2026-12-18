@@ -302,3 +302,38 @@ WHERE a.idSucursal = 1 AND a.idPremio = 1 AND a.FechaRotacion = CURRENT_DATE;
 
 ROLLBACK;
 */
+
+-- Procedimiento cambiar_estado_tarjeta
+-- Cambia el estado de una tarjeta a Activa, Bloqueada o Cancelada.
+-- Una tarjeta Cancelada no puede cambiar de estado.
+CREATE OR REPLACE PROCEDURE cambiar_estado_tarjeta(
+    p_id_tarjeta   INT,
+    p_nuevo_estado VARCHAR(30)
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_estado_actual VARCHAR(30);
+BEGIN
+    IF p_nuevo_estado NOT IN ('Activa', 'Bloqueada', 'Cancelada') THEN
+        RAISE EXCEPTION 'Estado inválido: %', p_nuevo_estado;
+    END IF;
+
+    SELECT Estado INTO v_estado_actual
+    FROM Tarjeta
+    WHERE idTarjeta = p_id_tarjeta
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La tarjeta % no existe', p_id_tarjeta;
+    END IF;
+
+    IF v_estado_actual = 'Cancelada' THEN
+        RAISE EXCEPTION 'La tarjeta % está cancelada y no puede cambiar de estado', p_id_tarjeta;
+    END IF;
+
+    UPDATE Tarjeta
+    SET Estado = p_nuevo_estado
+    WHERE idTarjeta = p_id_tarjeta;
+END;
+$$;

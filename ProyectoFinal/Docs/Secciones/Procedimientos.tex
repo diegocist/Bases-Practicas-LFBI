@@ -202,3 +202,55 @@ END;
 $$
 LANGUAGE plpgsql;
 \end{lstlisting}
+
+\subsubsection*{\texttt{cambiar\_estado\_tarjeta}}
+
+\texttt{Tarjeta} solo almacena el atributo \texttt{Estado} con dominio \texttt{('Activa', 'Bloqueada', 'Cancelada')}, por lo que el cambio de estado se realiza sobre esa tupla sin conservar un historial de quién lo realizó. 
+
+Este procedimiento recibe el identificador de la tarjeta (\texttt{p\_id\_tarjeta}) y el nuevo estado (\texttt{p\_nuevo\_estado}). 
+
+Su funcionamiento se divide en las siguientes etapas:
+
+\begin{enumerate}
+    \item \textbf{Validación del dominio:} Verifica que \texttt{p\_nuevo\_estado} pertenezca a \texttt{('Activa', 'Bloqueada', 'Cancelada')}.\\
+    
+\item \textbf{Cconsulta del estado actual:} Recupera el estado actual de la tarjeta con \texttt{SELECT }. Si la tarjeta no existe, el procedimiento lanza una excepción para informar del error.\\
+    
+    \item \textbf{Regla de transición:} Una tarjeta \texttt{Cancelada} es un estado terminal, por lo que no puede cambiar a ningún otro estado. El resto de transiciones entre \texttt{Activa} y \texttt{Bloqueada} se permiten.\\
+    
+    \item \textbf{Actualización:} Asigna \texttt{p\_nuevo\_estado} a \texttt{Estado} de la tarjeta correspondiente.
+\end{enumerate}
+
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE cambiar_estado_tarjeta(
+    p_id_tarjeta   INT,
+    p_nuevo_estado VARCHAR(30)
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_estado_actual VARCHAR(30);
+BEGIN
+    IF p_nuevo_estado NOT IN ('Activa', 'Bloqueada', 'Cancelada') THEN
+        RAISE EXCEPTION 'Estado inválido: %', p_nuevo_estado;
+    END IF;
+
+    SELECT Estado INTO v_estado_actual
+    FROM Tarjeta
+    WHERE idTarjeta = p_id_tarjeta
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La tarjeta % no existe', p_id_tarjeta;
+    END IF;
+
+    IF v_estado_actual = 'Cancelada' THEN
+        RAISE EXCEPTION 'La tarjeta % está cancelada y no puede cambiar de estado', p_id_tarjeta;
+    END IF;
+
+    UPDATE Tarjeta
+    SET Estado = p_nuevo_estado
+    WHERE idTarjeta = p_id_tarjeta;
+END;
+$$;
+\end{lstlisting}
