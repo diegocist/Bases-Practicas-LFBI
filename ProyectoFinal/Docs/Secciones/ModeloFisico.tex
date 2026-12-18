@@ -1,1 +1,1240 @@
 \seccion{Traduccion del Modelo Lógico al Modelo Físico}
+
+
+ La traducción consiste en expresar cada elemento del diagrama con instrucciones del lenguaje de definición de datos (DDL) y agregar las restricciones. Para cada una de las 30 tablas describiremos los tipos de datos, las decisiones sobre valores nulos, las restricciones de dominio, las llaves primarias y foráneas.
+
+ Para nuestro esquema, en general usaremos la política cascade (ON DELETE CASCADE ON UPDATE CASCADE), ya que la mayoría de nuestras tablas con llave foránea están estrechamente relacionadas a la tabla con llave primaria, de modo que carece de sentido guardar su información si se elimina el registro principal, además cualquier actualización sobre la llave primaria es imprescindible que se actualice también en los ejemplares de llave foránea. Por ejemplo, para los casos de tablas producidas por atributos multivaluados y en las subentidades derivadas de herencias como: CorreoEmpleado, TelefonoCliente, Certificacion, Cajero, Destreza, etc. No tiene sentido guardarlas si se elimina el cliente, el empleado o el juego al que corresponden.
+
+Por otro lado usaremos también la política RESTRICT (ON DELETE RESTRICT ON UPDATE CASCADE), pues por seguridad consideramos que existen tablas con bastante peso y cuyos ejemplares no se deberían de eliminar si tienen registros de llave foránea, pues existe el riesgo de eliminar múltiples datos de forma masiva. Por ejemplo para las llaves primarias de sucursal, empleado, cliente, etc. Eliminarlas usando CASCADE nos llevaría a eliminar registros asociados mediante llave foránea de forma masiva y en un negocio de este tipo, creemos que no es deseable eliminar el El historial de recargas o de reparaciones.
+
+
+
+% ============================================================
+\section*{Premio}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idPremio & SERIAL4\\
+Nombre & varchar(100)\\
+CategoriaEdad & varchar(50)\\
+ValorAproximado & decimal(10,2)\\
+CostoPuntos & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. 
+\item \tab{Premio\_d1}: \verb|idPremio > 0|.
+\item \tab{Premio\_d2}: \verb|CategoriaEdad IN ('Infantil', 'Juvenil', 'Adulto', 'Todas')|. 
+\item \tab{Premio\_d3}: \verb|ValorAproximado > 0|.
+\item \tab{Premio\_d4}: \verb|CostoPuntos > 0|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idPremio} (\tab{Premio\_pkey}).
+\item Llaves foráneas: ninguna.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{RESTRICT en borrado:} \tab{Almacenamiento} e \tab{Incluir}. 
+\item \textbf{CASCADE en actualización:} en \tab{Administrar}.
+\end{itemize}
+
+% ============================================================
+\section*{Cliente}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idCliente & SERIAL4\\
+Nombre & varchar(50)\\
+ApellidoPaterno & varchar(50)\\
+ApellidoMaterno & varchar(50)\\
+FechaNacimiento & date\\
+Sexo & varchar(10)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}, excepto \tab{ApellidoMaterno}. 
+\item \tab{Cliente\_d1}: \verb|idCliente > 0|.
+\item \tab{Cliente\_d2}, \tab{Cliente\_d3}: \verb|<> ''| sobre \tab{Nombre} y \tab{ApellidoPaterno}.
+\item \tab{Cliente\_d4}: \verb|ApellidoMaterno <> ''|. Permite dejar el campo sin dato.
+\item \tab{Cliente\_d5}: \verb|FechaNacimiento <= CURRENT_DATE|. No puede ser futura. No exige edad mínima.
+\item \tab{Cliente\_d6}: \verb|Sexo IN ('Masculino', 'Femenino', 'No binario')|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idCliente} (\tab{Cliente\_pkey}).
+\item Llaves foráneas: ninguna.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{CASCADE en borrado:} \tab{CorreoCliente} y \tab{TelefonoCliente}. Son datos de contacto dependientes del cliente.
+\item \textbf{RESTRICT en borrado:} \tab{Registrar}. El registro de la tarjeta no debe borrarse en silencio.
+\item \textbf{CASCADE en actualización:} en todas sus relaciones entrantes.
+\end{itemize}
+
+% ============================================================
+\section*{CorreoCliente}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idCliente & int\\
+Correo & varchar(100)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Ambos atributos forman la llave primaria, por lo que no aceptan \tab{NULL}.
+\item No hay restricciones CHECK. El formato del correo no se valida.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{idCliente}, \tab{Correo}) (\tab{CorreoCliente\_pkey}).
+\item Llave foránea: \tab{idCliente} $\rightarrow$ \tab{Cliente(idCliente)}.
+\end{itemize}
+
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{idCliente} hacia \tab{Cliente} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. Datos de contacto dependientes del cliente.
+\end{itemize}
+
+% ============================================================
+\section*{TelefonoCliente}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idCliente & int\\
+Telefono & varchar(10)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Ambos atributos forman la llave primaria, por lo que no aceptan \tab{NULL}.
+\item \tab{TelefonoCliente\_d1}: \verb|Telefono ~ '^[0-9]{10}$'|. Teléfono de 10 dígitos.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{idCliente}, \tab{Telefono}) (\tab{TelefonoCliente\_pkey}).
+\item Llave foránea: \tab{idCliente} $\rightarrow$ \tab{Cliente(idCliente)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{idCliente} hacia \tab{Cliente} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. Datos de contacto dependientes del cliente.
+\end{itemize}
+
+% ============================================================
+\section*{Tarjeta}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idTarjeta & SERIAL4\\
+Estado & varchar(30)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. Una tarjeta siempre tiene estado.
+\item \tab{Tarjeta\_d1}: \verb|idTarjeta > 0|.
+\item \tab{Tarjeta\_d2}: \verb|Estado IN ('Activa', 'Bloqueada', 'Cancelada')|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idTarjeta} (\tab{Tarjeta\_pkey}).
+\item Llaves foráneas: ninguna.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{RESTRICT en borrado:} \tab{Registrar}, \tab{Recarga}, \tab{Canje} y \tab{Partida}. Son El historial de asociaciones, transacciones y juego.
+\item \textbf{CASCADE en actualización:} en todas sus relaciones entrantes.
+\end{itemize}
+
+% ============================================================
+\section*{Empleado}
+Para modelar la herencia total sobre empleado se usó el atributo tipoEmpleado, que está en el intervalo [0,3]. El significado de cada posible valor es:
+\vspace{0.5 cm}
+\begin{itemize}
+\item Gerente: Valor 0
+\item Técnico: Valor 1
+\item EncargadoPremios: Valor 2
+\item Cajero: Valor 3
+\end{itemize}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CURP & varchar(18)\\
+FechaNacimiento & date\\
+Nombre & varchar(50)\\
+ApellidoPaterno & varchar(50)\\
+ApellidoMaterno & varchar(50)\\
+RFC & varchar(13)\\
+tipoEmpleado & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. La CURP y el RFC identifican a la persona, el nombre y la fecha de nacimiento son requeridos para registrar al empleado y \tab{tipoEmpleado} define su puesto.
+\item \tab{Empleado\_d1}: \verb|CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$'|. Valida el formato de 18 caracteres de la CURP.
+\item \tab{Empleado\_d2}: \verb|FechaNacimiento <= CURRENT_DATE - INTERVAL '18 years'|. Garantiza que el empleado sea mayor de edad.
+\item \tab{Empleado\_d3}, \tab{Empleado\_d4}, \tab{Empleado\_d5}: \verb|<> ''| sobre \tab{Nombre}, \tab{ApellidoPaterno} y \tab{ApellidoMaterno}. Impiden cadenas vacías.
+\item \tab{Empleado\_d6}: \verb|RFC ~ '^[A-Z]{4}[0-9]{6}[A-Z0-9]{3}$'|. Valida el formato de 13 caracteres del RFC.
+\item \tab{Empleado\_d7}: \verb|tipoEmpleado >= 0 AND tipoEmpleado <= 3|. Restringe el rol a los cuatro valores definidos.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{CURP} (\tab{Empleado\_pkey}). Es el identificador oficial de la persona y la llave que comparten sus subtipos.
+\item Llaves foráneas: ninguna.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{CASCADE en borrado:} \tab{CorreoEmpleado}, \tab{TelefonoEmpleado}, \tab{Gerente}, \tab{Tecnico}, \tab{Cajero} y \tab{EncargadoPremios}. Son datos dependientes o subtipos del empleado.
+\item \textbf{RESTRICT en borrado:} \tab{Trabajar}. 
+\end{itemize}
+
+% ============================================================
+\section*{CorreoEmpleado}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CURP & varchar(18)\\
+Correo & varchar(100)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Ambos atributos forman la llave primaria, por lo que no aceptan \tab{NULL}.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{CURP}, \tab{Correo}) (\tab{CorreoEmpleado\_pkey}). 
+\item Llave foránea: \tab{CURP} $\rightarrow$ \tab{Empleado(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{CURP} hacia \tab{Empleado} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\end{itemize}
+
+% ============================================================
+\section*{TelefonoEmpleado}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CURP & varchar(18)\\
+Telefono & varchar(10)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Ambos atributos forman la llave primaria, por lo que no aceptan \tab{NULL}.
+\item \tab{TelefonoEmpleado\_d1}: \verb|Telefono ~ '^[0-9]{10}$'|. Teléfono de 10 dígitos.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{CURP}, \tab{Telefono}) (\tab{TelefonoEmpleado\_pkey}).
+\item Llave foránea: \tab{CURP} $\rightarrow$ \tab{Empleado(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{CURP} hacia \tab{Empleado} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\end{itemize}
+
+% ============================================================
+\section*{Juego}
+Para modelar la herencia total sobre juego se usó el atributo Categoria, que está en el intervalo [0,3]. El significado de cada posible valor es:
+\vspace{0.5 cm}
+\begin{itemize}
+\item Disparos: Valor 0
+\item Destreza: Valor 1
+\item Ritmo: Valor 2
+\item Velocidad: Valor 3
+\end{itemize}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idJuego & SERIAL4\\
+Nombre & varchar(50)\\
+Costo & int\\
+Categoria & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. 
+\item \tab{Juego\_d1}: \verb|idJuego > 0|.
+\item \tab{Juego\_d2}: \verb|Nombre <> ''|. Impide nombres vacíos.
+\item \tab{Juego\_d3}: \verb|Costo > 0 AND Costo % 10 = 0|. El costo es positivo y múltiplo de 10 por regla de negocio.
+\item \tab{Juego\_d4}: \verb|Categoria >= 0 AND Categoria <= 3|. Restringe la categoría a los cuatro tipos definidos.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idJuego} (\tab{Juego\_pkey}). 
+\item Llaves foráneas: ninguna.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{CASCADE en borrado:} \tab{Disparos}, \tab{Destreza}, \tab{Ritmo} y \tab{Velocidad}. 
+\item \textbf{RESTRICT en borrado:} \tab{Maquina}. Una máquina instalada no debe quedar sin juego en silencio.
+\item \textbf{CASCADE en actualización:} en todas sus llaves foráneas, incluida \tab{Maquina}.
+\end{itemize}
+
+% ============================================================
+\section*{Disparos}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idJuego & int\\
+PuntosPorAcierto & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. 
+\item \tab{Disparos\_d1}: \verb|idJuego > 0|.
+\item \tab{Disparos\_d2}: \verb|PuntosPorAcierto = 1|. Regla fija de este tipo de juego.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idJuego} (\tab{Disparos\_pkey}). Hereda la identidad de \tab{Juego}.
+\item Llave foránea: \tab{idJuego} $\rightarrow$ \tab{Juego(idJuego)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{idJuego} hacia \tab{Juego} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}.
+\end{itemize}
+
+% ============================================================
+\section*{Destreza}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idJuego & int\\
+PuntosPorAcierto & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}.
+\item \tab{Destreza\_d1}: \verb|idJuego > 0|.
+\item \tab{Destreza\_d2}: \verb|PuntosPorAcierto = 1|. Regla fija de este tipo de juego.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idJuego} (\tab{Destreza\_pkey}). Hereda la identidad de \tab{Juego}.
+\item Llave foránea: \tab{idJuego} $\rightarrow$ \tab{Juego(idJuego)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{idJuego} hacia \tab{Juego} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}.
+\end{itemize}
+
+% ============================================================
+\section*{Ritmo}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idJuego & int\\
+PuntosTop5 & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}.
+\item \tab{Ritmo\_d1}: \verb|idJuego > 0|.
+\item \tab{Ritmo\_d2}: \verb|PuntosTop5 = 20|. Regla fija de este tipo de juego.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idJuego} (\tab{Ritmo\_pkey}). Hereda la identidad de \tab{Juego}.
+\item Llave foránea: \tab{idJuego} $\rightarrow$ \tab{Juego(idJuego)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{idJuego} hacia \tab{Juego} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}.
+\end{itemize}
+
+% ============================================================
+\section*{Velocidad}
+Subtipo de \tab{Juego} para los juegos de velocidad (Categoria = 3).
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idJuego & int\\
+PuntosTop5 & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}.
+\item \tab{Velocidad\_d1}: \verb|idJuego > 0|.
+\item \tab{Velocidad\_d2}: \verb|PuntosTop5 = 20|. Regla fija de este tipo de juego.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idJuego} (\tab{Velocidad\_pkey}). Hereda la identidad de \tab{Juego}.
+\item Llave foránea: \tab{idJuego} $\rightarrow$ \tab{Juego(idJuego)}.
+\end{itemize}
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{idJuego} hacia \tab{Juego} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}.
+\end{itemize}
+
+% ============================================================
+\section*{Sucursal}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idSucursal & SERIAL4\\
+Telefono & varchar(10)\\
+Nombre & varchar(50)\\
+Colonia & varchar(50)\\
+Estado & varchar(50)\\
+Calle & varchar(50)\\
+NumExterior & int\\
+NumInterior & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}, excepto \tab{NumInterior}. 
+\item \tab{Sucursal\_d1}: \verb|idSucursal > 0|.
+\item \tab{Sucursal\_d2}: \verb|Telefono ~ '^[0-9]{10}$'|. Teléfono de 10 dígitos.
+\item \tab{Sucursal\_d3}: \verb|NumExterior > 0|.
+\item \tab{Sucursal\_d4}: \verb|NumInterior > 0|. Como \tab{NULL} no evalúa a falso, el CHECK valida el número solo cuando existe.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idSucursal} (\tab{Sucursal\_pkey}).
+\item Llaves foráneas: ninguna.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{CASCADE en borrado:} \tab{Almacenamiento}, \tab{DiaApertura} y \tab{Administrar}. Son inventario, horarios y la asignación del gerente, datos que dependen de la sucursal.
+\item \textbf{RESTRICT en borrado:} \tab{Maquina}, \tab{Recarga}, \tab{Canje} y \tab{Trabajar}. 
+\item \textbf{CASCADE en actualización:} en todas sus llaves foráneas, incluidas \tab{Maquina}, \tab{Recarga}, \tab{Canje} y \tab{Trabajar}.
+\end{itemize}
+
+% ============================================================
+\section*{Gerente}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CURP & varchar(18)\\
+Cedula & varchar(20)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Ambos atributos son \tab{NOT NULL}. Un gerente requiere CURP y cédula profesional.
+\item \tab{Gerente\_d1}: \verb|CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$'|. Formato oficial de la CURP.
+\item \tab{Gerente\_d2}: \verb|Cedula ~ '^[0-9]{7,8}$'|. La cédula profesional tiene 7 u 8 dígitos.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{CURP} (\tab{Gerente\_pkey}). Hereda la identidad de \tab{Empleado}.
+\item Llave foránea: \tab{CURP} $\rightarrow$ \tab{Empleado(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{CURP} hacia \tab{Empleado} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{CASCADE en borrado:} \tab{Administrar}. 
+\end{itemize}
+
+% ============================================================
+\section*{Tecnico}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CURP & varchar(18)\\
+Especialidad & varchar(100)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Ambos atributos son \tab{NOT NULL}. 
+\item \tab{Tecnico\_d1}: \verb|CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$'|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{CURP} (\tab{Tecnico\_pkey}). Hereda la identidad de \tab{Empleado}.
+\item Llave foránea: \tab{CURP} $\rightarrow$ \tab{Empleado(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{CURP} hacia \tab{Empleado} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{CASCADE en borrado:} \tab{Certificacion}. 
+\item \textbf{RESTRICT en borrado:} \tab{Reparar}. 
+\end{itemize}
+
+% ============================================================
+\section*{Cajero}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CURP & varchar(18)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item \tab{CURP} es \tab{NOT NULL}, porque es la llave.
+\item \tab{Cajero\_d1}: \verb|CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$'|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{CURP} (\tab{Cajero\_pkey}). Hereda la identidad de \tab{Empleado}.
+\item Llave foránea: \tab{CURP} $\rightarrow$ \tab{Empleado(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{CURP} hacia \tab{Empleado} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{RESTRICT en borrado:} \tab{Recarga}. 
+\end{itemize}
+
+% ============================================================
+\section*{EncargadoPremios}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CURP & varchar(18)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item \tab{CURP} es \tab{NOT NULL}, porque es la llave.
+\item \tab{EncargadoPremios\_d1}: \verb|CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$'|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{CURP} (\tab{EncargadoPremios\_pkey}). Hereda la identidad de \tab{Empleado}.
+\item Llave foránea: \tab{CURP} $\rightarrow$ \tab{Empleado(CURP)}.
+\end{itemize}
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{CURP} hacia \tab{Empleado} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{RESTRICT en borrado:} \tab{Canje}. 
+\end{itemize}
+
+% ============================================================
+\section*{Almacenamiento}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idSucursal & int\\
+idPremio & int\\
+FechaRotacion & date\\
+CantidadRecibida & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. Son parte de la llave primaria o son el dato del inventario.
+\item \tab{Almacenamiento\_d1}: \verb|CantidadRecibida >= 0|. El inventario no puede ser negativo.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{idSucursal}, \tab{idPremio}, \tab{FechaRotacion}) (\tab{Almacenamiento\_pkey}). 
+\item Llaves foráneas: \tab{idSucursal} $\rightarrow$ \tab{Sucursal(idSucursal)} e \tab{idPremio} $\rightarrow$ \tab{Premio(idPremio)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (sucursal):} \tab{idSucursal} hacia \tab{Sucursal} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{Llave foránea propia (premio):} \tab{idPremio} hacia \tab{Premio} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. 
+\end{itemize}
+
+% ============================================================
+\section*{Maquina}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idMaquina & SERIAL4\\
+idSucursal & int\\
+idJuego & int\\
+EstadoMaquina & varchar(20)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. 
+\item \tab{Maquina\_d1}: \verb|idMaquina > 0|.
+\item \tab{Maquina\_d2}: \verb|EstadoMaquina IN ('activo', 'fuera de servicio', 'mantenimiento')|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idMaquina} (\tab{Maquina\_pkey}).
+\item Llaves foráneas: \tab{idSucursal} $\rightarrow$ \tab{Sucursal(idSucursal)} e \tab{idJuego} $\rightarrow$ \tab{Juego(idJuego)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (sucursal):} \tab{idSucursal} hacia \tab{Sucursal} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}.
+\item \textbf{Llave foránea propia (juego):} \tab{idJuego} hacia \tab{Juego} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{RESTRICT en borrado (entrantes):} \tab{Partida} y \tab{Reparar}.
+\end{itemize}
+
+% ============================================================
+\section*{Administrar}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idSucursal & int\\
+CURP & varchar(18)\\
+Telefono & varchar(10)\\
+Nombre & varchar(50)\\
+Colonia & varchar(50)\\
+Estado & varchar(50)\\
+Calle & varchar(50)\\
+NumExterior & int\\
+NumInterior & int\\
+Cedula & varchar(20)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}, excepto \tab{NumInterior}.
+\item \tab{Administrar\_d1}: \verb|idSucursal > 0|.
+\item \tab{Administrar\_d2}: \verb|CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$'|.
+\item \tab{Administrar\_d3}: \verb|Telefono ~ '^[0-9]{10}$'|.
+\item \tab{Administrar\_d4}: \verb|NumExterior > 0|.
+\item \tab{Administrar\_d5}: \verb|NumInterior > 0|. 
+\item \tab{Administrar\_d6}: \verb|Cedula ~ '^[0-9]{7,8}$'|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idSucursal} (\tab{Administrar\_pkey}). 
+\item Llaves foráneas: \tab{idSucursal} $\rightarrow$ \tab{Sucursal(idSucursal)} y \tab{CURP} $\rightarrow$ \tab{Gerente(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (sucursal):} \tab{idSucursal} hacia \tab{Sucursal} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{Llave foránea propia (gerente):} \tab{CURP} hacia \tab{Gerente} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\end{itemize}
+
+% ============================================================
+\section*{Reparar}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idMaquina & int\\
+CURP & varchar(18)\\
+Tipo & varchar(50)\\
+Problema & varchar(1000)\\
+Fecha & date\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. 
+\item \tab{Reparar\_d1}: \verb|Tipo <> ''|.
+\item \tab{Reparar\_d2}: \verb|Problema <> ''|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{idMaquina}, \tab{CURP}, \tab{Fecha}) (\tab{Reparar\_pkey}). 
+
+\item Llaves foráneas: \tab{idMaquina} $\rightarrow$ \tab{Maquina(idMaquina)} y \tab{CURP} $\rightarrow$ \tab{Tecnico(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (máquina):} \tab{idMaquina} hacia \tab{Maquina} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}.
+\item \textbf{Llave foránea propia (técnico):} \tab{CURP} hacia \tab{Tecnico} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}.
+\end{itemize}
+
+% ============================================================
+\section*{Certificacion}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+CURP & varchar(18)\\
+TituloCertificacion & varchar(100)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Ambos atributos son \tab{NOT NULL}. Forman la llave primaria.
+\item \tab{Certificacion\_d1}: \verb|CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$'|.
+\item \tab{Certificacion\_d2}: \verb|TituloCertificacion <> ''|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{CURP}, \tab{TituloCertificacion}) (\tab{Certificacion\_pkey}).
+\item Llave foránea: \tab{CURP} $\rightarrow$ \tab{Tecnico(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{CURP} hacia \tab{Tecnico} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\end{itemize}
+
+% ============================================================
+\section*{Registrar}
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idCliente & int\\
+idTarjeta & int\\
+Nombre & varchar(50)\\
+ApellidoPaterno & varchar(50)\\
+ApellidoMaterno & varchar(50)\\
+FechaNacimiento & date\\
+Sexo & varchar(10)\\
+Estado & varchar(30)\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}.
+\item \tab{Registrar\_d1}: \verb|idCliente > 0|.
+\item \tab{Registrar\_d2}: \verb|idTarjeta > 0|.
+\item \tab{Registrar\_d3}, \tab{Registrar\_d4}, \tab{Registrar\_d5}: \verb|<> ''| sobre \tab{Nombre}, \tab{ApellidoPaterno} y \tab{ApellidoMaterno}.
+\item \tab{Registrar\_d8}: \verb|FechaNacimiento <= CURRENT_DATE|.
+\item \tab{Registrar\_d9}: \verb|Sexo IN ('Masculino', 'Femenino', 'No binario')|.
+\item \tab{Registrar\_d10}: \verb|Estado <> ''|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idCliente} (nombrada \tab{Registrar\_d6}). Un cliente tiene una sola tarjeta registrada. 
+\item Llaves foráneas: \tab{idCliente} $\rightarrow$ \tab{Cliente(idCliente)} e \tab{idTarjeta} $\rightarrow$ \tab{Tarjeta(idTarjeta)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (cliente):} \tab{idCliente} hacia \tab{Cliente} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}.
+\item \textbf{Llave foránea propia (tarjeta):} \tab{idTarjeta} hacia \tab{Tarjeta} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}.
+\end{itemize}
+
+% ============================================================
+\section*{Recarga}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idTarjeta & int\\
+numRecarga & int\\
+idSucursal & int\\
+CURP & varchar(18)\\
+Monto & decimal(10,2)\\
+MetodoPago & varchar(30)\\
+Hora & time\\
+Fecha & date\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. 
+\item \tab{Recarga\_d1}: \verb|idTarjeta > 0|.
+\item \tab{Recarga\_d2}: \verb|numRecarga > 0|.
+\item \tab{Recarga\_d3}: \verb|idSucursal > 0|.
+\item \tab{Recarga\_d4}: \verb|CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$'|.
+\item \tab{Recarga\_d5}: \verb|Monto > 0|.
+\item \tab{Recarga\_d6}: \verb|MetodoPago IN ('Efectivo', 'Crédito', 'Débito', 'Paypal')|.
+\item \tab{Recarga\_d7}: \verb|Fecha <= CURRENT_DATE|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{idTarjeta}, \tab{numRecarga}) (\tab{Recarga\_pkey}). 
+\item Llaves foráneas: \tab{idTarjeta} $\rightarrow$ \tab{Tarjeta(idTarjeta)}, \tab{idSucursal} $\rightarrow$ \tab{Sucursal(idSucursal)} y \tab{CURP} $\rightarrow$ \tab{Cajero(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (tarjeta):} \tab{idTarjeta} hacia \tab{Tarjeta} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{Llave foránea propia (sucursal):} \tab{idSucursal} hacia \tab{Sucursal} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{Llave foránea propia (cajero):} \tab{CURP} hacia \tab{Cajero} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. 
+\end{itemize}
+
+% ============================================================
+\section*{Canje}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idCanje & SERIAL4\\
+idSucursal & int\\
+idTarjeta & int\\
+CURP & varchar(18)\\
+Hora & time\\
+Fecha & date\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. Un canje sin tarjeta, sucursal, encargado o fecha no tiene valor como registro.
+\item \tab{Canje\_d1}: \verb|idCanje > 0|.
+\item \tab{Canje\_d2}: \verb|idSucursal > 0|.
+\item \tab{Canje\_d3}: \verb|idTarjeta > 0|.
+\item \tab{Canje\_d4}: \verb|CURP ~ '^[A-Z]{4}[0-9]{6}[A-Z]{6}[A-Z0-9][0-9]$'|.
+\item \tab{Canje\_d5}: \verb|Fecha <= CURRENT_DATE|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria: \tab{idCanje} (\tab{Canje\_pkey}).
+\item Llaves foráneas: \tab{idSucursal} $\rightarrow$ \tab{Sucursal(idSucursal)}, \tab{idTarjeta} $\rightarrow$ \tab{Tarjeta(idTarjeta)} y \tab{CURP} $\rightarrow$ \tab{EncargadoPremios(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (sucursal):} \tab{idSucursal} hacia \tab{Sucursal} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}.
+\item \textbf{Llave foránea propia (tarjeta):} \tab{idTarjeta} hacia \tab{Tarjeta} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}.
+\item \textbf{Llave foránea propia (encargado):} \tab{CURP} hacia \tab{EncargadoPremios} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}.
+\item \textbf{CASCADE en borrado:} \tab{Incluir}. 
+\end{itemize}
+
+% ============================================================
+\section*{Incluir}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idCanje & int\\
+idPremio & int\\
+Cantidad & int\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. Son la llave primaria o el dato del detalle.
+\item \tab{Incluir\_d1}: \verb|idCanje > 0|.
+\item \tab{Incluir\_d2}: \verb|idPremio > 0|.
+\item \tab{Incluir\_d3}: \verb|Cantidad > 0|. No tiene sentido canjear cero unidades.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{idCanje}, \tab{idPremio}) (\tab{Incluir\_pkey}). Un premio aparece una sola vez por canje; si se canjean varias unidades, se usa \tab{Cantidad}.
+\item Llaves foráneas: \tab{idCanje} $\rightarrow$ \tab{Canje(idCanje)} e \tab{idPremio} $\rightarrow$ \tab{Premio(idPremio)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (canje):} \tab{idCanje} hacia \tab{Canje} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. El detalle depende del canje.
+\item \textbf{Llave foránea propia (premio):} \tab{idPremio} hacia \tab{Premio} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. Un premio ya entregado forma parte del El historial.
+\end{itemize}
+
+% ============================================================
+\section*{Partida}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idMaquina & int\\
+numPartida & SERIAL4\\
+idTarjeta & int\\
+FechaPartida & date\\
+HoraFin & time\\
+PuntosObtenidos & float\\
+Puntaje & float\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. Una partida sin máquina, tarjeta, fecha o puntaje no puede contabilizarse.
+\item \tab{Partida\_d1}: \verb|numPartida > 0|.
+\item \tab{Partida\_d2}: \verb|idMaquina > 0|.
+\item \tab{Partida\_d3}: \verb|idTarjeta > 0|.
+\item \tab{Partida\_d4}: \verb|FechaPartida <= CURRENT_DATE|.
+\item \tab{Partida\_d5}: \verb|PuntosObtenidos >= 0|.
+\item \tab{Partida\_d6}: \verb|Puntaje >= 0|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{numPartida}, \tab{idMaquina}) (\tab{Partida\_pkey}).
+\item Llaves foráneas: \tab{idMaquina} $\rightarrow$ \tab{Maquina(idMaquina)} e \tab{idTarjeta} $\rightarrow$ \tab{Tarjeta(idTarjeta)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (máquina):} \tab{idMaquina} hacia \tab{Maquina} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{Llave foránea propia (tarjeta):} \tab{idTarjeta} hacia \tab{Tarjeta} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. 
+\end{itemize}
+
+% ============================================================
+\section*{DiaApertura}
+Días y horarios de apertura de cada sucursal.
+
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idSucursal & int\\
+Dia & varchar(2)\\
+HoraApertura & time\\
+HoraCierre & time\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. Un horario sin día o sin hora no es válido.
+\item \tab{DiaApertura\_d1}: \verb|HoraCierre > HoraApertura|. Evita horarios invertidos.
+\item No hay restricción sobre los valores de \tab{Dia}. 
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{idSucursal}, \tab{Dia}, \tab{HoraApertura}, \tab{HoraCierre}) (\tab{DiaApertura\_pkey}). 
+\item Llave foránea: \tab{idSucursal} $\rightarrow$ \tab{Sucursal(idSucursal)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia:} \tab{idSucursal} hacia \tab{Sucursal} con \texttt{ON DELETE CASCADE} y \texttt{ON UPDATE CASCADE}. 
+\end{itemize}
+
+% ============================================================
+\section*{Trabajar}
+\subsubsection*{Tipos de datos}
+\begin{longtable}{p{3.5cm} p{2.5cm}}
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Atributo} & \textbf{Tipo}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+idSucursal & int\\
+CURP & varchar(18)\\
+FechaContratacion & date\\
+Salario & float\\
+HoraInicio & time\\
+HoraFin & time\\
+\end{longtable}
+
+\subsubsection*{CHECK}
+\begin{itemize}
+\item Todos los atributos son \tab{NOT NULL}. Una relación laboral necesita sucursal, empleado, fecha, salario y jornada.
+\item \tab{Trabajar\_d1}: \verb|Salario > 0|.
+\item \tab{Trabajar\_d2}: \verb|HoraFin > HoraInicio|.
+\end{itemize}
+
+\subsubsection*{Llaves primarias y foráneas}
+\begin{itemize}
+\item Llave primaria compuesta: (\tab{idSucursal}, \tab{CURP}) (\tab{Trabajar\_pkey}). Un empleado trabaja una sola vez en cada sucursal.
+\item Llaves foráneas: \tab{idSucursal} $\rightarrow$ \tab{Sucursal(idSucursal)} y \tab{CURP} $\rightarrow$ \tab{Empleado(CURP)}.
+\end{itemize}
+
+\subsubsection*{Políticas de integridad referencial}
+\begin{itemize}
+\item \textbf{Llave foránea propia (sucursal):} \tab{idSucursal} hacia \tab{Sucursal} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. 
+\item \textbf{Llave foránea propia (empleado):} \tab{CURP} hacia \tab{Empleado} con \texttt{ON DELETE RESTRICT} y \texttt{ON UPDATE CASCADE}. 
+\end{itemize}
