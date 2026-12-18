@@ -196,17 +196,14 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
 \end{figure}
        
     \newpage
+    
     \item Identificar los premios con un abastecimiento mayor y una cantidad de canjes menor o igual respecto al promedio de su propia sucursal, así como las sucursales que registran el mayor número de canjes para cada premio.
 
-
-    Esta consulta permite identificar las sucursales donde existen premios con mucho abasto, pero con una baja cantidad de canjes (menor o igual al promedio de la sucursal) y, al mismo tiempo, detectar qué otras sucursales presentan la mayor demanda de dichos productos. Al incluir la igualdad en la condición de canjes, también se contemplan las sucursales con inventario abastecido cuyo promedio de canjes es cero.
-
-
+    Esta consulta permite identificar las sucursales donde existen premios con mucho abasto, pero con una baja cantidad de canjes (menor o igual al promedio de la sucursal) y, al mismo tiempo, detectar qué otras sucursales presentan la mayor demanda de dichos productos. 
+    
     Lo anterior resulta útil, ya que facilita coordinar traslados de inventario entre sucursales para mantener un abasto eficiente. Además, conservar artículos sin salida en una ubicación mientras otras registran una mayor demanda puede provocar su deterioro y generar una pérdida económica para la empresa, al desperdiciar productos ya adquiridos.
 
-
-    La consulta muestra un total de 599 registros, ordenados de menor a mayor respecto al id de la sucursal de origen. En la siguiente tabla se muestran únicamente los primeros 10 resultados obtenidos (ordenados por identificador de la sucursal origen):
-
+    La consulta muestra un total de 599 registros, ordenados de menor a mayor respecto al id de la sucursal de origen. En la siguiente tabla se muestran únicamente los primeros 10 resultados obtenidos:
 
 \begin{table}[htbp]
     \centering
@@ -223,11 +220,11 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
             \begin{tabular}{@{}c@{}}\textbf{Almacenamiento} \\ \textbf{sobrante}\end{tabular} &
             \begin{tabular}{@{}c@{}}\textbf{ID Suc.} \\ \textbf{destino}\end{tabular} &
             \begin{tabular}{@{}c@{}}\textbf{Sucursal} \\ \textbf{destino}\end{tabular} \\ \hline
+            2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 118 & \begin{tabular}{@{}c@{}}Rompecabezas \\ de 100 piezas\end{tabular} & 136 & 0 & 136 & 153 & \begin{tabular}{@{}c@{}}Sucursal \\ Lindavista\end{tabular} \\ \hline
             2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 43 & \begin{tabular}{@{}c@{}}Mochila \\ infantil\end{tabular} & 181 & 0 & 181 & 523 & \begin{tabular}{@{}c@{}}Sucursal \\ Polanco\end{tabular} \\ \hline
             2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 43 & \begin{tabular}{@{}c@{}}Mochila \\ infantil\end{tabular} & 181 & 0 & 181 & 341 & \begin{tabular}{@{}c@{}}Sucursal \\ Guadalupe\end{tabular} \\ \hline
             2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 43 & \begin{tabular}{@{}c@{}}Mochila \\ infantil\end{tabular} & 181 & 0 & 181 & 84 & \begin{tabular}{@{}c@{}}Sucursal \\ Arboledas\end{tabular} \\ \hline
             2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 43 & \begin{tabular}{@{}c@{}}Mochila \\ infantil\end{tabular} & 181 & 0 & 181 & 721 & \begin{tabular}{@{}c@{}}Sucursal \\ Analco\end{tabular} \\ \hline
-            2 & \begin{tabular}{@{}c@{}}Sucursal \\ Reforma\end{tabular} & 118 & \begin{tabular}{@{}c@{}}Rompecabezas \\ de 100 piezas\end{tabular} & 136 & 0 & 136 & 153 & \begin{tabular}{@{}c@{}}Sucursal \\ Lindavista\end{tabular} \\ \hline
             15 & \begin{tabular}{@{}c@{}}Sucursal \\ San Pedro\end{tabular} & 721 & \begin{tabular}{@{}c@{}}Licuadora \\ personal\end{tabular} & 167 & 0 & 167 & 365 & \begin{tabular}{@{}c@{}}Sucursal \\ Guadalupe\end{tabular} \\ \hline
             15 & \begin{tabular}{@{}c@{}}Sucursal \\ San Pedro\end{tabular} & 721 & \begin{tabular}{@{}c@{}}Licuadora \\ personal\end{tabular} & 167 & 0 & 167 & 563 & \begin{tabular}{@{}c@{}}Sucursal \\ Arboledas\end{tabular} \\ \hline
             16 & \begin{tabular}{@{}c@{}}Sucursal \\ Chapultepec\end{tabular} & 23 & \begin{tabular}{@{}c@{}}Carrito de \\ control remoto\end{tabular} & 149 & 0 & 149 & 259 & \begin{tabular}{@{}c@{}}Sucursal \\ Cumbres\end{tabular} \\ \hline
@@ -273,7 +270,7 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
     }
 \end{table}
 
-    En los resultados se observa que, durante los últimos dos años registrados (tomando como referencia la fecha máxima de la tabla \texttt{Reparar}), únicamente cuatro máquinas alcanzaron el pico máximo de 3 reparaciones en un intervalo de 60 días: dos en mantenimiento (ID 297 y 768) y dos activas (ID 656 y 676). Dado el ordenamiento descendente y el filtro aplicado, las 101 máquinas restantes registran 2 reparaciones; en las seis filas visibles de ese grupo hay cinco equipos activos (ID 33, 38, 48, 55 y 56) y uno fuera de servicio (ID 27).
+    En los resultados se observa que, durante los últimos dos años registrados, únicamente cuatro máquinas alcanzaron el pico máximo de 3 reparaciones en un intervalo de 60 días: dos en mantenimiento (ID 297 y 768) y dos activas (ID 656 y 676). Dado el ordenamiento descendente y el filtro aplicado, las 101 máquinas restantes registran 2 reparaciones; en las seis filas visibles de ese grupo hay cinco equipos activos (ID 33, 38, 48, 55 y 56) y uno fuera de servicio (ID 27).
 
     De lo anterior se concluye que la atención prioritaria debe centrarse en las cuatro máquinas con 3 reparaciones en 60 días. Por una parte, en los equipos 297 y 768 conviene aprovechar su mantenimiento actual para revisar su estado completo y valorar un posible reemplazo; por otra parte, las máquinas 656 y 676 siguen activas, por lo que resulta conveniente programarles una revisión preventiva para evitar fallas durante la operación. Respecto a las 101 máquinas con 2 reparaciones, conviene dar seguimiento a las que continúan activas y evaluar, en las que están fuera de servicio (como la máquina con ID 27), si resulta rentable repararlas o reemplazarlas.
 
@@ -327,7 +324,6 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
     \end{itemize}
 
     De lo anterior se concluye que, dentro de los 3,647 clientes sin actividad reciente, no conviene aplicar la misma estrategia para todos. Por un lado, el grupo con actividad más reciente (\texttt{2026-09-15}) es el más viable para campañas de reactivación; para el bloque sin movimientos (\texttt{NULL}) se podrían crear incentivos de primera visita; y para los registros antiguos resulta más difícil atraerlos de nuevo, por lo que las campañas destinadas a su reincorporación deberían ser de bajo costo (o evaluar si vale la pena eliminar esas cuentas si no responden).
-
     
 \newpage
 \item Mostrar el premio más canjeado de cada sucursal, junto con las unidades canjeadas del premio, el total de unidades canjeadas en la sucursal y el porcentaje que representa respecto a dicho total.
@@ -503,6 +499,5 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
 
     En conclusión, el tipo de juego líder cambia según el estado; sin embargo, dentro de cada uno suele coincidir entre edades. Por ello, conviene organizar promociones, ubicación de premios y mantenimientos alrededor del tipo que domina en cada región.
         
-
 \end{enumerate}
 
