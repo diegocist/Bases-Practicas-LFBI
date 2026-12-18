@@ -2,9 +2,6 @@
 \seccion{Consultas}
 \begin{enumerate}[parsep=6pt, itemsep=14pt]
     
-    \item 
-    \item 
-\newpage
 
     \item Clasificar a los estados por el monto total en recargas dentro de la sucursales que abarcan durante el último año 2025.
     
@@ -402,7 +399,90 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
 
     En los resultados se observa que, durante los últimos dos años registrados, únicamente cuatro máquinas alcanzaron el pico máximo de 3 reparaciones en un intervalo de 60 días: dos en mantenimiento (ID 297 y 768) y dos activas (ID 656 y 676). Dado el ordenamiento descendente y el filtro aplicado, las 101 máquinas restantes registran 2 reparaciones; en las seis filas visibles de ese grupo hay cinco equipos activos (ID 33, 38, 48, 55 y 56) y uno fuera de servicio (ID 27).
 
-    De lo anterior se concluye que la atención prioritaria debe centrarse en las cuatro máquinas con 3 reparaciones en 60 días. Por una parte, en los equipos 297 y 768 conviene aprovechar su mantenimiento actual para revisar su estado completo y valorar un posible reemplazo; por otra parte, las máquinas 656 y 676 siguen activas, por lo que resulta conveniente programarles una revisión preventiva para evitar fallas durante la operación. Respecto a las 101 máquinas con 2 reparaciones, conviene dar seguimiento a las que continúan activas y evaluar, en las que están fuera de servicio (como la máquina con ID 27), si resulta rentable repararlas o reemplazarlas.
+\begin{figure}[htbp]
+    \centering
+    % --- Gráfica izquierda: 105 máquinas (dona) ---
+    \begin{minipage}[c]{0.47\textwidth}
+        \centering
+        {\small\textbf{Estado general ($n = 105$)}}\\[6pt]
+        \begin{tikzpicture}
+            % Activas: 75/105 = 71.43% (257.14 deg) -> 90 a -167.14
+            \fill[colorActiva, draw=white, line width=1.2pt]
+                (90:1.75) arc (90:-167.14:1.75) -- (-167.14:0.92) arc (-167.14:90:0.92) -- cycle;
+            % Mantenimiento: 16/105 = 15.24% (54.86 deg) -> -167.14 a -222.00
+            \fill[colorMant, draw=white, line width=1.2pt]
+                (-167.14:1.75) arc (-167.14:-222.00:1.75) -- (-222.00:0.92) arc (-222.00:-167.14:0.92) -- cycle;
+            % Fuera de servicio: 14/105 = 13.33% (48.00 deg) -> -222.00 a -270.00
+            \fill[colorFuera, draw=white, line width=1.2pt]
+                (-222.00:1.75) arc (-222.00:-270:1.75) -- (-270:0.92) arc (-270:-222.00:0.92) -- cycle;
+
+            % Etiqueta central y porcentaje del bloque principal
+            \node[align=center, font=\footnotesize] at (0,0) {\textbf{\large 105}\\[-1pt]máquinas};
+            \node[white, font=\scriptsize\bfseries] at (-38.57:1.335) {71.43\%};
+        \end{tikzpicture}\\[8pt]
+        {\footnotesize
+        \begin{tabular}{@{}cl@{}}
+            \textcolor{colorActiva}{\rule{0.22cm}{0.22cm}} & Activas: \textbf{75} (71.43\%) \\
+            \textcolor{colorMant}{\rule{0.22cm}{0.22cm}} & En mantenimiento: \textbf{16} (15.24\%) \\
+            \textcolor{colorFuera}{\rule{0.22cm}{0.22cm}} & Fuera de servicio: \textbf{14} (13.33\%) \\
+        \end{tabular}}
+    \end{minipage}
+    \hfill
+    % --- Gráfica derecha: 2 vs. 3 reparaciones (barras apiladas al 100%) ---
+    \begin{minipage}[c]{0.49\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \begin{axis}[
+                ybar stacked,
+                bar width=1.8cm,
+                width=\linewidth,
+                height=5.8cm,
+                ymin=0,
+                ymax=114,
+                ytick={0,25,50,75,100},
+                yticklabels={0\%,25\%,50\%,75\%,100\%},
+                ylabel={Porcentaje por grupo},
+                ylabel style={font=\footnotesize},
+                xtick={1,2},
+                xticklabels={{2 reparaciones\\($n = 101$)}, {3 reparaciones\\($n = 4$)}},
+                xticklabel style={align=center, font=\footnotesize},
+                yticklabel style={font=\footnotesize},
+                enlarge x limits=0.55,
+                ymajorgrids=true,
+                grid style={dashed, gray!35},
+                axis x line*=bottom,
+                axis y line*=left,
+                tick style={draw=none},
+                title={\textbf{Estado según reparaciones}},
+                title style={font=\small, yshift=4pt}
+            ]
+                \addplot[fill=colorActiva, draw=white, line width=0.6pt]
+                    coordinates {(1, 72.28) (2, 50.00)};
+                \addplot[fill=colorMant, draw=white, line width=0.6pt]
+                    coordinates {(1, 13.86) (2, 50.00)};
+                \addplot[fill=colorFuera, draw=white, line width=0.6pt]
+                    coordinates {(1, 13.86) (2, 0)};
+
+                % Etiquetas grupo: 2 reparaciones (n = 101)
+                \node[white, font=\scriptsize, align=center] at (axis cs:1,36.14) {\textbf{73}\\(72.28\%)};
+                \node[black, font=\scriptsize] at (axis cs:1,79.21) {\textbf{14} (13.86\%)};
+                \node[white, font=\scriptsize] at (axis cs:1,93.07) {\textbf{14} (13.86\%)};
+
+                % Etiquetas grupo: 3 reparaciones (n = 4)
+                \node[white, font=\scriptsize, align=center] at (axis cs:2,25.00) {\textbf{2}\\(50.00\%)};
+                \node[black, font=\scriptsize, align=center] at (axis cs:2,75.00) {\textbf{2}\\(50.00\%)};
+                \node[above, font=\scriptsize, text=gray!70!black] at (axis cs:2,100.5) {0 fuera de serv.};
+            \end{axis}
+        \end{tikzpicture}
+    \end{minipage}
+    \caption{Distribución del estado operativo de las 105 máquinas con dos o más reparaciones en 60 días (izquierda) y desglose porcentual por número de reparaciones (derecha).}
+    \label{fig:reparaciones_maquinas}
+\end{figure}
+\newpage
+    En los resultados se observa que, durante los últimos dos años registrados, únicamente cuatro máquinas alcanzaron el pico máximo de 3 reparaciones en un intervalo de 60 días: dos en mantenimiento (ID 297 y 768) y dos activas (ID 656 y 676). Las 101 máquinas restantes registran 2 reparaciones: 73 siguen activas (72.28\%), 14 se encuentran en mantenimiento (13.86\%) y 14 están fuera de servicio (13.86\%). En conjunto, como se muestra en la Figura~\ref{fig:reparaciones_maquinas}, 75 de las 105 máquinas (71.43\%) continúan operando, mientras que 30 (28.57\%) están detenidas (16 en mantenimiento y 14 fuera de servicio). Como referencia adicional, estas 105 máquinas representan el 10.50\% del total de 1{,}000 máquinas registradas en la base de datos (y las cuatro con 3 reparaciones, el 0.40\%).
+
+    De lo anterior se concluye que la reincidencia de reparaciones está acotada a una fracción moderada de la flota, pero exige atención preventiva porque la mayoría de los equipos afectados sigue operando. La prioridad debe centrarse en las cuatro máquinas con 3 reparaciones en 60 días: aprovechar el mantenimiento actual de los equipos 297 y 768 para revisar su estado completo y valorar un reemplazo, y programar una revisión preventiva en las máquinas activas 656 y 676. Respecto al grupo de 2 reparaciones, conviene monitorear las 73 máquinas que continúan activas y evaluar, en las 14 fuera de servicio, si resulta rentable repararlas o sustituirlas.
+
 
 \newpage
 
@@ -453,7 +533,89 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
         \item \textbf{Filas 3,643 a 3,647 (\texttt{2020-12-18} a \texttt{2020-12-29}):} clientes cuya última actividad ocurrió hace cerca de 6 años, lo que refleja un abandono muy prolongado.
     \end{itemize}
 
-    De lo anterior se concluye que, dentro de los 3,647 clientes sin actividad reciente, no conviene aplicar la misma estrategia para todos. Por un lado, el grupo con actividad más reciente (\texttt{2026-09-15}) es el más viable para campañas de reactivación; para el bloque sin movimientos (\texttt{NULL}) se podrían crear incentivos de primera visita; y para los registros antiguos resulta más difícil atraerlos de nuevo, por lo que las campañas destinadas a su reincorporación deberían ser de bajo costo (o evaluar si vale la pena eliminar esas cuentas si no responden).
+    \begin{figure}[htbp]
+    \centering
+    % --- Gráfica izquierda: 3 grupos principales (dona) ---
+    \begin{minipage}[c]{0.46\textwidth}
+        \centering
+        {\small\textbf{Clientes sin actividad}}\\[6pt]
+        \begin{tikzpicture}
+            % 2026: 1470/3647 = 40.31% (145.11 deg) -> 90 a -55.11
+            \fill[colorActiva, draw=white, line width=1.2pt]
+                (90:1.75) arc (90:-55.11:1.75) -- (-55.11:0.92) arc (-55.11:90:0.92) -- cycle;
+            % 2020-2025: 1717/3647 = 47.08% (169.48 deg) -> -55.11 a -224.59
+            \fill[colorFuera, draw=white, line width=1.2pt]
+                (-55.11:1.75) arc (-55.11:-224.59:1.75) -- (-224.59:0.92) arc (-224.59:-55.11:0.92) -- cycle;
+            % NULL: 460/3647 = 12.61% (45.41 deg) -> -224.59 a -270.00
+            \fill[colorSinMov, draw=white, line width=1.2pt]
+                (-224.59:1.75) arc (-224.59:-270:1.75) -- (-270:0.92) arc (-270:-224.59:0.92) -- cycle;
+
+            % Etiqueta central y porcentajes de los bloques principales
+            \node[align=center, font=\footnotesize] at (0,0) {\textbf{\large 3,647}\\[-1pt]clientes};
+            \node[white, font=\scriptsize\bfseries] at (17.45:1.335) {40.31\%};
+            \node[white, font=\scriptsize\bfseries] at (-139.85:1.335) {47.08\%};
+        \end{tikzpicture}\\[8pt]
+        {\footnotesize
+        \begin{tabular}{@{}cl@{}}
+            \textcolor{colorSinMov}{\rule{0.22cm}{0.22cm}} & \texttt{NULL} (sin mov.): \textbf{460} (12.61\%) \\
+            \textcolor{colorActiva}{\rule{0.22cm}{0.22cm}} & 2026: \textbf{1,470} (40.31\%) \\
+            \textcolor{colorFuera}{\rule{0.22cm}{0.22cm}} & 2020--2025: \textbf{1,717} (47.08\%) \\
+        \end{tabular}}
+    \end{minipage}
+    \hfill
+    % --- Gráfica derecha: desglose por año (barras) ---
+    \begin{minipage}[c]{0.51\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \begin{axis}[
+                ybar,
+                bar shift=0pt,
+                bar width=0.44cm,
+                width=\linewidth,
+                height=5.6cm,
+                ymin=0,
+                ymax=1750,
+                ytick={0,400,800,1200,1600},
+                yticklabels={0,400,800,{1,200},{1,600}},
+                scaled y ticks=false,
+                ylabel={Cantidad de clientes},
+                ylabel style={font=\footnotesize},
+                xtick={1,2,3,4,5,6,7,8},
+                xticklabels={\texttt{NULL}, 2020, 2021, 2022, 2023, 2024, 2025, 2026},
+                xticklabel style={font=\scriptsize, rotate=45, anchor=east},
+                yticklabel style={font=\scriptsize},
+                enlarge x limits=0.10,
+                ymajorgrids=true,
+                grid style={dashed, gray!35},
+                axis x line*=bottom,
+                axis y line*=left,
+                tick style={draw=none},
+                title={\textbf{Desglose por año de última actividad}},
+                title style={font=\small, yshift=4pt}
+            ]
+                \addplot[fill=colorSinMov, draw=none] coordinates {(1, 460)};
+                \addplot[fill=colorFuera, draw=none] coordinates {(2, 6) (3, 96) (4, 97) (5, 123) (6, 156) (7, 1239)};
+                \addplot[fill=colorActiva, draw=none] coordinates {(8, 1470)};
+
+                \node[above, font=\tiny] at (axis cs:1,460) {460};
+                \node[above, font=\tiny] at (axis cs:2,6) {6};
+                \node[above, font=\tiny] at (axis cs:3,96) {96};
+                \node[above, font=\tiny] at (axis cs:4,97) {97};
+                \node[above, font=\tiny] at (axis cs:5,123) {123};
+                \node[above, font=\tiny] at (axis cs:6,156) {156};
+                \node[above, font=\tiny] at (axis cs:7,1239) {1,239};
+                \node[above, font=\tiny] at (axis cs:8,1470) {1,470};
+            \end{axis}
+        \end{tikzpicture}
+    \end{minipage}
+    \caption{Distribución de los 3,647 clientes con tarjeta activa sin actividad reciente por grupo (izquierda) y desglose por año de su última actividad registrada (derecha).}
+    \label{fig:clientes_inactivos}
+\end{figure}
+    
+    Como se observa en la Figura~\ref{fig:clientes_inactivos}, del total de 3,647 registros, 460 corresponden a cuentas sin movimientos (12.61\%), 1,470 tuvieron su última actividad en 2026 (40.31\%) y 1,717 en años anteriores, de 2020 a 2025 (47.08\%, concentrados principalmente en 2025 con 1,239 casos).
+
+
+    De lo anterior se concluye que, dentro de los 3,647 clientes sin actividad reciente, no conviene aplicar la misma estrategia para todos. Por un lado, el grupo con actividad más reciente es el más viable para campañas de reactivación; para el bloque sin movimientos (\texttt{NULL}) se podrían crear incentivos de primera visita; y para los registros antiguos resulta más difícil atraerlos de nuevo, por lo que las campañas destinadas a su reincorporación deberían ser de bajo costo (o evaluar si vale la pena almacenar información de esas tarjetas si no responden).
     
 \newpage
 \item Mostrar el premio más canjeado de cada sucursal, junto con las unidades canjeadas del premio, el total de unidades canjeadas en la sucursal y el porcentaje que representa respecto a dicho total.
@@ -545,6 +707,78 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
     En las primeras diez filas aparecen las únicas ocho sucursales que aún conservan alguna máquina activa: Sucursal Centro (ID 447, con 2 activas de 5) y siete sedes con 1 activa de 3 o 4 equipos, seguidas de dos sucursales con 2 máquinas y ninguna activa (Narvarte y San Pedro). En contraste, las últimas cinco filas muestran el caso más común del resultado: sedes con un solo equipo detenido.
 
     Por otro lado, al revisar las 103 filas completas, 95 sucursales no tienen ninguna máquina activa: 11 cuentan con dos equipos y 84 tienen una sola máquina. En conjunto, estas sucursales suman 134 máquinas: apenas 9 activas, 56 en mantenimiento y 69 fuera de servicio.
+
+\begin{figure}[htbp]
+    \centering
+    % --- Gráfica izquierda: 103 sucursales (dona) ---
+    \begin{minipage}[c]{0.47\textwidth}
+        \centering
+        {\small\textbf{Sucursales afectadas}}\\[6pt]
+        \begin{tikzpicture}
+            % 84/103 = 81.55% (293.59 deg) -> 90 a -203.59
+            \fill[colorUnaDet, draw=white, line width=1.2pt]
+                (90:1.75) arc (90:-203.59:1.75) -- (-203.59:0.92) arc (-203.59:90:0.92) -- cycle;
+            % 11/103 = 10.68% (38.45 deg) -> -203.59 a -242.04
+            \fill[colorDosDet, draw=white, line width=1.2pt]
+                (-203.59:1.75) arc (-203.59:-242.04:1.75) -- (-242.04:0.92) arc (-242.04:-203.59:0.92) -- cycle;
+            % 8/103 = 7.77% (27.96 deg) -> -242.04 a -270.00
+            \fill[colorActiva, draw=white, line width=1.2pt]
+                (-242.04:1.75) arc (-242.04:-270:1.75) -- (-270:0.92) arc (-270:-242.04:0.92) -- cycle;
+
+            % Etiqueta central y porcentaje del bloque principal
+            \node[align=center, font=\footnotesize] at (0,0) {\textbf{\large 103}\\[-1pt]sucursales};
+            \node[white, font=\scriptsize\bfseries] at (-56.8:1.335) {81.55\%};
+        \end{tikzpicture}\\[8pt]
+        {\footnotesize
+        \begin{tabular}{@{}cl@{}}
+            \textcolor{colorUnaDet}{\rule{0.22cm}{0.22cm}} & Sin activas, 1 máq.: \textbf{84} (81.55\%) \\
+            \textcolor{colorDosDet}{\rule{0.22cm}{0.22cm}} & Sin activas, 2 máq.: \textbf{11} (10.68\%) \\
+            \textcolor{colorActiva}{\rule{0.22cm}{0.22cm}} & Con $\ge 1$ activa: \textbf{8} (7.77\%) \\
+        \end{tabular}}
+    \end{minipage}
+    \hfill
+    % --- Gráfica derecha: 134 máquinas (barras) ---
+    \begin{minipage}[c]{0.49\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \begin{axis}[
+                ybar,
+                bar shift=0pt,
+                bar width=0.9cm,
+                width=\linewidth,
+                height=5.6cm,
+                ymin=0,
+                ymax=90,
+                ytick={0,20,40,60,80},
+                ylabel={Cantidad de máquinas},
+                ylabel style={font=\footnotesize},
+                xtick={1,2,3},
+                xticklabels={Activas, Mantenimiento, {Fuera de\\servicio}},
+                xticklabel style={align=center, font=\footnotesize},
+                yticklabel style={font=\footnotesize},
+                enlarge x limits=0.28,
+                ymajorgrids=true,
+                grid style={dashed, gray!35},
+                axis x line*=bottom,
+                axis y line*=left,
+                tick style={draw=none},
+                title={\textbf{Estado de las máquinas}},
+                title style={font=\small, yshift=4pt}
+            ]
+                \addplot[fill=colorActiva, draw=none] coordinates {(1, 9)};
+                \addplot[fill=colorMant, draw=none] coordinates {(2, 56)};
+                \addplot[fill=colorFuera, draw=none] coordinates {(3, 69)};
+
+                \node[above, font=\scriptsize, align=center] at (axis cs:1,9) {\textbf{9}\\(6.72\%)};
+                \node[above, font=\scriptsize, align=center] at (axis cs:2,56) {\textbf{56}\\(41.79\%)};
+                \node[above, font=\scriptsize, align=center] at (axis cs:3,69) {\textbf{69}\\(51.49\%)};
+            \end{axis}
+        \end{tikzpicture}
+    \end{minipage}
+    \caption{Distribución operativa de las 103 sucursales con mayoría de equipos inactivos y estado de sus 134 máquinas.}
+    \label{fig:resumen_maquinas}
+\end{figure}
+
 
     En conclusión, la gran mayoría de las sucursales listadas (95 de 103) están detenidas por completo, aunque predominan sedes pequeñas de una sola máquina. Para atender el problema conviene priorizar las ubicaciones con más equipos afectados, junto con las de dos máquinas sin ninguna activa, y evaluar si resulta rentable reparar o reemplazar las máquinas fuera de servicio.
     
