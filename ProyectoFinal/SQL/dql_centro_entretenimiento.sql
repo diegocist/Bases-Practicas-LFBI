@@ -34,7 +34,7 @@ WHERE COALESCE(c.canjeadas, 0) > COALESCE(r.recibidas, 0)
 ORDER BY deficit DESC, p.idPremio;
 
 -- Consulta 3.
--- Clasifica a los estados por el monto total en recargas dentro de la sucursales que abarcan durante 2025.
+-- Clasifica a los estados por el monto total en recargas dentro de la sucursales que abarcan durante el último año, permitiendo priorizar inversiones por región
 select
 	a.estado,
 	sum(r.montoIndividual) as montoEstado
@@ -50,10 +50,38 @@ join (
 		sum(monto) as montoIndividual
 	from recarga
 	where
-		fecha >= date('2025-01-01')
-		and fecha < date('2026-01-01')
+		fecha >= date('2026-01-01')
+		and fecha < date('2027-01-01')
 	group by idsucursal
 ) r
 on a.idsucursal = r.idsucursal
 group by estado
 order by montoestado desc;
+
+-- Consulta 4.
+-- Consulta los porcentajes de género que componen a cada jugador de una partida en la sucursal con más partidas del último mes
+WITH sucursal_top AS (
+    SELECT s.idSucursal, s.Nombre
+    FROM Partida p
+    JOIN Maquina m ON p.idMaquina = m.idMaquina
+    JOIN Sucursal s ON m.idSucursal = s.idSucursal
+    WHERE p.FechaPartida >= CURRENT_DATE - INTERVAL '1 month'
+      AND p.FechaPartida <= CURRENT_DATE
+    GROUP BY s.idSucursal, s.Nombre
+    ORDER BY COUNT(*) DESC
+    LIMIT 1
+)
+SELECT
+    st.idSucursal,
+    st.Nombre AS NombreSucursal,
+    r.Sexo AS Genero,
+    COUNT(*) AS TotalPartidas
+FROM Partida p
+JOIN Maquina m ON p.idMaquina = m.idMaquina
+JOIN Registrar r ON p.idTarjeta = r.idTarjeta
+JOIN sucursal_top st ON m.idSucursal = st.idSucursal
+WHERE p.FechaPartida >= CURRENT_DATE - INTERVAL '1 month'
+  AND p.FechaPartida <= CURRENT_DATE
+GROUP BY st.idSucursal, st.Nombre, r.Sexo
+ORDER BY TotalPartidas DESC
+LIMIT 1;

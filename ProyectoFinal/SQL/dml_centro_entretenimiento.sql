@@ -17073,7 +17073,7 @@ insert into Maquina (idSucursal, idJuego, EstadoMaquina) values
 (968, 1514, 'activo'),
 (713, 3621, 'activo'),
 (306, 3484, 'activo'),
-(19, 867, 'activo'),
+(193, 867, 'activo'),
 (526, 3819, 'activo'),
 (827, 2051, 'fuera de servicio'),
 (794, 1535, 'activo'),
