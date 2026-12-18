@@ -4,10 +4,68 @@
     
     \item 
     \item 
-    \item 
-    \item
-    
-    
+    \item La consulta identifica a los empleados cuyo salario supera el promedio de los salarios de la sucursal en la que trabajan. \\ \\
+Combina \texttt{Empleado} con \texttt{Trabajar} para obtener nombre y CURP que registra el salario y la sucursal de cada relación laboral. La subconsulta calcula el promedio de salarios por sucursal, de modo que la comparación se hace contra el grupo de compañeros de la misma sucursal y no contra el total de la empresa.
+
+\begin{lstlisting}[language=SQL]
+SELECT e.CURP,
+       e.Nombre,
+       e.ApellidoPaterno,
+       t.idSucursal,
+       t.Salario
+FROM Empleado e
+JOIN Trabajar t ON t.CURP = e.CURP
+WHERE t.Salario > (
+    SELECT AVG(t2.Salario)
+    FROM Trabajar t2
+    WHERE t2.idSucursal = t.idSucursal
+)
+ORDER BY t.idSucursal, t.Salario DESC;
+\end{lstlisting}
+
+\noindent Esta información sirve para varias cosas. \\ \\
+La primera es revisar la equidad salarial dentro de cada sucursal. Si alguien gana mucho más que sus compañeros de la misma sucursal, conviene preguntarse si corresponde a la antigüedad o a la responsabilidad que tiene. 
+
+\subsubsection*{Resultados}
+
+En total, la consulta devolvió 1582 empleados cuyo salario supera el promedio de su sucursal. Esto representa el 39.55\% de los 4000 empleados.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{imagenes/consulta5.png}
+\end{figure}
+
+    \item La consulta identifica a los clientes cuya tarjeta está en estado \texttt{Activa} y que no tienen ninguna partida registrada.\\ \\ 
+Une \texttt{Cliente}, \texttt{Registrar} (que relaciona cliente y tarjeta) y \texttt{Tarjeta}, y usa \texttt{NOT EXISTS} para verificar que no exista ningún registro en \texttt{Partida} asociado a esa tarjeta.
+
+\begin{lstlisting}[language=SQL]
+SELECT c.idCliente,
+       c.Nombre,
+       c.ApellidoPaterno,
+       t.idTarjeta
+FROM Cliente c
+JOIN Registrar r ON r.idCliente = c.idCliente
+JOIN Tarjeta t ON t.idTarjeta = r.idTarjeta
+WHERE t.Estado = 'Activa'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM Partida pa
+      WHERE pa.idTarjeta = t.idTarjeta
+  )
+ORDER BY c.ApellidoPaterno, c.Nombre;
+\end{lstlisting}
+
+Esta consulta puede servir para mandar promociones o recordatorios a los clientes que tienen tarjeta activa pero nunca han jugado, porque ya están registrados.
+
+\subsubsection*{Resultados}
+
+La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registradas. Esto equivale al 37.71\% de las tarjetas activas.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{imagenes/consulta6.png}
+\end{figure}
+       
     \newpage
     \item Identificar los premios con un abastecimiento mayor y una cantidad de canjes menor o igual respecto al promedio de su propia sucursal, así como las sucursales que registran el mayor número de canjes para cada premio.
 
