@@ -9,7 +9,7 @@
 \usepackage{xcolor}
 \usepackage{fancyhdr}
 \usepackage{url}
-\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
 \usepackage{longtable}
 \usepackage{booktabs}
 \usepackage{array}
@@ -17,25 +17,20 @@
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{float} 
+\usepackage{parskip}
+\hypersetup{hidelinks}
 
-% --------------------- Formato del codigo ---------------------
-\lstset{
-    language=Python,
-    basicstyle=\ttfamily\footnotesize,
-    keywordstyle=\color{blue},
-    commentstyle=\color{gray},
-    stringstyle=\color{teal},
-    breaklines=true,
-    columns=fullflexible,
-    keepspaces=true,
-    showstringspaces=false,
-    frame=single,
-    inputencoding=utf8,
-    extendedchars=true,
-    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
-             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
-             {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1
-}
+
+\setlist{nosep}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\newcommand{\tab}[1]{\texttt{#1}}
+
+
+
+\setlistdepth{9}
+\renewlist{itemize}{itemize}{9}
 
 % Define bullet symbols for the newly allowed levels
 \setlist[itemize,1]{label=$\bullet$}
