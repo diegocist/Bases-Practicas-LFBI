@@ -1,18 +1,40 @@
 -- Consulta 1.
--- Identifica las sucursales con maquinas en mantenimiento o fuera de servicio y que porcentaje de sus maquinas representan.
-SELECT s.idSucursal,
-       s.Nombre AS sucursal,
-       s.Estado,
-       COUNT(m.idMaquina) AS total_maquinas,
-       SUM(CASE WHEN m.EstadoMaquina = 'mantenimiento'     THEN 1 ELSE 0 END) AS en_mantenimiento,
-       SUM(CASE WHEN m.EstadoMaquina = 'fuera de servicio' THEN 1 ELSE 0 END) AS fuera_de_servicio,
-       ROUND(100.0 * SUM(CASE WHEN m.EstadoMaquina <> 'activo' THEN 1 ELSE 0 END)
-             / COUNT(m.idMaquina), 1) AS pct_no_operativas
-FROM Sucursal s
-JOIN Maquina m ON m.idSucursal = s.idSucursal
-GROUP BY s.idSucursal, s.Nombre, s.Estado
-HAVING SUM(CASE WHEN m.EstadoMaquina <> 'activo' THEN 1 ELSE 0 END) >= 1
-ORDER BY pct_no_operativas DESC, total_maquinas DESC, s.idSucursal;
+-- Identifica a los 10 tecnicos con mas reparaciones de cada especialidad, junto con las maquinas distintas que han atendido,
+-- el numero de certificaciones que tienen y la fecha de su ultima reparacion.
+SELECT te.Especialidad,
+       e.CURP,
+       e.Nombre,
+       e.ApellidoPaterno,
+       rep.total_reparaciones,
+       rep.maquinas_distintas,
+       COALESCE(cer.certificaciones, 0) AS certificaciones,
+       rep.ultima_reparacion,
+       1 + (SELECT COUNT(*)
+            FROM Tecnico te2
+            JOIN (SELECT CURP, COUNT(*) AS total
+                  FROM Reparar
+                  GROUP BY CURP) r2 ON r2.CURP = te2.CURP
+            WHERE te2.Especialidad = te.Especialidad
+              AND r2.total > rep.total_reparaciones) AS lugar_en_especialidad
+FROM Tecnico te
+JOIN Empleado e ON e.CURP = te.CURP
+JOIN (SELECT CURP,
+             COUNT(*) AS total_reparaciones,
+             COUNT(DISTINCT idMaquina) AS maquinas_distintas,
+             MAX(Fecha) AS ultima_reparacion
+      FROM Reparar
+      GROUP BY CURP) rep ON rep.CURP = te.CURP
+LEFT JOIN (SELECT CURP, COUNT(*) AS certificaciones
+           FROM Certificacion
+           GROUP BY CURP) cer ON cer.CURP = te.CURP
+WHERE 1 + (SELECT COUNT(*)
+           FROM Tecnico te2
+           JOIN (SELECT CURP, COUNT(*) AS total
+                 FROM Reparar
+                 GROUP BY CURP) r2 ON r2.CURP = te2.CURP
+           WHERE te2.Especialidad = te.Especialidad
+             AND r2.total > rep.total_reparaciones) <= 10
+ORDER BY te.Especialidad, lugar_en_especialidad, rep.maquinas_distintas DESC, e.CURP;
 
 -- Consulta 2.
 -- Identifica los premios que se han canjeado en mayor cantidad que las unidades recibidas en los almacenes, para saber cuales reabastecer primero.
@@ -22,7 +44,7 @@ SELECT p.idPremio,
        p.CostoPuntos,
        COALESCE(r.recibidas, 0) AS unidades_recibidas,
        COALESCE(c.canjeadas, 0) AS unidades_canjeadas,
-       COALESCE(c.canjeadas, 0) - COALESCE(r.recibidas, 0) AS deficit
+       COALESCE(c.canjeadas, 0) - COALESCE(r.recibidas, 0) AS unidades_faltantes
 FROM Premio p
 LEFT JOIN (SELECT idPremio, SUM(CantidadRecibida) AS recibidas
            FROM Almacenamiento
@@ -31,7 +53,7 @@ LEFT JOIN (SELECT idPremio, SUM(Cantidad) AS canjeadas
            FROM Incluir
            GROUP BY idPremio) c ON c.idPremio = p.idPremio
 WHERE COALESCE(c.canjeadas, 0) > COALESCE(r.recibidas, 0)
-ORDER BY deficit DESC, p.idPremio;
+ORDER BY unidades_faltantes DESC, p.idPremio;
 
 -- Consulta 3.
 -- Clasifica a los estados por el monto total en recargas dentro de la sucursales que abarcan durante el último año, permitiendo priorizar inversiones por región
