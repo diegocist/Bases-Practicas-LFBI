@@ -118,3 +118,66 @@ WHERE t.Estado = 'Activa'
       WHERE pa.idTarjeta = t.idTarjeta
   )
 ORDER BY c.ApellidoPaterno, c.Nombre;
+
+-- Consulta 7.
+-- Compara los ingresos por recargas contra la nomina de cada sucursal, para saber cuales cubren sus costos de personal.
+SELECT s.idSucursal,
+       s.Nombre AS sucursal,
+       s.Estado,
+       COALESCE(nom.total_empleados, 0) AS total_empleados,
+       ROUND(COALESCE(nom.nomina_total, 0)::NUMERIC, 2) AS nomina_total,
+       ROUND(COALESCE(rec.ingresos_recargas, 0)::NUMERIC, 2) AS ingresos_recargas,
+       ROUND((COALESCE(rec.ingresos_recargas, 0)
+              - COALESCE(nom.nomina_total, 0))::NUMERIC, 2) AS balance_operativo
+FROM Sucursal s
+LEFT JOIN (
+    SELECT idSucursal,
+           COUNT(*) AS total_empleados,
+           SUM(Salario) AS nomina_total
+    FROM Trabajar
+    GROUP BY idSucursal
+) nom ON nom.idSucursal = s.idSucursal
+LEFT JOIN (
+    SELECT idSucursal,
+           SUM(Monto) AS ingresos_recargas
+    FROM Recarga
+    GROUP BY idSucursal
+) rec ON rec.idSucursal = s.idSucursal
+ORDER BY balance_operativo DESC, ingresos_recargas DESC, s.idSucursal;
+
+-- Consulta 8.
+-- Identifica las horas con menos partidas dentro del horario de apertura de cada sucursal y las compara con su hora pico,
+-- para saber en que horarios conviene aplicar promociones o descuentos.
+WITH partidas_por_hora AS (
+    SELECT m.idSucursal,
+           EXTRACT(HOUR FROM p.HoraFin)::INT AS hora,
+           COUNT(*) AS partidas
+    FROM Partida p
+    JOIN Maquina m ON m.idMaquina = p.idMaquina
+    WHERE EXISTS (
+        SELECT 1
+        FROM DiaApertura da
+        WHERE da.idSucursal = m.idSucursal
+          AND p.HoraFin >= da.HoraApertura
+          AND p.HoraFin <  da.HoraCierre
+    )
+    GROUP BY m.idSucursal, EXTRACT(HOUR FROM p.HoraFin)::INT
+)
+SELECT s.idSucursal,
+       s.Nombre AS sucursal,
+       s.Estado,
+       STRING_AGG(ph.hora::TEXT || ':00', ', ' ORDER BY ph.hora) AS horas_valle,
+       r.min_partidas AS partidas_valle,
+       r.max_partidas AS partidas_pico
+FROM partidas_por_hora ph
+JOIN (
+    SELECT idSucursal,
+           MIN(partidas) AS min_partidas,
+           MAX(partidas) AS max_partidas
+    FROM partidas_por_hora
+    GROUP BY idSucursal
+) r ON r.idSucursal = ph.idSucursal
+   AND r.min_partidas = ph.partidas
+JOIN Sucursal s ON s.idSucursal = ph.idSucursal
+GROUP BY s.idSucursal, s.Nombre, s.Estado, r.min_partidas, r.max_partidas
+ORDER BY (r.max_partidas - r.min_partidas) DESC, r.max_partidas DESC, s.idSucursal;
