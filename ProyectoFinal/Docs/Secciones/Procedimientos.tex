@@ -68,6 +68,100 @@ VALUES (4, 99999, 1, '2026-12-15', '17:32', 100, 100);
 
 \noindent En la segunda prueba se repitió la misma inserción con una máquina en estado \texttt{activo}, y la partida se registró sin errores. Después se eliminó el registro de prueba con \texttt{DELETE FROM Partida WHERE numPartida = 99999;}.
 
+\subsubsection*{\texttt{valida\_administrar}}
+
+En nuestro diseño, los atributos que se almacenan para una sucursal no solo se almacenan en la tabla de sucursales, sino también en la tabla que registra los roles de administración de un gerente para una sucursal. Esto mismo ocurre con la cédula del gerente.
+
+La regla de negocio establece que tanto los valores de teléfono y dirección que se guardan como la cédula que se registra deben corresponder a la sucursal y al gerente cuyos ID y CURP se guardan, respectivamente.
+
+Por ello se implementó un disparador que se ejecuta automáticamente antes de insertar o de modificar un registro en la tabla \texttt{Administrar} que verifique que los valores que se insertan sean existentes y coincidan entre sí. Su funcionamiento se divide en las siguientes etapas:
+\begin{itemize}
+    \item \textbf{Evento:} Se activa con \texttt{BEFORE INSERT OR UPDATE ON Administrar}, para cada fila (\texttt{FOR EACH ROW}). Al ser un disparador \texttt{BEFORE}, la validación ocurre antes de que la fila se guarde. Al aplicar el \texttt{UPDATE} a toda la tabla, entonces la verificación ocurre para todos los atributos del registro que se añada o altere, pues cada atributo corresponde al de una tabla externa de la que proviene otro atributo de un registro que debe coincidir.
+    \item \textbf{Consulta y validación de identificadores:} Mediante la variable \texttt{NEW}, que contiene los valores de la fila que se pretende guardar, se obtienen los valores de ID de la sucursal y CURP del gerente, de los que a su vez se verifica que existan en la base de datos. A la par, se capturan los registros de las tablas externas a los que pertenecen dichos identificadores
+    \item \textbf{Validación de coincidencias:} Después, a través de \texttt{NEW} se capturan el resto de valores de la fila, y se revisa si algún valor es distinto, en cuyo caso la verificación arroja una excepción.
+    \item \textbf{Aceptación:} Si todos los valores coinciden, entonces el nuevo registro es consistente, por lo que puede ser almacenado.
+\end{itemize}
+
+De esta manera, la regla se aplica de forma automática sin depender de que cada aplicación o usuario la recuerde.
+
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION valida_administrar()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_cedula_gerente VARCHAR(20);
+    v_sucursal RECORD;
+BEGIN
+    -- Se obtiene la cédula asociada al CURP
+    SELECT Cedula INTO v_cedula_gerente
+    FROM Gerente
+    WHERE CURP = NEW.CURP;
+
+    -- Se valida la existencia del gerente adicionalmente a la restricción del FK
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'El gerente con CURP % no existe.', NEW.CURP;
+    END IF;
+
+    -- Se verifica la coincidencia
+    IF NEW.Cedula IS DISTINCT FROM v_cedula_gerente THEN
+        RAISE EXCEPTION 'La cédula (%) no coincide con la registrada para el gerente con CURP % (%).',
+            NEW.Cedula, NEW.CURP, v_cedula_gerente;
+    END IF;
+
+    -- Se obtienen los datos de la sucursal
+    SELECT Telefono, Nombre, Colonia, Estado, Calle, NumExterior, NumInterior
+    INTO v_sucursal
+    FROM Sucursal
+    WHERE idSucursal = NEW.idSucursal;
+
+    -- Se valida existencia de la sucursal adicionalmente a la restricción del FK
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'La sucursal con ID % no existe.', NEW.idSucursal;
+    END IF;
+
+    -- Se verifica la coincidencia
+    IF NEW.Colonia IS DISTINCT FROM v_sucursal.Colonia OR
+       NEW.Estado IS DISTINCT FROM v_sucursal.Estado OR
+       NEW.Calle IS DISTINCT FROM v_sucursal.Calle OR
+       NEW.NumExterior IS DISTINCT FROM v_sucursal.NumExterior OR
+       NEW.NumInterior IS DISTINCT FROM v_sucursal.NumInterior THEN
+        RAISE EXCEPTION 'La dirección proporcionada no coincide con la registrada para la sucursal %.',
+            NEW.idSucursal;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_validar_administrar
+BEFORE INSERT OR UPDATE ON Administrar
+FOR EACH ROW
+EXECUTE FUNCTION valida_administrar();
+\end{lstlisting}
+
+\noindent \textbf{Pruebas}\\
+\noindent Para comprobar el funcionamiento del disparador se hicieron dos pruebas para las que, como todos los gerentes y sucursales registrados ya pertenecen a un registro de administración, primero se pobló la base con dos registros adicionales:
+
+\begin{lstlisting}[language=SQL]
+insert into Empleado (CURP, FechaNacimiento, Nombre, ApellidoMaterno, ApellidoPaterno, RFC, tipoEmpleado)
+values ('AAAA800101HDFRRR01', '1992/05/12', 'Miguel', 'Peres', 'Valdés', 'XDXS871015XDX', 1);
+
+INSERT INTO Gerente (CURP, Cedula)
+VALUES ('AAAA800101HDFRRR01', '12345678');
+
+INSERT INTO Sucursal (Telefono, Nombre, Colonia, Estado, Calle, NumExterior, NumInterior)
+VALUES ('5512345678', 'Sucursal Centro', 'Centro', 'CDMX', 'Av. Juárez', 10, NULL);
+-- Como hay 1000 sucursales en el poblamiento, esta es la 1001
+\end{lstlisting}
+
+\noindent En la primera prueba, se insertan todos los datos de dirección coincidentes coincidentes con las tablas originales excepto la ciudad, en cuyo caso se obtiene el mensaje ``ERROR: La dirección proporcionada no coincide con la registrada para la sucursal 1001.''.
+\begin{lstlisting}[language=SQL]
+INSERT INTO Administrar (idSucursal, CURP, Telefono, Nombre, Colonia, Estado, Calle, NumExterior, NumInterior, Cedula)
+VALUES (1001, 'AAAA800101HDFRRR01', '5512345678', 'Sucursal Centro', 'Centro', 'MXCD', 'Av. Juárez', 10, NULL, '12345678');
+\end{lstlisting}
+
+Para la segunda prueba, se cambia el valor `\textit{MXCD}' a `\textit{CDMX}', en cuyo caso todos los atributos coinciden y la inserción es exitosa.
+
+
 \medskip
 \noindent \textbf{Nota}\\
 \noindent El disparador se creó después de poblar la base de datos, por lo que solo valida las inserciones y modificaciones posteriores. Los datos de prueba, generados de forma aleatoria, incluyen partidas registradas en máquinas que no están activas; esas filas no se modifican, el disparador evita que se agreguen nuevas.

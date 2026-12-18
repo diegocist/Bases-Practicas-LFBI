@@ -33,6 +33,7 @@ BEFORE INSERT OR UPDATE OF idMaquina ON Partida
 FOR EACH ROW
 EXECUTE PROCEDURE fn_validar_maquina_disponible();
 
+
 -- Disparador valida_administrar
 -- Verifica que los atributos de dirección y cédula coincidan con las llaves foráneas
 CREATE OR REPLACE FUNCTION valida_administrar()

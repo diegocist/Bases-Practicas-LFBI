@@ -4,9 +4,57 @@
     
     \item 
     \item 
-    \item 
-    \item
+\newpage
+
+    \item Clasificar a los estados por el monto total en recargas dentro de la sucursales que abarcan durante el último año 2025.
     
+    Esta consulta permite comparar los ingresos recibidos por las recargas de los usuarios en cada región, lo que es útil para estrategias de priorización de fondos en la financiación de publicidad por estado.
+
+    La consulta devuelve un total de 32 registros, uno por estado. En la siguiente tabla se muestran las primeras 5 y últimas 5 filas:
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Estado} & \textbf{MontoEstado} \\ \hline
+        Oaxaca & 13701.96 \\ \hline
+        Chiapas & 12590.54 \\ \hline
+        Coahuila & 11387.53 \\ \hline
+        Veracruz & 11195.06 \\ \hline
+        Morelos & 10582.30 \\ \hline
+        \multicolumn{2}{|c|}{$\vdots$} \\ \hline
+        Sonora & 6421.83 \\ \hline
+        Guanajuato & 5913.80 \\ \hline
+        Estado de Mexico & 4921.83 \\ \hline
+        Baja California Sur & 4076.47 \\ \hline
+        Tamaulipas & 3624.92 \\ \hline
+    \end{tabular}
+\end{table}
+
+    De los cinco estados que encabezan la lista, cuatro son de la zona Sur o Centro del país, mientras que, de los cinco último estados, cuatro son de la zona Norte.
+    
+    De esto se puede determinar una estrategia eficiente de asignación de recursos publicitarios enfocada en diseñar campañas de marketing orientadas a dinamizar la actividad en las regiones del norte con menor volumen.
+
+\newpage
+
+    \item Consultar los porcentajes de género que componen a cada jugador de una partida en la sucursal con más partidas del último mes a la fecha 18 de Diciembre de 2026.
+    
+    Esta consulta permite determinar el público de mayor consumo en la sucursal de mayor popularidad con ventana de estudio de 1 mes.
+
+    La consulta devuelve un único registro, que incluye el ID y nombre de la sucursal, así como el género destacado y el total de partidas que éste registró.
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{idSucursal} & \textbf{NombreSucursal} & \textbf{GeneroDestacado} & \textbf{TotalPartidas} \\ \hline
+        440 & Sucursal Moderna & Masculino & 7 \\ \hline
+    \end{tabular}
+\end{table}
+
+    De esto se obtiene que la Sucursal Moderna fue la que auspició la mayor cantidad de partidas en el último mes, y que en ese intervalo de tiempo el género de usuarios que más partidas jugó fue el masculino, lo que puede fundamentar estrategias de marketing orientadas a atraer los demás géneros para incrementar la popularidad en el público general.
     
     \newpage
     \item Identificar los premios con un abastecimiento mayor y una cantidad de canjes menor o igual respecto al promedio de su propia sucursal, así como las sucursales que registran el mayor número de canjes para cada premio.
