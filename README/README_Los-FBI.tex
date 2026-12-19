@@ -1,21 +1,94 @@
-\documentclass{article}
+\documentclass[12pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage{parskip}
 \usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
 \usepackage{graphicx}
 \usepackage{enumitem}
 \usepackage{float}
 \usepackage{geometry}
 \usepackage{makecell}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
-\geometry{a4paper, tmargin=1in, bmargin=1in, lmargin=1in, rmargin=1in}
+\geometry{a4paper, tmargin=1in, bmargin=1in, lmargin=1in, rmargin=1in, headheight=16pt, headsep=18pt, footskip=30pt}
 \graphicspath{{}}
 
-\begin{document}
+\setlist{nosep}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1em}
 
-\newcommand{\linea}{\rule{\linewidth}{0.7mm}}                 
+\newcommand{\tab}[1]{\texttt{#1}}
+\newcommand{\linea}{\rule{\linewidth}{0.7mm}}
+
+\setlistdepth{9}
+\renewlist{itemize}{itemize}{9}
+
+\setlist[itemize,1]{label=$\bullet$}
+\setlist[itemize,2]{label=$\circ$}
+\setlist[itemize,3]{label=$\star$}
+\setlist[itemize,4]{label=$\cdot$}
+\setlist[itemize,5]{label=$\bullet$}
+\setlist[itemize,6]{label=$\circ$}
+\setlist[itemize,7]{label=$\star$}
+\setlist[itemize,8]{label=$\cdot$}
+\setlist[itemize,9]{label=$\bullet$}
+
+% --------------------- Comandos para URL y pie de página ---------------------
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\UrlOrds}
+\makeatother
+
+\renewcommand{\footnoterule}{%
+  \kern -3pt
+  \hrule width \textwidth height 0.4pt
+  \kern 2.6pt
+}
+% -----------------------------------------------------------------------------
+
+% --------------------- Encabezado y pie de página (formato ejecutivo) --------
+\definecolor{grisEncabezado}{RGB}{75, 75, 75}
+\definecolor{azulDestacado}{RGB}{0, 112, 192}
+
+\pagestyle{fancy}
+\fancyhf{}
+
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}
+\fancyhead[R]{\textcolor{grisEncabezado}{\leftmark}}
+
+\fancyfoot[L]{\footnotesize\sffamily\textcolor{grisEncabezado}{Proyecto Final:} \textcolor{azulDestacado}{Centro de Entretenimiento Familiar}}
+\fancyfoot[C]{\footnotesize\sffamily\textcolor{grisEncabezado}{\thepage}}
+\fancyfoot[R]{\footnotesize\sffamily\textbf{\textcolor{grisEncabezado}{Los-FBI}}}
+
+\renewcommand{\headrulewidth}{1.8pt}
+\renewcommand{\footrulewidth}{1.8pt}
+
+\makeatletter
+\def\headrule{{\if@fancyplain\let\headrulewidth\plainheadrulewidth\fi
+    \color{grisEncabezado}\hrule\@height\headrulewidth\@width\headwidth
+    \vskip-\headrulewidth}}
+\def\footrule{{\if@fancyplain\let\footrulewidth\plainfootrulewidth\fi
+    \vskip-\footruleskip\vskip-\footrulewidth
+    \color{grisEncabezado}\hrule\@width\headwidth\@height\footrulewidth
+    \vskip\footruleskip}}
+\makeatother
+
+% Marcadores para el índice (idéntico a main.tex)
+\newcommand{\seccion}[1]{%
+  \phantomsection
+  \section*{#1}%
+  \addcontentsline{toc}{section}{#1}%
+  \markboth{#1}{}%
+}
+% -----------------------------------------------------------------------------
+
+\begin{document}
 
 \begin{titlepage}
 \centering
@@ -29,27 +102,232 @@
 
 \vspace{1 cm}
 \linea \\
-\vspace{1.5 cm}
-\textbf{\Large README:}\\[0.2cm] 
-\textbf{\Large Los Fundamentados Basados Informados}\\[0.8cm] 
-\textbf{\Large Los FBI}\\[0.8cm]
+\vspace{1.2 cm}
+\textbf{\Large README:}\\[0.2cm]
+\textbf{\Large Proyecto Final ``PuellaGame''}\\[0.6cm]
+\textbf{\Large Los Fundamentados Basados Informados}\\[0.6cm]
+\textbf{\Large Los FBI}\\[0.6cm]
 \linea \\
 \vfil
-    \textbf{INTEGRANTES: }\\ 
-    \vspace{0.5 cm}
+    \textbf{INTEGRANTES: }\\
+    \vspace{0.4 cm}
     Diego Alexander Cisneros Tenorio (322251050)\\
-    \vspace{0.5 cm}
+    \vspace{0.4 cm}
     José Manuel Nuñez Ruiz (322112072)\\
-    \vspace{0.5 cm}
+    \vspace{0.4 cm}
     Andrea Lucia Olmos Ortiz (322149977)\\
-    \vspace{0.5 cm}
+    \vspace{0.4 cm}
     Alexa Reynoso Ascencio (322179457)\\
-    \vspace{0.5 cm}
+    \vspace{0.4 cm}
     Saúl Vega Navas (322088267)\\
 
     \vspace{1 cm}
 
-    {\Large December 7, 2026}\\
+    {\Large 18 de diciembre de 2026}\\
 
 \end{titlepage} % Termina la portada, el texto vuelve a la normalidad
+
+\tableofcontents
+\newpage
+
+% =============================================================================
+\seccion{Relación de archivos entregados}
+
+En la siguiente tabla se enlistan todos los archivos que integran la entrega final del proyecto:
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\small\ttfamily}l X}
+\toprule
+\normalfont\textbf{Archivo} & \textbf{Contenido} \\
+\midrule
+mer\_centro\_entretenimiento.drawio & Modelo Entidad-Relación (nivel conceptual). \\
+mr\_centro\_entretenimiento.drawio & Modelo Relacional (nivel lógico). \\
+mrnorm\_centro\_entretenimiento.drawio & Modelo Relacional normalizado hasta Tercera Forma Normal (3FN). \\
+ddl\_centro\_entretenimiento.sql & Creación del esquema físico, tipos de dato, llaves, restricciones y comentarios. \\
+dml\_centro\_entretenimiento.sql & Poblamiento inicial de la base de datos. \\
+progdb\_centro\_entretenimiento.sql & Procedimientos almacenados y disparadores. \\
+dql\_centro\_entretenimiento.sql & Las 15 consultas analíticas del proyecto. \\
+reporte\_centro\_entretenimiento.pdf & Reporte ejecutivo completo (modelado, implementación, resultados y conclusiones). \\
+README.pdf & Presente documento: relación de archivos, guía de ejecución y resumen de decisiones de diseño. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\seccion{Orden de ejecución e instrucciones de compilación}
+
+La base de datos fue diseñada e implementada para PostgreSQL. Para levantar el sistema completo desde cero sin errores de dependencias ni conflictos con la carga inicial, los scripts SQL deben ejecutarse estrictamente en el siguiente orden:
+
+\begin{enumerate}[label=\arabic*), parsep=6pt, itemsep=8pt]
+    \item \texttt{ddl\_centro\_entretenimiento.sql}
+    \item \texttt{dml\_centro\_entretenimiento.sql}
+    \item \texttt{progdb\_centro\_entretenimiento.sql}
+    \item \texttt{dql\_centro\_entretenimiento.sql}
+\end{enumerate}
+
+\textbf{Justificación del orden:}
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item \texttt{ddl\_centro\_entretenimiento.sql} inicia con las instrucciones \texttt{DROP SCHEMA IF EXISTS public CASCADE;} y \texttt{CREATE SCHEMA public;} para garantizar una instalación limpia antes de crear las 30 tablas, llaves y restricciones.
+    \item \texttt{dml\_centro\_entretenimiento.sql} debe ejecutarse después del DDL para cargar los registros en el orden impuesto por las llaves foráneas.
+    \item \texttt{progdb\_centro\_entretenimiento.sql} se ejecuta después del DML para que los disparadores se activen una vez cargados los datos iniciales de prueba y no rechacen tuplas históricas generadas de manera aleatoria (por ejemplo, partidas asociadas a máquinas no activas). A partir de ese momento, toda inserción o modificación nueva queda validada automáticamente.
+    \item \texttt{dql\_centro\_entretenimiento.sql} se ejecuta al final para verificar la obtención de información sobre la base poblada.
+\end{itemize}
+
+\textbf{Ejecución recomendada en DBeaver (herramienta empleada durante el desarrollo y las prácticas de laboratorio):}
+\begin{enumerate}[parsep=6pt, itemsep=14pt]
+    \item Abrir la conexión al servidor PostgreSQL, crear una base de datos nueva (clic derecho en \texttt{Databases} $\rightarrow$ \texttt{Create New Database}) con codificación UTF-8 y establecerla como base activa.
+    \item Abrir cada archivo \texttt{.sql} desde \texttt{File} $\rightarrow$ \texttt{Open File} (o arrastrándolo al editor) verificando en la barra superior que la conexión y el esquema apunten a la base recién creada (esquema \texttt{public}).
+    \item Ejecutar cada archivo completo usando la opción ``Execute SQL Script'' (icono de hoja con flecha / atajo \texttt{Alt+X}), respetando el siguiente orden: DDL $\rightarrow$ DML $\rightarrow$ ProgDB.
+    \item Para \texttt{dql\_centro\_entretenimiento.sql}, se recomienda ejecutar cada consulta de forma individual (``Execute SQL Statement'', \texttt{Ctrl+Enter}) para inspeccionar cada tabla de resultados por separado.
+\end{enumerate}
+
+\newpage
+
+% =============================================================================
+\seccion{Decisiones de diseño por etapa}
+
+A continuación se resumen las principales consideraciones de diseño tomadas en cada fase del proyecto y su relación con los archivos entregados. El desarrollo exhaustivo de cada apartado puede consultarse en la sección correspondiente de \texttt{reporte\_centro\_entretenimiento.pdf}.
+
+\subsection*{Modelo Entidad-Relación}
+\textbf{Archivo:} \texttt{mer\_centro\_entretenimiento.drawio} \textbar{} \textbf{Reporte:} Consideraciones de diseño para el MER y Modelo Entidad-Relación
+
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item \textbf{Llaves primarias naturales y sustitutas:} Se conservó una llave natural en \textbf{Empleado} (\texttt{CURP}), ya que identifica de forma única a cada trabajador. Para las demás entidades fuertes se justificaron llaves sustitutas: en \textbf{Sucursal} (\texttt{idSucursal}) porque los nombres pueden repetirse entre ciudades y usar los cinco atributos de dirección como llave resulta poco práctico; en \textbf{Máquina} (\texttt{idMaquina}) porque una sucursal puede tener varias máquinas del mismo juego con solo su estado como atributo propio; y en \textbf{Juego} (\texttt{idJuego}), \textbf{Tarjeta} (\texttt{idTarjeta}), \textbf{Canje} (\texttt{idCanje}), \textbf{Cliente} (\texttt{idCliente}) y \textbf{Premio} (\texttt{idPremio}) para garantizar referencias breves e inequívocas en las múltiples transacciones del sistema.
+
+    \item \textbf{Entidades débiles:} Se modelaron \textbf{Recarga} (identificada por \texttt{numRecarga} a través de \textbf{Tarjeta} mediante la relación \texttt{PEDIR}) y \textbf{Partida} (identificada por \texttt{numPartida} a través de \textbf{Máquina} mediante la relación \texttt{REPRODUCIR}), pues ninguna puede existir ni identificarse sin su entidad fuerte asociada.
+
+    \item \textbf{Herencia total y disjunta:} Se aplicó en \textbf{Empleado} (\textbf{Gerente}, \textbf{Técnico}, \textbf{EncargadoPremios} y \textbf{Cajero}) y en \textbf{Juego} (\textbf{Disparos}, \textbf{Destreza}, \textbf{Ritmo} y \textbf{Velocidad}). En \textbf{Empleado} permite distinguir qué rol interactúa con cada proceso (aunque \textbf{Cajero} y \textbf{EncargadoPremios} no tengan atributos propios adicionales); en \textbf{Juego} separa las reglas de recompensa (\texttt{PuntosPorAcierto} y \texttt{PuntosTop5}) para facilitar ajustes futuros por categoría.
+
+    \item \textbf{Extensión de reglas de negocio:} El horario laboral se integró en la relación \texttt{TRABAJAR} para todos los empleados ---y no solo para cajeros y encargados de premios como indicaba literalmente el caso de uso--- con el fin de mantener un control uniforme del personal por sucursal. Por otra parte, para registrar el almacenamiento de una sucursal se consideró agregar una fecha de rotación (\texttt{FechaRotacion}), pues aunque no se especifica en las reglas de negocio, consideramos que puede ser útil a largo plazo, ya que permite crear reabastecimientos para un mismo pedido de \textbf{Premio} y \textbf{Sucursal}.
+
+    \item \textbf{Atomicidad, fechas y multivaluados:} Los datos compuestos como \texttt{NombreC}, \texttt{Dirección} y \texttt{DíaApertura} se descompusieron en atributos atómicos, mientras que las fechas (\texttt{Fecha}, \texttt{FechaNacimiento} y \texttt{FechaPartida}) se mantuvieron simples para aprovechar el tipo \texttt{DATE} nativo. Los datos que admiten múltiples valores por registro (correos, teléfonos, certificaciones y días u horarios de apertura) se definieron como atributos multivaluados.
+
+    \item \textbf{Atributos calculados y mantenimientos:} Valores derivables como \texttt{Saldo}, \texttt{Puntos}, \texttt{Edad}, \texttt{NumVisita}, \texttt{RangoVIP}, \texttt{CategoriaPuntos}, \texttt{CantidadPremios} y \texttt{PuntosGastados} se marcaron como calculados para evitar redundancia. Los mantenimientos se modelaron como la relación $N:M$ \texttt{REPARAR} entre \textbf{Técnico} y \textbf{Máquina} ---con sus atributos \texttt{Tipo}, \texttt{Problema} y \texttt{Fecha}--- al representar directamente el evento entre ambas entidades.
+\end{itemize}
+
+\subsection*{Traducción al Modelo Relacional}
+\textbf{Archivo:} \texttt{mr\_centro\_entretenimiento.drawio} \textbar{} \textbf{Reporte:} Traducción del Modelo ER al Modelo Relacional
+
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item \textbf{Esquema resultante:} Al aplicar las reglas de traducción del curso se obtuvo un esquema lógico de 30 relaciones, conservando las llaves primarias del MER y propagando llaves foráneas en las relaciones $1:N$, $1:1$ parciales, $N:M$, subclases y tablas de atributos multivaluados.
+
+    \item \textbf{Manejo de herencias:} Para evitar eliminar las superclases y multiplicar el número de relaciones que apuntan a ellas, se conservaron las tablas \textbf{Juego} y \textbf{Empleado} agregando un atributo discriminante entero en el rango 0 a 3 (\texttt{Categoria} en \textbf{Juego} y \texttt{tipoEmpleado} en \textbf{Empleado}). Las subclases mantienen la llave de su superclase como llave primaria y foránea simultáneamente.
+
+    \item \textbf{Selección de tipos de dato:} Se empleó \texttt{SERIAL4} para llaves sustitutas autoincrementales; \texttt{INT} para enteros numéricos y para todas las llaves foráneas que apuntan a atributos \texttt{SERIAL4}; \texttt{VARCHAR} para cadenas y datos como teléfonos que pueden iniciar con cero sin perder información; \texttt{DATE} y \texttt{TIME} para fechas y horarios; y \texttt{DECIMAL(10,2)} y \texttt{FLOAT} para montos y puntajes.
+
+    \item \textbf{Relaciones $1:1$ totales por ambos lados:} Las relaciones \textbf{Registrar} (entre \textbf{Cliente} y \textbf{Tarjeta}) y \textbf{Administrar} (entre \textbf{Gerente} y \textbf{Sucursal}) se tradujeron como tablas propias conservando atributos de las entidades participantes. Dado que esta decisión duplica atributos en el esquema, se estableció desde esta etapa controlar su consistencia en la fase de implementación.
+
+    \item \textbf{Atributos calculados y multivaluados:} Los atributos calculados se omitieron del modelo relacional para obtenerse mediante consultas o procedimientos, y los multivaluados se tradujeron en seis tablas independientes para preservar la atomicidad.
+\end{itemize}
+
+\subsection*{Dependencias Funcionales}
+\textbf{Archivo:} \texttt{mr\_centro\_entretenimiento.drawio} \textbar{} \textbf{Reporte:} Dependencias funcionales del modelo lógico
+
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item Se identificaron únicamente las dependencias funcionales no triviales de las 30 relaciones con base en las reglas de negocio de PuellaGame.
+
+    \item Se reconocieron llaves candidatas múltiples donde la semántica del negocio lo exigía: \texttt{CURP} y \texttt{RFC} en \textbf{Empleado}; \texttt{CURP} y \texttt{Cedula} en \textbf{Gerente}; \texttt{idSucursal}, \texttt{CURP} y \texttt{Cedula} en \textbf{Administrar}; e \texttt{idCliente} e \texttt{idTarjeta} en \textbf{Registrar}.
+
+    \item En las seis tablas de atributos multivaluados y en las subclases sin atributos propios (\textbf{Cajero} y \textbf{EncargadoPremios}), todos los atributos forman la llave primaria y el conjunto de dependencias no triviales es vacío.
+
+    \item Se cuidaron matices del caso de uso: \textbf{DiaApertura} incluye \texttt{HoraApertura} y \texttt{HoraCierre} en su llave para admitir horarios partidos por día; \textbf{Reparar} incluye \texttt{Fecha} y \textbf{Almacenamiento} incluye \texttt{FechaRotacion} para conservar historiales; \texttt{CostoPuntos} no determina a \texttt{ValorAproximado} por tratarse de una estimación cercana al 50\%, y \texttt{Puntaje} no determina a \texttt{PuntosObtenidos} porque este depende también de la categoría del juego y del bono VIP del 10\%.
+\end{itemize}
+
+\subsection*{Normalización}
+\textbf{Archivo:} \texttt{mrnorm\_centro\_entretenimiento.drawio} \textbar{} \textbf{Reporte:} Normalización
+
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item Se aplicó el proceso de verificación hasta Tercera Forma Normal (3FN) sobre las 30 relaciones del modelo lógico utilizando cerraduras de atributos.
+
+    \item Todas las relaciones satisfacen la 1FN desde su construcción al manejar únicamente dominios atómicos y separar los atributos multivaluados.
+
+    \item Al calcular las cerraduras de las llaves candidatas en cada relación se comprobó que no existen dependencias parciales (2FN) ni dependencias transitivas de atributos no primos, pues en todas las dependencias no triviales el determinante es superllave (3FN).
+
+    \item En consecuencia, no fue necesario descomponer ninguna tabla adicional y el esquema normalizado conserva las 30 relaciones listas para su traducción al modelo físico.
+\end{itemize}
+
+\subsection*{Modelo Físico}
+\textbf{Archivo:} \texttt{ddl\_centro\_entretenimiento.sql} \textbar{} \textbf{Reporte:} Traducción del Modelo Lógico al Modelo Físico
+
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item El esquema se implementó en PostgreSQL con sus 30 tablas documentadas mediante instrucciones \texttt{COMMENT ON} sobre tablas, columnas y restricciones.
+
+    \item \textbf{Integridad de entidad:} Se declararon todas las llaves primarias simples y compuestas y se reforzó la unicidad de llaves candidatas alternas mediante restricciones \texttt{UNIQUE} (\texttt{RFC} en \textbf{Empleado}, \texttt{Cedula} en \textbf{Gerente}, \texttt{CURP} y \texttt{Cedula} en \textbf{Administrar}, e \texttt{idTarjeta} en \textbf{Registrar}).
+
+    \item \textbf{Integridad de dominio:} Se aplicó \texttt{NOT NULL} de forma generalizada, dejando opcionales únicamente los campos que el negocio permite omitir (\texttt{NumInterior} en \textbf{Sucursal} y \textbf{Administrar}, y \texttt{ApellidoMaterno} en \textbf{Cliente}). Se incorporaron restricciones \texttt{CHECK} para validar expresiones regulares (\texttt{CURP} de 18 caracteres, \texttt{RFC} de 13, teléfonos de 10 dígitos y cédulas de 7 u 8 dígitos), dominios cerrados (\texttt{Estado} en \textbf{Tarjeta}, \texttt{EstadoMaquina}, \texttt{Sexo}, \texttt{CategoriaEdad} y \texttt{MetodoPago}), y reglas operativas (\texttt{Costo} positivo y múltiplo de 10 en \textbf{Juego}, puntos fijos por subtipo de juego, empleados mayores de 18 años, fechas no futuras y horarios donde la hora de cierre o fin supera a la de inicio).
+
+    \item \textbf{Políticas de integridad referencial:}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
+        \item \texttt{ON UPDATE CASCADE} en todas las llaves foráneas, asegurando que cualquier actualización de una llave primaria se propague automáticamente.
+        \item \texttt{ON DELETE CASCADE} en tablas dependientes cuyos registros pierden sentido sin la tupla padre (atributos multivaluados, subtipos de herencia, \textbf{DiaApertura}, \textbf{Administrar}, \textbf{Almacenamiento} respecto a \textbf{Sucursal} e \textbf{Incluir} respecto a \textbf{Canje}).
+        \item \texttt{ON DELETE RESTRICT} en tablas con peso operativo e histórico (\textbf{Sucursal}, \textbf{Empleado}, \textbf{Cliente}, \textbf{Tarjeta}, \textbf{Máquina}, \textbf{Juego}, \textbf{Premio} y subtipos operativos) para evitar la pérdida masiva accidental de historiales de recargas, partidas, canjes, reparaciones o asignaciones laborales.
+    \end{itemize}
+\end{itemize}
+
+\subsection*{Poblamiento}
+\textbf{Archivo:} \texttt{dml\_centro\_entretenimiento.sql} \textbar{} \textbf{Reporte:} Traducción del Modelo Lógico al Modelo Físico (Poblamiento de tablas)
+
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item El poblamiento generado se realizó exclusivamente con tablas con llaves foráneas, por lo que las restricciones de integridad referencial estuvieron muy presentes en la conservación de la consistencia de los datos. Todos los registros se almacenaron en el DML del proyecto, conservando la cantidad mínima de comandos (y maximizando las inserciones por cada uno) para optimizar el tiempo de ejecución.
+
+    \item \textbf{Herramientas:} Se utilizó Python con la biblioteca Faker (configuración regional \texttt{es\_MX} y semilla fija 2026) para empleados, clientes, tarjetas y sus relaciones asociadas, validando formatos y unicidad con sentencias \texttt{assert}; y Mockaroo para el resto de las tablas base y transaccionales, combinando descargas cuando una tabla superaba el límite de 1,000 filas de la versión gratuita.
+
+    \item \textbf{Dimensionamiento:} Se fijó una base de 1,000 sucursales (con 1,000 gerentes para cubrir la relación $1:1$ \textbf{Administrar}) y a partir de ella se escaló el resto del esquema: 4,000 empleados, 5,000 clientes con sus tarjetas, 4,000 juegos, 1,000 premios, 7,000 horarios de apertura, 1,000 máquinas, 5,000 partidas, 4,000 recargas, 3,000 canjes y 4,000 reparaciones, garantizando volumen suficiente para que todas las consultas superen el mínimo de 50 tuplas.
+
+    \item \textbf{Coherencia de los datos:} Los juegos se generaron en ciclo de categorías (0 a 3) para poblar exactamente una subclase por juego; los premios se generaron en cuatro bloques por \texttt{CategoriaEdad} con nombres acordes y \texttt{ValorAproximado} igual al 50\% de \texttt{CostoPuntos}; y las máquinas se ponderaron para que aproximadamente el 75\% (760 de 1,000) estuviera activa, logrando un escenario más realista.
+
+    \item \textbf{Orden de cargas:} Los bloques de inserción respetan las dependencias de llaves foráneas (primero tablas independientes, luego subclases y atributos multivaluados, y al final tablas transaccionales). Los valores generados (\texttt{CURP}, \texttt{RFC}, correos y teléfonos) respetan los formatos y unicidad exigidos por el DDL, aunque son ficticios (por ejemplo, los dos últimos caracteres de la \texttt{CURP} no calculan el dígito verificador oficial).
+\end{itemize}
+
+\subsection*{Procedimientos Almacenados y Disparadores}
+\textbf{Archivo:} \texttt{progdb\_centro\_entretenimiento.sql} \textbar{} \textbf{Reporte:} Procedimientos Almacenados y Disparadores
+
+Se emplearon disparadores para validar reglas de negocio que involucran más de una tabla (y que por tanto no pueden expresarse con restricciones \texttt{CHECK}) y procedimientos almacenados para encapsular operaciones de varios pasos que deben ejecutarse de manera íntegra.
+
+\textbf{Disparadores}
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item \textbf{\texttt{trg\_partida\_maquina\_disponible} (función \texttt{fn\_validar\_maquina\_disponible}):} Se activa antes de insertar una partida o modificar su máquina asignada, impidiendo registrar partidas en máquinas cuyo estado operativo (\texttt{EstadoMaquina}) sea distinto de \texttt{'activo'}.
+
+    \item \textbf{\texttt{trg\_validar\_administrar} (función \texttt{valida\_administrar}):} El segundo disparador es esencial para que los valores de la tabla \textbf{Administrar} sean consistentes con los registros de las tablas \textbf{Gerente} y \textbf{Sucursal} a las que hacen referencia, ya que, sin el disparador, se podrían agregar datos de teléfono, cédula y dirección que no coinciden con los demás registros. Una consideración de diseño fue asumir que la base ya no era modificable, por lo que no se eliminaron los atributos redundantes, sino que se implementó dicho disparador como una medida ante una situación en la que una base de datos expandía las tablas que abarca, dando paso a sistemas donde los registros ya están integrados y es necesario encontrar una solución que prevenga inconsistencias. Esto se implementó en el archivo \texttt{progdb\_centro\_entretenimiento.sql}.
+\end{itemize}
+
+\textbf{Procedimientos almacenados}
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item \textbf{\texttt{registrar\_juego\_y\_maquinas}:} Da de alta un juego en la superclase \textbf{Juego} y en su tabla hija correspondiente según \texttt{Categoria} (asignando los puntos fijos del caso de uso) e instala en una sola llamada el número indicado de máquinas en una sucursal, evitando inconsistencias de herencia.
+
+    \item \textbf{\texttt{reabastecer\_premio\_sucursal}:} Registra entradas de inventario en \textbf{Almacenamiento}; si ya existe una entrada del mismo premio en la misma sucursal y fecha, acumula las unidades en lugar de provocar un conflicto de llave primaria, e informa la categoría por puntos (\texttt{CategoriaPuntos}, atributo calculado).
+
+    \item \textbf{\texttt{cambiar\_estado\_tarjeta}:} Gestiona los cambios de estado de una tarjeta (\texttt{'Activa'}, \texttt{'Bloqueada'}, \texttt{'Cancelada'}) aplicando la regla de que una tarjeta cancelada es terminal y no puede reactivarse ni bloquearse.
+\end{itemize}
+
+\textbf{Nota operativa:} Los disparadores se crean después de ejecutar el poblamiento inicial, por lo que regulan todas las inserciones y actualizaciones posteriores sin alterar los registros de prueba cargados previamente.
+
+\subsection*{Consultas}
+\textbf{Archivos:} \texttt{dql\_centro\_entretenimiento.sql} y \texttt{reporte\_centro\_entretenimiento.pdf} \textbar{} \textbf{Reporte:} Consultas
+
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item Se diseñaron 15 consultas no triviales orientadas a la toma de decisiones en PuellaGame, abarcando productividad de técnicos, faltantes y rotación de inventario de premios, ingresos por recargas frente a nómina, historial de gasto e inactividad de clientes, horarios valle contra horas pico, reincidencia y disponibilidad de máquinas, estacionalidad de visitas y preferencias de juego por estado y rango de edad.
+
+    \item Todas las consultas se documentan en \texttt{reporte\_centro\_entretenimiento.pdf} con su utilidad para el negocio, muestras representativas de resultados, indicadores, gráficas de apoyo en casos clave y conclusiones ejecutivas.
+\end{itemize}
+
+\newpage
+
+% =============================================================================
+\seccion{Limitaciones}
+
+\begin{itemize}[parsep=6pt, itemsep=14pt]
+    \item \textbf{Datos artificiales:} Al generarse de forma aleatoria para fines de prueba, las diferencias observadas entre sucursales, técnicos, clientes o premios no reflejan un desempeño comercial real.
+
+    \item \textbf{Generación independiente de inventario y canjes:} Las tablas \textbf{Almacenamiento} e \textbf{Incluir} se poblaron por separado; solo 637 de los 1,000 premios registran entradas en almacén mientras que los canjes cubren 953, por lo que algunos premios aparecen canjeados sin entradas previas (situación documentada en la consulta correspondiente).
+
+    \item \textbf{Asignación aleatoria de máquinas:} Al distribuir las 1,000 máquinas al azar entre las 1,000 sucursales, 637 sucursales cuentan con máquinas asignadas y el resto permanece sin equipos en la muestra inicial.
+
+    \item \textbf{Creación posterior de disparadores:} Al instalarse los disparadores después del DML, 1,142 de las 5,000 partidas de prueba permanecen asociadas a máquinas no activas; el disparador garantiza que no se registren nuevas partidas inválidas a partir de la puesta en marcha.
+
+    \item \textbf{Límite de descarga en Mockaroo:} La versión gratuita restringe la exportación a 1,000 filas por archivo, por lo que las tablas de mayor volumen se integraron uniendo múltiples descargas consistentes con el DDL.
+\end{itemize}
+
 \end{document}
