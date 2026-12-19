@@ -2,13 +2,15 @@
 
 -- Disparador trg_partida_maquina_disponible
 -- Impide registrar partidas en máquinas que no estén 'activo'.
+-- Se ejecuta antes de insertar una partida o de cambiar su máquina; se usa un
+-- disparador porque el estado está en Maquina y un CHECK no puede consultarlo.
 CREATE OR REPLACE FUNCTION fn_validar_maquina_disponible()
 RETURNS TRIGGER
 AS $$
 DECLARE
     v_maquina Maquina%ROWTYPE;
 BEGIN
-    -- Se consulta la máquina donde se quiere registrar la partida
+    -- Se consulta la máquina donde se quiere registrar la partida  
     SELECT * INTO v_maquina
     FROM Maquina
     WHERE idMaquina = NEW.idMaquina;
