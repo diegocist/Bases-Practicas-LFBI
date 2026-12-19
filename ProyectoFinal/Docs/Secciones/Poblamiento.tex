@@ -677,7 +677,7 @@ Ya que cada gerente necesita tener un registro de administración a una sucursal
 \end{center}
 Ya que el orden de asignación secuencial de CURPs de gerente e IDs de sucursal fue el mismo que para la tabla \texttt{Trabajar}, entonces los registros son consistentes entre ambas tablas.
 
-Finalmente, para generar 4000 registros, bastó con generar 4 datasets a partir de la misma configuración e incrementando el valor inicial de \texttt{numRecarga} en 1000 por cada nueva generación. 
+Finalmente, para generar 4000 registros, bastó con generar cuatro datasets a partir de la misma configuración e incrementando el valor inicial de \texttt{numRecarga} en 1000 por cada nueva generación. 
 
 \subsubsection*{Recarga (4000 filas)}
 Cada recarga requiere idenficar la tarjeta que aplica, quién ejecuta la recarga y en qué sucursal, además del monto, tipo de pago, hora y fecha, por lo que se consultaron datasets externos y se emplearon valores al azar.
@@ -702,7 +702,7 @@ Al ser valores de prueba generados en Mockaroo, la sucursal en la que se aplica 
 \end{tabular}
 \end{center}
 
-Finalmente, para generar 4000 registros, bastó con generar 4 datasets a partir de la misma configuración e incrementando el valor inicial de \texttt{numRecarga} en 1000 por cada nueva generación. 
+Finalmente, para generar 4000 registros, bastó con generar cuatro datasets a partir de la misma configuración e incrementando el valor inicial de \texttt{numRecarga} en 1000 por cada nueva generación. 
 
 \subsubsection*{Canje (3000 filas)}
 Cada canje requiere idenficar la tarjeta que lo solicita, quién se encarga de realizarlo y en qué sucursal, además de la hora y fecha, por lo que se consultaron datasets externos y se emplearon valores al azar.
@@ -725,7 +725,7 @@ Al ser valores de prueba generados en Mockaroo, la sucursal en la que se aplica 
 \end{tabular}
 \end{center}
 
-Finalmente, para generar 3000 registros, bastó con generar 3 datasets a partir de la misma configuración e incrementando el valor inicial de \texttt{idCanje} en 1000 por cada nueva generación. 
+Finalmente, para generar 3000 registros, bastó con generar tres datasets a partir de la misma configuración e incrementando el valor inicial de \texttt{idCanje} en 1000 por cada nueva generación. 
 
 \subsubsection*{Reparar (4000 filas)}
 Cada registro de reparación requiere determinar el encargado, la máquina a reparar, el tipo de reparación y el problema en cuestión a solucionar.
@@ -748,13 +748,10 @@ Para hacer coincidir el tipo de reparación con el tipo de problema, se generó 
 \end{tabular}
 \end{center}
 
-Finalmente, para generar 4000 registros, bastó con generar 4 datasets a partir de la misma configuración de atributos y, ya que la llave primaria de la tabla depende de la triada \texttt{(idMaquina, CURP, Fecha)}, los posibles valores repetidos fueron sustituidos tras ejecutar el archivo de manipulación de datos.
-\subsubsection*{Reparar (4000 filas)}
-Cada registro de reparación requiere determinar el encargado, la máquina a reparar, el tipo de reparación y el problema en cuestión a solucionar.
+Finalmente, para generar 4000 registros, bastó con generar cuatro datasets a partir de la misma configuración de atributos y, ya que la llave primaria de la tabla depende de la triada \texttt{(idMaquina, CURP, Fecha)}, los posibles valores repetidos fueron sustituidos tras ejecutar el archivo de manipulación de datos.
 
-Existiendo 1000 registros de sucursales con identificadores en valor creciente y comenzando desde 1, entonces se conoce el intervalo exacto del atributo, por lo que no fue necesario importar el dataset, sino que bastó con tomar valores aleatorios del intervalo $[1,1000]$.
-
-Para hacer coincidir el tipo de reparación con el tipo de problema, se generó una lista de cardinalidad 4 para cada atributo, y la asignaciones se realizaron de forma secuencial. Por otra parte, el resto de asignaciones se realizó de forma aleatoria.
+\subsubsection*{Certificacion (4000 filas)}
+Para generar los valores de prueba, se
 
 \begin{center}
 \begin{tabular}{p{2.8cm} p{9cm} p{3.3cm}}
