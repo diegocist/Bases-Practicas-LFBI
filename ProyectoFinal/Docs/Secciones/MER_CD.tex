@@ -1,4 +1,4 @@
-\seccion{Consideraciones de diseño para el MER}
+    \seccion{Consideraciones de diseño para el MER}
 
 Antes de pasar a la descripción precisa del Modelo Entidad-Relación (MER), es importante destacar algunas consideraciones de diseño que se tomaron en cuenta:
 
@@ -28,6 +28,9 @@ Antes de pasar a la descripción precisa del Modelo Entidad-Relación (MER), es 
     \item Para los datos que admiten múltiples valores por entidad (como correos electrónicos, teléfonos, certificaciones técnicas y días u horarios de apertura), se optó por modelarlos como atributos multivaluados (\texttt{Correo}, \texttt{Teléfono}, \texttt{CorreoElectronico}, \texttt{Certificacion} y \texttt{DíaApertura}) con el fin de no restringir la cantidad de registros asociados.
 
     \item Asimismo, se decidió definir como atributos calculados aquellos valores que pueden obtenerse dinámicamente a partir de otros datos o transacciones registradas en el sistema (tales como \texttt{Saldo} y \texttt{Puntos} en \textbf{Tarjeta}, o \texttt{Edad}, \texttt{NumVisita} y \texttt{RangoVIP} en \textbf{Cliente}), evitando así redundancia e inconsistencias.
+
+    \item Para monitorear el almacenamiento de los premios en cada sucursal, se consideró conveniente agregar el atributo \texttt{FechaRotacion}. Este atributo no se menciona dentro del caso de uso; sin embargo, almacenar información sobre las fechas en que se actualizó o se reabasteció el inventario puede ser útil a medida que el negocio crece. El atributo se aplicó dentro de la relación \textit{Almacenar}, pues esta información depende tanto del premio como de la sucursal. Registrar esta fecha nos sirve para identificar los registros dentro de esta relación.
+
 
     \item Finalmente, respecto a los mantenimientos de las máquinas, se decidió modelarlos mediante la relación $N:M$ \texttt{REPARAR} entre \textbf{Técnico} y \textbf{Máquina} —con sus atributos descriptivos \texttt{Tipo}, \texttt{Problema} y \texttt{Fecha}— en lugar de crear una entidad independiente, ya que representan directamente el evento de interacción entre ambas entidades.
 \end{itemize}
