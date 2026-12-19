@@ -1,6 +1,7 @@
 -- Consulta 1.
--- Identifica a los 10 tecnicos con mas reparaciones de cada especialidad, junto con las maquinas distintas que han atendido,
--- el numero de certificaciones que tienen y la fecha de su ultima reparacion.
+-- Identifica a los 10 técnicos con más reparaciones de cada especialidad, junto con las máquinas distintas que han atendido,
+-- el número de certificaciones que tienen y la fecha de su última reparación.
+-- Los técnicos con el mismo número de reparaciones comparten lugar, por lo que una especialidad puede tener más de 10 filas.
 SELECT te.Especialidad,
        e.CURP,
        e.Nombre,
@@ -9,6 +10,8 @@ SELECT te.Especialidad,
        rep.maquinas_distintas,
        COALESCE(cer.certificaciones, 0) AS certificaciones,
        rep.ultima_reparacion,
+       -- Lugar del técnico en su especialidad: 1 más el número de compañeros de la misma
+       -- especialidad que tienen más reparaciones que él.
        1 + (SELECT COUNT(*)
             FROM Tecnico te2
             JOIN (SELECT CURP, COUNT(*) AS total
@@ -18,15 +21,22 @@ SELECT te.Especialidad,
               AND r2.total > rep.total_reparaciones) AS lugar_en_especialidad
 FROM Tecnico te
 JOIN Empleado e ON e.CURP = te.CURP
-JOIN (SELECT CURP,
+JOIN (
+      -- Subconsulta para obtener, por técnico, el total de reparaciones, las máquinas distintas
+      -- que atendió y la fecha de su última reparación.
+      SELECT CURP,
              COUNT(*) AS total_reparaciones,
              COUNT(DISTINCT idMaquina) AS maquinas_distintas,
              MAX(Fecha) AS ultima_reparacion
       FROM Reparar
       GROUP BY CURP) rep ON rep.CURP = te.CURP
-LEFT JOIN (SELECT CURP, COUNT(*) AS certificaciones
+LEFT JOIN (
+           -- Subconsulta para contar las certificaciones de cada técnico; se usa LEFT JOIN
+           -- para no perder a los técnicos que no tienen ninguna.
+           SELECT CURP, COUNT(*) AS certificaciones
            FROM Certificacion
            GROUP BY CURP) cer ON cer.CURP = te.CURP
+-- Solo se conservan los técnicos que ocupan del lugar 1 al 10 de su especialidad.
 WHERE 1 + (SELECT COUNT(*)
            FROM Tecnico te2
            JOIN (SELECT CURP, COUNT(*) AS total
@@ -37,7 +47,8 @@ WHERE 1 + (SELECT COUNT(*)
 ORDER BY te.Especialidad, lugar_en_especialidad, rep.maquinas_distintas DESC, e.CURP;
 
 -- Consulta 2.
--- Identifica los premios que se han canjeado en mayor cantidad que las unidades recibidas en los almacenes, para saber cuales reabastecer primero.
+-- Identifica los premios que se han canjeado en mayor cantidad que las unidades recibidas en los almacenes, para saber cuáles reabastecer primero.
+-- Un premio sin entradas en almacén o sin canjes se considera con 0 unidades, y el faltante es la diferencia entre canjeadas y recibidas.
 SELECT p.idPremio,
        p.Nombre,
        p.CategoriaEdad,
@@ -46,12 +57,18 @@ SELECT p.idPremio,
        COALESCE(c.canjeadas, 0) AS unidades_canjeadas,
        COALESCE(c.canjeadas, 0) - COALESCE(r.recibidas, 0) AS unidades_faltantes
 FROM Premio p
-LEFT JOIN (SELECT idPremio, SUM(CantidadRecibida) AS recibidas
+LEFT JOIN (
+           -- Subconsulta para sumar las unidades recibidas de cada premio
+           -- en los almacenes de todas las sucursales.
+           SELECT idPremio, SUM(CantidadRecibida) AS recibidas
            FROM Almacenamiento
            GROUP BY idPremio) r ON r.idPremio = p.idPremio
-LEFT JOIN (SELECT idPremio, SUM(Cantidad) AS canjeadas
+LEFT JOIN (
+           -- Subconsulta para sumar las unidades canjeadas de cada premio.
+           SELECT idPremio, SUM(Cantidad) AS canjeadas
            FROM Incluir
            GROUP BY idPremio) c ON c.idPremio = p.idPremio
+-- Solo se conservan los premios con más unidades canjeadas que recibidas.
 WHERE COALESCE(c.canjeadas, 0) > COALESCE(r.recibidas, 0)
 ORDER BY unidades_faltantes DESC, p.idPremio;
 

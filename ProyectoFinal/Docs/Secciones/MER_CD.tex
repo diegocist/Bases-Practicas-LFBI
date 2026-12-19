@@ -2,9 +2,9 @@
 
 Antes de pasar a la descripción precisa del Modelo Entidad-Relación (MER), es importante destacar algunas consideraciones de diseño que se tomaron en cuenta:
 
-\begin{itemize}
+\begin{itemize}[parsep=6pt, itemsep=14pt]
     \item Se optó por otorgarles identificadores propios (llaves sustitutas) a las entidades fuertes cuya identificación a partir de sus atributos naturales resultaría ambigua o poco práctica:
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item \textbf{Sucursal (\texttt{idSucursal}):} Resulta riesgoso usar el nombre de la sucursal para identificarla, pues suele asociarse a la ciudad en la que se encuentra y existen múltiples localidades con el mismo nombre en México. Por otra parte, aunque la dirección permitiría distinguirla, requeriría utilizar cinco atributos distintos, lo cual es poco práctico; por ello se empleó una llave sustituta.
         \item \textbf{Máquina (\texttt{IdMaquina}):} Debido a que una sucursal puede contar con varias máquinas del mismo juego y estas solo poseen su estado operativo como atributo propio, es indispensable asignarles un identificador único.
         \item \textbf{Juego (\texttt{IdJuego}), Tarjeta (\texttt{idTarjeta}), Canje (\texttt{IdCanje}), Cliente (\texttt{IdCliente}) y Premio (\texttt{IdPremio}):} Se les asignó un identificador propio para garantizar una referencia única e inequívoca en las múltiples transacciones y relaciones en las que participan.
@@ -12,7 +12,7 @@ Antes de pasar a la descripción precisa del Modelo Entidad-Relación (MER), es 
     \end{itemize}
 
     \item Por otro lado, se identificaron entidades cuya existencia e identificación dependen directamente de otra entidad fuerte:
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item \textbf{Recarga (\texttt{numRecarga}):} No es posible efectuar una recarga sin una tarjeta asociada, por lo que resulta más natural identificar cada abono mediante un consecutivo ligado a la tarjeta correspondiente (\textbf{Tarjeta}) a través de la relación \texttt{PEDIR}.
         \item \textbf{Partida (\texttt{numPartida}):} Toda partida ocurre necesariamente en una máquina física específica, por lo que se modeló como entidad débil identificada de forma secuencial por máquina (\textbf{Máquina}) mediante la relación \texttt{REPRODUCIR}.
     \end{itemize}

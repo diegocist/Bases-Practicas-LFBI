@@ -67,7 +67,7 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
         Así, las relaciones para ambas herencias se modelaron de la siguiente forma:
     \end{quote}
 
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item \textbf{Juego}
         \begin{itemize}
             \item \texttt{IdJuego} (FK): \texttt{SERIAL4}
@@ -148,7 +148,7 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
     \end{itemize}
 
     De esta traducción se derivaron las tablas:
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item \textbf{Maquina}
         \begin{itemize}
             \item \texttt{idMaquina} (PK): \texttt{SERIAL4}
@@ -231,7 +231,7 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
 \subsection*{Relaciones 1-1 (participación total o parcial de ambos lados):}
     
     Para estas relaciones se realizó una traducción tal cual de la relación. Podemos notar que al hacer esta traducción, algunos de los atributos se guardan dos veces dentro de la base de datos, lo cual implica un riesgo para la integridad de los mismos, pues estos datos deben coincidir. La solución a este problema se presentará en la implementación de la base de datos. De esta traducción se derivaron las tablas:
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item \textbf{Registrar} entre cliente y tarjeta.
         \begin{itemize}
             \item \texttt{idCliente} (FK): \texttt{INT}
@@ -262,7 +262,7 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
 \subsection*{Relaciones N:M:}
     
     Siguiendo las reglas de traducción, estas relaciones generan tabla, almacenando las conexiones entre los ejemplares de las tablas que une y los atributos propios de la relación. De esta traducción se generaron las tablas:
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item \textbf{Trabajar}
         \begin{itemize}
             \item \texttt{idSucursal} (FK): \texttt{INT}
@@ -305,7 +305,7 @@ Para realizar la traducción del modelo Entidad-Relación al modelo Relacional, 
 \subsection*{Atributos Multivaluados:}
     
     Son atributos con múltiples valores; para manejarlos sin perder la atomicidad de los valores en el modelo, se usa una tabla para alojar los valores. De esta traducción se obtuvieron las tablas:
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item \textbf{CorreoEmpleado}
         \begin{itemize}
             \item \texttt{CURP} (PK, FK): \texttt{VARCHAR(18)}

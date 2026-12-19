@@ -1,7 +1,7 @@
 \seccion{Modelo Entidad-Relación}
 A continuación se describirá el Modelo Entidad-Relación.
 \subsection*{Entidades fuertes}
-\begin{enumerate}
+\begin{enumerate}[parsep=6pt, itemsep=14pt]
     \item \textbf{SUCURSAL} Con los atributos:
     \begin{itemize}
         \item idSucursal: llave primaria de la entidad (simple)
@@ -101,9 +101,9 @@ A continuación se describirá el Modelo Entidad-Relación.
 \end{enumerate}
 
 \newpage
-\section*{Subentidades (Herencia)}
+\subsection*{Subentidades (Herencia)}
 
-\begin{enumerate}
+\begin{enumerate}[parsep=6pt, itemsep=14pt]
     \item \textbf{DISPAROS} (subentidad de \textbf{JUEGO}) Con los atributos:
     \begin{itemize}
         \item PuntosPorAcierto: puntos otorgados por cada acierto en el juego (simple)
@@ -148,7 +148,7 @@ A continuación se describirá el Modelo Entidad-Relación.
 
 \subsection*{Entidades débiles}
 
-\begin{enumerate}
+\begin{enumerate}[parsep=6pt, itemsep=14pt]
     \item \textbf{RECARGA} (entidad débil de \textbf{TARJETA}) Con los atributos:
     \begin{itemize}
         \item numRecarga: atributo discriminante o llave parcial de la entidad débil (simple)
@@ -174,7 +174,7 @@ A continuación se describirá el Modelo Entidad-Relación.
 
 \subsection*{Relaciones fuertes}
 
-\begin{enumerate}
+\begin{enumerate}[parsep=6pt, itemsep=14pt]
     \item \textbf{REGISTRAR} Cliente -- Tarjeta (1:1)
     \begin{itemize}
         \item \textbf{Cliente:} total (1,1). Todo cliente registrado en el sistema debe poseer obligatoriamente una y solo una tarjeta activa para ser identificado.
@@ -279,10 +279,9 @@ A continuación se describirá el Modelo Entidad-Relación.
     
 \end{enumerate}
 
-\newpage
 \subsection*{Relaciones débiles}
 
-\begin{enumerate}
+\begin{enumerate}[parsep=6pt, itemsep=14pt]
     \item \textbf{PEDIR} Tarjeta -- Recarga (1:N)
     \begin{itemize}
         \item \textbf{Tarjeta:} parcial (0,N). Una tarjeta recién adquirida puede no haber realizado recargas o contar con múltiples recargas registradas.

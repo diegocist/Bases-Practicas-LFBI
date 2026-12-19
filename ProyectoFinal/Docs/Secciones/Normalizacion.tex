@@ -3,7 +3,7 @@
 A partir de las consideraciones anteriores, procederemos con el proceso de Normalización. Para este proyecto, se aplicará la normalización hasta llegar a la 3FN. 
 
 En primera instancia, notemos que por la construcción de nuestro modelo, cada atributo tiene un dominio con valores atómicos, de modo que todas las relaciones ya cumplen con la 1FN. De este modo para cada relación, basta con revisar que se cumpla la 2FN y la 3FN.
-\begin{itemize}
+\begin{itemize}[parsep=6pt, itemsep=14pt]
     \item \textbf{Juego:} 
     
     \texttt{Juego(idJuego, Nombre, Costo, Categoria)} con 
@@ -12,13 +12,13 @@ En primera instancia, notemos que por la construcción de nuestro modelo, cada a
 
     Notemos que en la relación anterior solo tenemos una dependencia funcional agrupada, de modo que al obtener la cerradura del atributo \texttt{idJuego} obtenemos lo siguiente:
 
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item $\{idJuego\}^+ = \{idJuego \text{ } Nombre \text{ } Costo \text{ } Categoria\}$
     \end{itemize}
 
     Así, \texttt{idJuego} es una llave candidata para la relación. Tomando a esta llave como llave primaria de la relación, podemos observar que contiene un único atributo, por lo que ya está en 2FN; además, notemos que esta llave aparece en el lado izquierdo de todas las dependencias funcionales en la relación, por lo que no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
     
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item \textbf{Disparos:} 
         
         \texttt{Disparos(idJuego, PuntosPorAcierto)} con
@@ -91,7 +91,7 @@ En primera instancia, notemos que por la construcción de nuestro modelo, cada a
 
     Así, tanto \texttt{CURP} como \texttt{RFC} son llaves candidatas para la relación. Notemos que en este caso ambas llaves candidatas tienen un solo atributo, por lo que podemos tomar a cualquiera de las dos como llave de la relación y se cumple la 2FN, para esta relación tomaremos al CURP como la llave primaria de la relación. Además podemos observar que la relación ya está en 3FN: ya que en el lado izquierdo de todas las dependencias funcionales únicamente aparecen superllaves (\texttt{CURP} y \texttt{RFC}), por lo que no hay violaciones a la 3FN y entonces la relación ya se encuentra en 3FN.
 
-    \begin{itemize}
+    \begin{itemize}[parsep=6pt, itemsep=14pt]
         \item \textbf{Gerente:} 
         
         \texttt{Gerente(CURP, Cedula)} con
