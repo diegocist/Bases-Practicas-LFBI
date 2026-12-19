@@ -77,7 +77,7 @@
     De lo anterior se concluye que la consulta cumple su propósito: muestra qué premios necesitan atención y en qué orden. Con datos reales serviría para priorizar el reabastecimiento y detectar entradas que no se capturaron; además, como medida preventiva, convendría validar que la sucursal tenga el premio en inventario antes de registrar un canje.
 \newpage
 
-    \item Clasificar a los gerentes en orden según el monto total en recargas que se ha recibido en la sucursales que manejan durante el último año 2025.
+    \item Clasificar a los gerentes en orden según el monto total en recargas que se ha recibido en las sucursales que manejan durante el último año 2025.
     
     Esta consulta permite comparar los ingresos recibidos por las recargas de los usuarios en cada sucursal y bajo qué gerencia, lo que es útil para estrategias de priorización de fondos en la financiación de publicidad por la zona relativa a cada sucursal, así como estrategias como, por ejemplo, aumentar la recepción de propuestas de administradores que tengan recepciones bajas para mejorar los ingresos. La clasificación genera empates entre quienes comparten ingresos, empleando \texttt{DENSE\_RANK} como clasificador para mantener la fluidez de las posiciones.
 
@@ -92,23 +92,23 @@
             4 & CAJG051229HASNMBP8 & Gabino Cantú Jimínez & Sucursal Condesa & 1470.57 \\ \hline
             5 & RAAR710627HQTSLDR7 & Rodrigo Rascón Alba & Sucursal Zona Dorada & 1465.12 \\ \hline
             \multicolumn{5}{|c|}{$\vdots$} \\ \hline
-            635 & JAGH821109HDGQMRC0 & Georgina Adame Fonseca     & Sucursal Polanco & 0.00 \\ \hline
-            635 & COPE830811HMSRDSX7 & Miriam Moreno Quesada      & Sucursal Valle Oriente & 0.00 \\ \hline
-            635 & MAEJ990211HGRGSNW2 & Mercedes Guajardo Sanabria & Sucursal Lindavista & 0.00 \\ \hline
-            635 & CAJG051229HASNMBP8 & Horacio Mendoza Arredondo  & Sucursal Narvarte & 0.00 \\ \hline
-            635 & RAAR710627HQTSLDR7 & Guillermo Garay Gil        & Sucursal Reforma & 0.00 \\ \hline
+            636 & AAFG960302MJCDNRA8 & Georgina Adame Fonseca     & Sucursal Polanco & 0.00 \\ \hline
+            636 & MOQM930406MGRRSRG9 & Miriam Moreno Quesada      & Sucursal Valle Oriente & 0.00 \\ \hline
+            636 & GUSM960810MCSJNRY6 & Mercedes Guajardo Sanabria & Sucursal Lindavista & 0.00 \\ \hline
+            636 & MEAH951230HCHNRR55 & Horacio Mendoza Arredondo  & Sucursal Narvarte & 0.00 \\ \hline
+            636 & GAGG680802HJCRLLV8 & Guillermo Garay Gil        & Sucursal Reforma & 0.00 \\ \hline
         \end{tabular}
     \end{center}
 
-Los cinco mejores gerentes muestran montos totales muy cercanos entre sí, con un único líder destacado en la Sucursal Del Valle. En contraste, el grupo de sucursales sin ingresos parte desde el registro 636, lo que indica una proporción muy alta de sucursales y una revisión en el sistema que es necesaria.
+Los cinco mejores gerentes muestran montos totales muy cercanos entre sí, con un único líder destacado en la Sucursal Del Valle. En contraste, el grupo de sucursales sin ingresos parte desde el registro 636, lo que indica una proporción muy alta de sucursales inactivas y la necesidad de una revisión en el sistema.
 
-En conclusión, se puede observar una desigualdad operativa entre sucursales ya que, mientras que un grupo reducido sostiene el flujo de ingresos por recargas con rendimientos similares, más de un tercio de la red no generó movimiento alguno en el plazo definido, lo que sugiere una necesidad de verificar si hubo fallas en el registro de datos, si requieren estrategias comerciales para impulsar su captación de clientes o si mantener abiertas dichas sucursales resulta superfluo para la empresa.
+En conclusión, se puede observar una desigualdad operativa entre sucursales ya que: mientras que, un grupo reducido sostiene el flujo de ingresos por recargas con rendimientos similares, más de un tercio de la red no generó movimiento alguno en el plazo definido, lo que sugiere una necesidad de verificar si hubo fallas en el registro de datos, si requieren estrategias comerciales para impulsar su captación de clientes o si mantener abiertas dichas sucursales resulta superfluo para la empresa.
 
 \newpage
 
     \item Consultar el total gastado anualmente por cada cliente, desde 2024, así como el total gastado en ese intervalo.
     
-    Con esta consulta se puede realizar un registro de clientes que son más propensos a mantenerse en un futuro. Los registros que muestran un historial temporal permiten determinar comportamientos a futuro a través de la Minería de Datos.
+    Con esta consulta se puede realizar un registro de clientes que son más propensos a mantenerse en un futuro. Los registros que muestran un historial temporal permiten determinar comportamientos a futuro a través de la minería de datos.
 
     La consulta devuelve un total de 1000 registros, uno por cada cliente registrado. En la siguiente tabla se muestran las primeras 8 filas, ya que las últimas no aportan información por sí solas al no contar con ninguna recarga:
     \begin{center} \tiny
@@ -126,7 +126,7 @@ En conclusión, se puede observar una desigualdad operativa entre sucursales ya 
         \end{tabular}
     \end{center}
 
-    Se puede observar que, del top en clientes que más han gastado en los últimos años, destacan dos perfiles de consumo muy distintos: por un lado, habiendo clientes constantes que registran gastos en los cuatro años y encabezan la lista y, por otro lado, clientes de gasto intermitente que se posicionan en el tope por gastos concentrados en momentos puntuales.
+    Se puede observar que, del top en clientes que más han gastado en los últimos años, destacan dos perfiles de consumo muy distintos: por un lado, hay clientes constantes que registran gastos en los cuatro años y encabezan la lista y, por otro lado, clientes de gasto intermitente que se posicionan en el tope por gastos concentrados en momentos puntuales.
 
     De esto se puede concluir que el total de gasto no depende únicamente de la antigüedad ni de una frecuencia continua, sino que existen comportamientos que varían mucho, lo que se puede estudiar para determinar si influyen factores como publicidad, videojuegos o premios en tendencia, etc.
 

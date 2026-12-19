@@ -72,13 +72,16 @@ BEGIN
     END IF;
 
     -- Se verifica la coincidencia
-    IF NEW.Colonia IS DISTINCT FROM v_sucursal.Colonia OR
-       NEW.Estado IS DISTINCT FROM v_sucursal.Estado OR
-       NEW.Calle IS DISTINCT FROM v_sucursal.Calle OR
-       NEW.NumExterior IS DISTINCT FROM v_sucursal.NumExterior OR
-       NEW.NumInterior IS DISTINCT FROM v_sucursal.NumInterior THEN
-        RAISE EXCEPTION 'La dirección proporcionada no coincide con la registrada para la sucursal %.',
-            NEW.idSucursal;
+    IF 
+        NEW.Telefono IS DISTINCT FROM v_sucursal.Telefono OR
+        NEW.Nombre IS DISTINCT FROM v_sucursal.Nombre OR
+        NEW.Colonia IS DISTINCT FROM v_sucursal.Colonia OR
+        NEW.Estado IS DISTINCT FROM v_sucursal.Estado OR
+        NEW.Calle IS DISTINCT FROM v_sucursal.Calle OR
+        NEW.NumExterior IS DISTINCT FROM v_sucursal.NumExterior OR
+        NEW.NumInterior IS DISTINCT FROM v_sucursal.NumInterior THEN
+            RAISE EXCEPTION 'La dirección proporcionada no coincide con la registrada para la sucursal %.',
+                NEW.idSucursal;
     END IF;
 
     RETURN NEW;
