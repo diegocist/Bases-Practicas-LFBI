@@ -129,138 +129,7 @@ En conclusión, se puede observar una desigualdad operativa entre sucursales ya 
     Se puede observar que, del top en clientes que más han gastado en los últimos años, destacan dos perfiles de consumo muy distintos: por un lado, hay clientes constantes que registran gastos en los cuatro años y encabezan la lista y, por otro lado, clientes de gasto intermitente que se posicionan en el tope por gastos concentrados en momentos puntuales.
 
     De esto se puede concluir que el total de gasto no depende únicamente de la antigüedad ni de una frecuencia continua, sino que existen comportamientos que varían mucho, lo que se puede estudiar para determinar si influyen factores como publicidad, videojuegos o premios en tendencia, etc.
-
-    
-    \item La consulta identifica, dentro de cada especialidad técnica, a los 10 técnicos con más reparaciones registradas, junto con las máquinas distintas que atendieron, el número de certificaciones que poseen y la fecha de su última reparación. \\ \\
-Combina \texttt{Tecnico}, \texttt{Empleado}, \texttt{Reparar} y \texttt{Certificacion}. Una subconsulta agrupa las reparaciones por técnico; otra cuenta sus certificaciones (con \texttt{LEFT JOIN} para no perder a quienes no tienen ninguna), y una subconsulta correlacionada calcula el lugar de cada técnico dentro de su especialidad contando cuántos compañeros de la misma especialidad tienen más reparaciones. Solo se conservan los lugares 1 a 10, por lo que los empates pueden dejar más de 10 filas por especialidad.
-
-\begin{lstlisting}[language=SQL]
-SELECT te.Especialidad,
-       e.CURP,
-       e.Nombre,
-       e.ApellidoPaterno,
-       rep.total_reparaciones,
-       rep.maquinas_distintas,
-       COALESCE(cer.certificaciones, 0) AS certificaciones,
-       rep.ultima_reparacion,
-       1 + (SELECT COUNT(*)
-            FROM Tecnico te2
-            JOIN (SELECT CURP, COUNT(*) AS total
-                  FROM Reparar
-                  GROUP BY CURP) r2 ON r2.CURP = te2.CURP
-            WHERE te2.Especialidad = te.Especialidad
-              AND r2.total > rep.total_reparaciones) AS lugar_en_especialidad
-FROM Tecnico te
-JOIN Empleado e ON e.CURP = te.CURP
-JOIN (SELECT CURP,
-             COUNT(*) AS total_reparaciones,
-             COUNT(DISTINCT idMaquina) AS maquinas_distintas,
-             MAX(Fecha) AS ultima_reparacion
-      FROM Reparar
-      GROUP BY CURP) rep ON rep.CURP = te.CURP
-LEFT JOIN (SELECT CURP, COUNT(*) AS certificaciones
-           FROM Certificacion
-           GROUP BY CURP) cer ON cer.CURP = te.CURP
-WHERE 1 + (SELECT COUNT(*)
-           FROM Tecnico te2
-           JOIN (SELECT CURP, COUNT(*) AS total
-                 FROM Reparar
-                 GROUP BY CURP) r2 ON r2.CURP = te2.CURP
-           WHERE te2.Especialidad = te.Especialidad
-             AND r2.total > rep.total_reparaciones) <= 10
-ORDER BY te.Especialidad, lugar_en_especialidad, rep.maquinas_distintas DESC, e.CURP;
-\end{lstlisting}
-
-\noindent La información sirve para reconocer al personal técnico más productivo de cada especialidad y detectar dónde se concentra la carga de trabajo. También ayuda a decidir a quién asignar los mantenimientos más delicados y qué especialidades podrían necesitar más personal.
-
-\subsubsection*{Resultados}
-
-La consulta devolvió 121 técnicos pertenecientes a 8 especialidades; 9 de ellos ocupan el primer lugar de su especialidad (hay empates). En total, los técnicos de la lista tienen entre 6 y 12 reparaciones; la siguiente tabla muestra los técnicos en primer lugar de cada especialidad:
-
-\begin{table}[htbp]
-    \centering
-    \renewcommand{\arraystretch}{1.2}
-    \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|l|l|c|c|c|c|}
-            \hline
-            \textbf{Especialidad} & \textbf{Técnico (lugar 1)} & \textbf{Reparaciones} & \textbf{Máquinas distintas} & \textbf{Certificaciones} & \textbf{Última reparación} \\ \hline
-            Microsoldadura y Rescate de Placas Base & Jaime Fernández & 12 & 12 & 2 & 2026-11-29 \\ \hline
-            Diagnóstico Térmico y Silenciamiento & Anabel Alba & 11 & 11 & 2 & 2025-07-31 \\ \hline
-            Diagnóstico Térmico y Silenciamiento & Adela Villalpando & 11 & 11 & 2 & 2026-08-06 \\ \hline
-            Recuperación de Medios Ópticos & Gabino Zayas & 11 & 11 & 2 & 2026-05-19 \\ \hline
-            Soporte de Máquinas de Simulación y Realidad Virtual & Jonás Gollum & 11 & 10 & 2 & 2026-09-23 \\ \hline
-            Especialista en Periféricos y Háptica & Carlota Huerta & 10 & 10 & 2 & 2026-03-24 \\ \hline
-            Ingeniería Inversa y Emulación en Hardware & María del Carmen Guzmán & 10 & 10 & 2 & 2026-12-13 \\ \hline
-            Modding y Overclocking de Hardware & José Luis Cornejo & 9 & 9 & 2 & 2025-11-23 \\ \hline
-            Restauración de Arcades y Pinballs Clásicos & Ana Marrero & 9 & 9 & 2 & 2026-01-20 \\ \hline
-        \end{tabular}%
-    }
-\end{table}
-
-Se observa que el técnico con más reparaciones es Jaime Fernández, de la especialidad Microsoldadura y Rescate de Placas Base, con 12 reparaciones en 12 máquinas distintas. En las ocho especialidades el líder acumula entre 9 y 12 reparaciones, por lo que la productividad de los líderes es muy parecida entre especialidades.
-
-Además, en 115 de los 121 técnicos listados el número de máquinas distintas coincide con el de reparaciones, por lo que casi nunca vuelven a reparar la misma máquina. En cuanto a certificaciones, todos los técnicos de la lista tienen 2.
-
-Conviene usar este ranking para repartir mantenimientos y para identificar a los técnicos con mejor desempeño que puedan capacitar al resto del personal.
-
-
-    \item La consulta detecta los premios que se han canjeado en mayor cantidad que las unidades recibidas en los almacenes de las sucursales, para saber cuáles conviene reabastecer primero. \\ \\
-Parte de \texttt{Premio} y la une con dos subconsultas: una suma las unidades recibidas por premio en \texttt{Almacenamiento} y otra suma las unidades canjeadas por premio en \texttt{Incluir}. Ambas usan \texttt{LEFT JOIN} y \texttt{COALESCE} para que un premio sin entradas o sin canjes cuente como cero. El filtro \texttt{WHERE} deja únicamente los premios con más canjes que unidades recibidas, y el faltante es la diferencia entre ambos.
-
-\begin{lstlisting}[language=SQL]
-SELECT p.idPremio,
-       p.Nombre,
-       p.CategoriaEdad,
-       p.CostoPuntos,
-       COALESCE(r.recibidas, 0) AS unidades_recibidas,
-       COALESCE(c.canjeadas, 0) AS unidades_canjeadas,
-       COALESCE(c.canjeadas, 0) - COALESCE(r.recibidas, 0) AS unidades_faltantes
-FROM Premio p
-LEFT JOIN (SELECT idPremio, SUM(CantidadRecibida) AS recibidas
-           FROM Almacenamiento
-           GROUP BY idPremio) r ON r.idPremio = p.idPremio
-LEFT JOIN (SELECT idPremio, SUM(Cantidad) AS canjeadas
-           FROM Incluir
-           GROUP BY idPremio) c ON c.idPremio = p.idPremio
-WHERE COALESCE(c.canjeadas, 0) > COALESCE(r.recibidas, 0)
-ORDER BY unidades_faltantes DESC, p.idPremio;
-\end{lstlisting}
-
-\noindent Esta información permite priorizar las compras y los envíos de inventario. Los premios con mayor faltante son los que más riesgo tienen de agotarse y de generar clientes que no pueden canjear sus puntos.
-
-\subsubsection*{Resultados}
-
-La consulta devolvió 352 premios con faltante, de un total de 1000 premios registrados. En conjunto suman 1404 unidades canjeadas contra 16 recibidas, es decir, un faltante total de 1388 unidades. En la siguiente tabla se muestran los 10 premios con mayor faltante:
-
-\begin{table}[htbp]
-    \centering
-    \renewcommand{\arraystretch}{1.2}
-    \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|l|c|c|c|c|c|}
-            \hline
-            \textbf{ID premio} & \textbf{Premio} & \textbf{Categoría} & \textbf{Costo (puntos)} & \textbf{Unidades recibidas} & \textbf{Unidades canjeadas} & \textbf{Unidades faltantes} \\ \hline
-            302 & Audífonos gamer & Juvenil & 3{,}706 & 0 & 14 & 14 \\ \hline
-            175 & Mochila infantil & Infantil & 2{,}359 & 0 & 12 & 12 \\ \hline
-            119 & Cometa & Infantil & 4{,}212 & 0 & 11 & 11 \\ \hline
-            526 & Bicicleta & Adulto & 1{,}305 & 0 & 10 & 10 \\ \hline
-            589 & Cartera de piel & Adulto & 3{,}205 & 0 & 10 & 10 \\ \hline
-            28 & Rompecabezas de 100 piezas & Infantil & 2{,}968 & 0 & 9 & 9 \\ \hline
-            30 & Muñeca de trapo & Infantil & 335 & 0 & 9 & 9 \\ \hline
-            363 & Figura de anime & Juvenil & 3{,}172 & 0 & 9 & 9 \\ \hline
-            521 & Bocina inteligente & Adulto & 3{,}408 & 0 & 9 & 9 \\ \hline
-            531 & Licuadora personal & Adulto & 2{,}417 & 0 & 9 & 9 \\ \hline
-        \end{tabular}%
-    }
-\end{table}
-
-Se incluye el identificador de cada premio porque el atributo \texttt{Nombre} puede repetirse. El premio con mayor faltante es Audífonos gamer (ID 302), con 14 canjes y ninguna unidad recibida registrada. Por categoría de edad, el número de premios con faltante es: Adulto (95), Juvenil (91), Infantil (83), Todas (83), por lo que el problema afecta a todos los públicos de forma parecida.
-
-Para este caso es importante considerar la manera en la que se poblaron las tablas. Las tablas \texttt{Almacenamiento} e \texttt{Incluir} se generaron de manera independiente, sin relacionar los canjes con las entradas de inventario. Como consecuencia, \texttt{Almacenamiento} contiene entradas para solo 637 de los 1000 premios, mientras que los canjes cubren 953 premios distintos, y 346 de ellos se canjearon sin tener ninguna entrada registrada en almacén. Esto no se debe a que los almacenes se hayan agotado, sino a que esos premios no tienen entradas en los datos de prueba.
-
-En un caso real esto no ocurriría, ya que un premio no puede canjearse si antes no ingresó a una sucursal. Aun así, la consulta cumple su propósito; debido a que detecta correctamente los premios cuyos canjes superan las unidades recibidas y muestra qué premios requieren atención. Con datos reales servirá para priorizar el reabastecimiento de los premios con mayor faltante y encontrar entradas de inventario que no se hayan capturado en el sistema.
-
-En este caso, el resultado depende en gran parte de los datos generados para la prueba, pero la consulta es válida y funciona sin cambios cuando las entradas y los canjes se capturan de forma consistente.
-
+\newpage
     \item La consulta identifica a los empleados cuyo salario supera el promedio de los salarios de la sucursal en la que trabajan. \\ \\
 Combina \texttt{Empleado} con \texttt{Trabajar} para obtener nombre y CURP que registra el salario y la sucursal de cada relación laboral. La subconsulta calcula el promedio de salarios por sucursal, de modo que la comparación se hace contra el grupo de compañeros de la misma sucursal y no contra el total de la empresa.
 
@@ -317,7 +186,7 @@ La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registrada
         \end{tabular}
     }
 \end{table}
-
+\newpage
     \item Comparar los ingresos por recargas frente al costo de nómina de cada sucursal y calcular su balance operativo.
 
     Esta consulta permite contrastar el monto total recaudado por recargas con el gasto en salarios registrado en \texttt{Trabajar} para cada sede, además de mostrar cuántos empleados laboran en ella y el balance operativo resultante. Esto resulta útil para evaluar la situación financiera básica de cada sucursal, dimensionar qué tan lejos están los ingresos de cubrir el costo de personal y contar con una base concreta para ajustar los precios de las recargas y el costo en puntos de los premios.
