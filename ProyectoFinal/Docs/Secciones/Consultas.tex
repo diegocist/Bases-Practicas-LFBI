@@ -264,67 +264,59 @@ En este caso, el resultado depende en gran parte de los datos generados para la 
     \item La consulta identifica a los empleados cuyo salario supera el promedio de los salarios de la sucursal en la que trabajan. \\ \\
 Combina \texttt{Empleado} con \texttt{Trabajar} para obtener nombre y CURP que registra el salario y la sucursal de cada relación laboral. La subconsulta calcula el promedio de salarios por sucursal, de modo que la comparación se hace contra el grupo de compañeros de la misma sucursal y no contra el total de la empresa.
 
-\begin{lstlisting}[language=SQL]
-SELECT e.CURP,
-       e.Nombre,
-       e.ApellidoPaterno,
-       t.idSucursal,
-       t.Salario
-FROM Empleado e
-JOIN Trabajar t ON t.CURP = e.CURP
-WHERE t.Salario > (
-    SELECT AVG(t2.Salario)
-    FROM Trabajar t2
-    WHERE t2.idSucursal = t.idSucursal
-)
-ORDER BY t.idSucursal, t.Salario DESC;
-\end{lstlisting}
-
-\noindent Esta información sirve para varias cosas. \\ \\
-La primera es revisar la equidad salarial dentro de cada sucursal. Si alguien gana mucho más que sus compañeros de la misma sucursal, conviene preguntarse si corresponde a la antigüedad o a la responsabilidad que tiene. 
-
-\subsubsection*{Resultados}
-
+\noindent Esta información sirve para revisar la equidad salarial dentro de cada sucursal. Si alguien gana mucho más que sus compañeros de la misma sucursal, conviene preguntarse si corresponde a la antigüedad o a la responsabilidad que tiene. \\ \\
 En total, la consulta devolvió 1582 empleados cuyo salario supera el promedio de su sucursal. Esto representa el 39.55\% de los 4000 empleados.
 
-\begin{figure}[H]
+\begin{table}[htbp]
     \centering
-    \includegraphics[width=0.8\textwidth]{imagenes/consulta5.png}
-\end{figure}
+    \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{|l|l|l|c|c|}
+            \hline
+            \textbf{CURP} & \textbf{Nombre} & \textbf{Apellido paterno} & \textbf{ID sucursal} & \textbf{Salario} \\ \hline
+            MASB640827MASYNN01 & Bianca & Maya & 1 & 24{,}615.15 \\ \hline
+            RAGJ900802HHGMTRP8 & Jerónimo & Ramón & 1 & 14{,}524 \\ \hline
+            CAGP060515HCSNRRS2 & Porfirio & Candelaria & 2 & 23{,}645.71 \\ \hline
+            VAPT930519HPLLRMI9 & Timoteo & Valadez & 3 & 24{,}380.72 \\ \hline
+            TUSS770831HCMRLLC1 & Salvador & Trujillo & 4 & 22{,}859.09 \\ \hline
+            SASR720519HBSNLNE7 & René & Sanches & 4 & 13{,}682.68 \\ \hline
+            QUGS871015HNTNRRH0 & Sergio & Quintana & 5 & 20{,}959.8 \\ \hline
+            ZABG681202HTSYRB30 & Gabino & Zayas & 5 & 13{,}757.07 \\ \hline
+            BACA780730MJCLRBP0 & Abigail & Blanco & 6 & 22{,}825.59 \\ \hline
+            CARH970512HGRLSGH9 & Hugo & Calvillo & 7 & 24{,}610.2 \\ \hline
+             \multicolumn{5}{|c|}{$\vdots$} \\ \hline
+        \end{tabular}%
+\end{table}
+
 
 \newpage
     \item La consulta identifica a los clientes cuya tarjeta está en estado \texttt{Activa} y que no tienen ninguna partida registrada.\\ \\ 
 Une \texttt{Cliente}, \texttt{Registrar} (que relaciona cliente y tarjeta) y \texttt{Tarjeta}, y usa \texttt{NOT EXISTS} para verificar que no exista ningún registro en \texttt{Partida} asociado a esa tarjeta.
 
-\begin{lstlisting}[language=SQL]
-SELECT c.idCliente,
-       c.Nombre,
-       c.ApellidoPaterno,
-       t.idTarjeta
-FROM Cliente c
-JOIN Registrar r ON r.idCliente = c.idCliente
-JOIN Tarjeta t ON t.idTarjeta = r.idTarjeta
-WHERE t.Estado = 'Activa'
-  AND NOT EXISTS (
-      SELECT 1
-      FROM Partida pa
-      WHERE pa.idTarjeta = t.idTarjeta
-  )
-ORDER BY c.ApellidoPaterno, c.Nombre;
-\end{lstlisting}
-
 Esta consulta puede servir para mandar promociones o recordatorios a los clientes que tienen tarjeta activa pero nunca han jugado, porque ya están registrados.
-
-\subsubsection*{Resultados}
 
 La consulta devolvió 1697 clientes con tarjeta activa y sin partidas registradas. Esto equivale al 37.71\% de las tarjetas activas.
 
-\begin{figure}[H]
+\begin{table}[htbp]
     \centering
-    \includegraphics[width=0.8\textwidth]{imagenes/consulta6.png}
-\end{figure}
-
-    \newpage
+    \renewcommand{\arraystretch}{1.2}
+    \resizebox{\textwidth}{!}{
+        \begin{tabular}{|c|l|l|c|}
+            \hline
+            \textbf{ID cliente} & \textbf{Nombre} & \textbf{Apellido paterno} & \textbf{ID tarjeta} \\ \hline
+            242 & Emiliano & Abrego & 242 \\ \hline
+            756 & Gloria & Abrego & 756 \\ \hline
+            3{,}790 & José Emilio & Abrego & 3{,}790 \\ \hline
+            4{,}043 & José Luis & Abrego & 4{,}043 \\ \hline
+            2{,}734 & Marco Antonio & Abrego & 2{,}734 \\ \hline
+            4{,}072 & Antonia & Abreu & 4{,}072 \\ \hline
+            4{,}118 & José & Abreu & 4{,}118 \\ \hline
+            2{,}185 & Aurelio & Acevedo & 2{,}185 \\ \hline
+            1{,}196 & Federico & Acevedo & 1{,}196 \\ \hline
+            1{,}569 & Anabel & Acosta & 1{,}569 \\ \hline
+            \multicolumn{4}{|c|}{$\vdots$} \\ \hline
+        \end{tabular}
+    }
+\end{table}
 
     \item Comparar los ingresos por recargas frente al costo de nómina de cada sucursal y calcular su balance operativo.
 

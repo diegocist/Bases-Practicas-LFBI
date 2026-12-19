@@ -129,6 +129,7 @@ GROUP BY
     c.ApellidoMaterno
 ORDER BY TotalPeriodo DESC;
 
+
 -- Consulta 5.
 -- Identifica a los empleados cuyo salario supera el promedio de los salarios de la sucursal donde trabajan.
 SELECT e.CURP,
@@ -137,8 +138,12 @@ SELECT e.CURP,
        t.idSucursal,
        t.Salario
 FROM Empleado e
+-- Une cada fila de Empleado con sus filas de Trabajar (Solo quedan empleados que trabajan actualmente)
 JOIN Trabajar t ON t.CURP = e.CURP
+-- Solo se conservan las filas cuyo salario sea mayor que el promedio de su sucursal.
 WHERE t.Salario > (
+    -- Subconsulta
+    -- Para cada fila de t se calcula el promedio de salarios de la sucursal de la fila actual (que depende de t.idSucursal).
     SELECT AVG(t2.Salario)
     FROM Trabajar t2
     WHERE t2.idSucursal = t.idSucursal
@@ -152,15 +157,20 @@ SELECT c.idCliente,
        c.ApellidoPaterno,
        t.idTarjeta
 FROM Cliente c
+-- Une a cada cliente con su tarjeta.
 JOIN Registrar r ON r.idCliente = c.idCliente
+-- Obtiene el estado de la tarjeta en registrar.
 JOIN Tarjeta t ON t.idTarjeta = r.idTarjeta
+-- Si la tarjeta esta actica y la subconsulta NO devuelve filas conservamos la tarjeta.
 WHERE t.Estado = 'Activa'
+  -- Busca partidas las de esa tarjeta. Si existe al menos una, la tarjeta se descarta.
   AND NOT EXISTS (
       SELECT 1
       FROM Partida pa
       WHERE pa.idTarjeta = t.idTarjeta
   )
 ORDER BY c.ApellidoPaterno, c.Nombre;
+
 
 -- Consulta 7.
 -- Compara los ingresos por recargas contra la nómina total de cada sucursal

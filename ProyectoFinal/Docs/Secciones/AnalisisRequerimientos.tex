@@ -1,0 +1,248 @@
+\seccion{Análisis de requerimientos}
+
+\subsection*{1. Enumerar los requerimientos de los candidatos}
+En esta etapa se identifica el núcleo de las necesidades del caso de uso. Como primer paso hacia el diseño conceptual (modelo entidad-relación), se reconocen las entidades principales que participan en la problemática a resolver.
+
+\begin{enumerate}
+    \item Sucursal
+    \item Tarjeta
+    \item Cliente
+    \item Máquina
+    \item Juego
+    \begin{enumerate}
+        \item Disparos
+        \item Destreza
+        \item Ritmo
+        \item Velocidad
+    \end{enumerate}
+    \item Partida
+    \item Recarga
+    \item Premio
+    \item Canje
+    \item Empleado
+    \begin{enumerate}
+        \item Gerente
+        \item Cajero
+        \item Encargado de premios
+        \item Técnico
+    \end{enumerate}
+    \item Mantenimiento
+\end{enumerate}
+
+\subsection*{2. Comprensión del contexto del sistema}
+Una vez conocidas las entidades del sistema, se analiza el contexto en el que operan a partir de sus interacciones. Esto permite definir las relaciones y sus cardinalidades al momento de construir el modelo ER.
+
+\begin{enumerate}
+    \item Un cliente puede registrar una única tarjeta bajo su identidad.
+    \item Una tarjeta puede recibir varias recargas.
+    \item Una sucursal tiene varias máquinas, incluso del mismo juego.
+    \item Una máquina tiene instalado un único juego.
+    \item Una máquina pertenece exclusivamente a una sucursal, pero un juego puede estar en varias sucursales.
+    \item Una máquina puede tener varias partidas, cada una con una única tarjeta registrada.
+    \item Una sucursal puede almacenar varios premios en su inventario.
+    \item Un cliente puede realizar canjes por varios premios en diferentes sucursales.
+    \item Los empleados trabajan en las sucursales.
+    \item Un gerente administra una única sucursal.
+    \item Un cajero vende varias tarjetas.
+    \item Un cajero puede efectuar múltiples recargas.
+    \item Un encargado procesa varios canjes y otorga varios premios.
+    \item Un canje incluye varios premios y ocurre en una única sucursal.
+    \item Un técnico realiza mantenimiento a varias máquinas si están averiadas.
+\end{enumerate}
+
+\subsection*{3. Captura de requerimientos funcionales}
+En este apartado se especifican las características (atributos) de cada entidad para determinar qué información debe almacenarse con el fin de dar solución al problema planteado.
+
+\begin{enumerate}[parsep=6pt, itemsep=14pt]
+    \item Sucursal
+    \begin{itemize}
+        \item Nombre
+        \item Teléfono
+        \item Horarios
+        \begin{itemize}
+            \item Hora de inicio
+            \item Hora de fin
+        \end{itemize}
+        \item Dirección
+        \begin{itemize}
+            \item Calle
+            \item Número interior
+            \item Número exterior
+            \item Colonia
+            \item Estado
+        \end{itemize}
+        \item Máquinas
+        \item Premios en inventario
+    \end{itemize}
+
+    \item Tarjeta
+    \begin{itemize}
+        \item Saldo
+        \item Puntos
+        \item Estado
+    \end{itemize}
+
+    \item Cliente
+    \begin{itemize}
+        \item Nombre completo
+        \begin{itemize}
+            \item Nombre
+            \item Apellido paterno
+            \item Apellido materno
+        \end{itemize}
+        \item Fecha de nacimiento
+        \item Edad
+        \item Sexo
+        \item Correos electrónicos
+        \item Teléfonos
+        \item Tarjeta
+        \item Rango VIP
+        \begin{itemize}
+            \item ¿Es VIP?
+            \item ¿En qué mes?
+            \item Cantidad de visitas en el mes
+        \end{itemize}
+    \end{itemize}
+
+    \item Máquina
+    \begin{itemize}
+        \item Sucursal
+        \item Juego
+        \item Estado: activo, fuera de servicio o en mantenimiento
+    \end{itemize}
+
+    \item Partida
+    \begin{itemize}
+        \item Puntaje
+        \item Tarjeta registrada
+        \item Fecha de partida
+        \item Hora de finalización
+        \item Puntos obtenidos
+        \item Máquina
+    \end{itemize}
+
+    \item Recarga
+    \begin{itemize}
+        \item Tarjeta de recarga
+        \item Monto de abono
+        \item Fecha de transacción
+        \item Hora de transacción
+        \item Sucursal
+        \item Método de abono
+    \end{itemize}
+
+    \item Juego
+    \begin{itemize}
+        \item Nombre
+        \item Costo
+        \begin{enumerate}
+            \item Disparos
+            \item Destreza
+            \item Ritmo
+            \begin{itemize}
+                \item Primeros 5 lugares
+            \end{itemize}
+            \item Velocidad
+            \begin{itemize}
+                \item Primeros 5 lugares
+            \end{itemize}
+        \end{enumerate}
+    \end{itemize}
+
+    \item Premio
+    \begin{itemize}
+        \item Nombre
+        \item Categoría
+        \item Categoría de edad
+        \item Valor aproximado
+        \item Costo en puntos
+        \item Cantidad en sucursal
+    \end{itemize}
+
+    \item Canje
+    \begin{itemize}
+        \item Sucursal
+        \item Cantidad de premios
+        \item Fecha
+        \item Hora
+        \item Cliente
+        \item Premios obtenidos
+        \item Puntos gastados
+    \end{itemize}
+
+    \item Empleado
+    \begin{itemize}
+        \item RFC
+        \item CURP
+        \item Nombre
+        \begin{itemize}
+            \item Nombre
+            \item Apellido materno
+            \item Apellido paterno
+        \end{itemize}
+        \item Fecha de nacimiento
+        \item Teléfono
+        \item Correo
+        \item Fecha de contratación
+        \item Salario
+        \item Horario de trabajo
+        \begin{itemize}
+            \item Hora de inicio
+            \item Hora de fin
+        \end{itemize}
+        \begin{enumerate}
+            \item Gerente
+            \begin{itemize}
+                \item Cédula profesional
+            \end{itemize}
+            \item Cajero
+            \item Encargado de premios
+            \item Técnico
+            \begin{itemize}
+                \item Especialidad
+                \item Certificaciones
+            \end{itemize}
+        \end{enumerate}
+    \end{itemize}
+
+    \item Mantenimiento
+    \begin{itemize}
+        \item Fecha
+        \item Tipo
+        \item Sucursal
+        \item Máquina
+        \item Problema
+    \end{itemize}
+\end{enumerate}
+
+\subsection*{4. Captura de requerimientos no funcionales}
+Finalmente, se documentan las reglas y restricciones que debe cumplir el sistema. Estas se dividen en requerimientos asociados a requerimientos funcionales (reglas de negocio, dominios y límites sobre los datos) y no asociados a requerimientos funcionales (criterios generales de calidad y operación).
+
+\noindent Asociados a requerimientos funcionales
+\begin{enumerate}
+    \item Cada cliente puede tener únicamente una tarjeta activa.
+    \item Los juegos de destreza y disparos pueden otorgar únicamente 1 punto por cada acierto, mientras que los juegos de velocidad y ritmo otorgan 20 puntos únicamente si el jugador queda dentro de los primeros 5 lugares.
+    \item Las máquinas son exclusivas de cada sucursal.
+    \item Un juego puede existir en múltiples sucursales.
+    \item El costo de los juegos y las recargas a las tarjetas solo pueden ser múltiplos de 10.
+    \item Un cliente registra una visita si emplea su tarjeta en cualquier sucursal por primera vez en un día.
+    \item Un cliente puede obtener el rango VIP si asiste al menos 10 veces en un mes, pero dicho rango solo se conserva durante el siguiente mes.
+    \item Un cliente con rango VIP recibe el 10\% adicional de los puntos obtenidos por partida.
+    \item Un cliente no puede recibir un premio por encima de su rango de edad.
+    \item Un cliente solo puede realizar un canje si su acumulación de puntos es suficiente.
+    \item El costo en puntos de un premio debe rondar el doble de su precio de adquisición.
+    \item La tarjeta debe reducir su saldo de puntos según el puntaje invertido en cada canje realizado.
+    \item Para adquirir una tarjeta se deben pagar \$20.00 MXN más una recarga inicial obligatoria de \$10.00 MXN que formará parte de su saldo inicial.
+    \item Los premios deben clasificarse según los puntos requeridos, esto es, en bajos (20 a 1,000 puntos), medios (1,001 a 3,999 puntos) y grandes (4,000 a más de 10,000 puntos).
+    \item Un jugador debe acumular un mínimo de 20 puntos para poder realizar un canje de premios.
+    \item Tanto los cajeros como los encargados de premios únicamente pueden laborar en dos horarios establecidos: de 7:00 a.m. a 3:00 p.m. o de 3:00 p.m. a 11:00 p.m.
+    \item Solo los cajeros pueden vender tarjetas y registrar recargas; solo los encargados de premios pueden verificar puntos y procesar canjes; cada sucursal es administrada por un gerente y cada máquina corresponde a un único juego.
+\end{enumerate}
+
+\noindent No asociados a requerimientos funcionales
+\begin{enumerate}
+    \item Escalabilidad estructural a largo plazo.
+    \item Facilidad de operación y monitoreo de las sucursales.
+    \item Garantizar la consistencia y evitar la redundancia de los datos almacenados.
+    \item Validación de datos.
+\end{enumerate}
