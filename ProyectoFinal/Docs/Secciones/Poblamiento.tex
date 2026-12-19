@@ -1,13 +1,4 @@
 \section*{Poblamiento de tablas}
-\subsection*{Generación de Datos con Mockaroo}
-
-Se empleó la herramienta Mockaroo para poblar las tablas \texttt{Recarga}, \texttt{Canje}, \texttt{Administrar}, \texttt{Trabajar}, \texttt{Gerente}, \texttt{Reparar}, \texttt{Técnico}, \texttt{EncargadoPremios}, \texttt{Cajero} y \texttt{Certificacion} con registros de prueba que mantengan la consistencia de las restricciones impuestas en el archivo de definición de datos.
-
-Para realizar el poblamiento, primero se revisó el esquema de cada tabla en nuestra base de datos y se identificó el tipo de dato que deseamos almacenar. Además, se revisó la presencia de llaves foráneas en una relación y se contó la cantidad de registros en las tablas padre, esto con el propósito de verificar el funcionamiento de cada tabla conforme se fueron poblando y contar con los datos necesarios para verificar que se cumplieran las restricciones de llave foránea.
-
-Por ejemplo, para la tabla Empleado, se notó primero que era una tabla únicamente con referencias a llaves primarias, por lo que es una tabla con la que se debíó comenzar el poblamiento; además, la tabla contaba con atributos como CURP y RFC que estaban formados por cadenas con una estructura en particular, cosa que se debíó tomar en cuenta para generar los datos. Por otro lado, para la tabla TelefonoEmpleado se notó que tenía referencia de llave foránea con la tabla Empleado, por lo que no se podíó empezar con su poblamiento hasta terminar de poblar la tabla Empleado; además, su atributo telefono tenía la restricción de tomar solo cadenas con 10 dígitos, por lo que se debíó tomarlo en cuenta para su poblamiento.
-
-
 \subsection*{Generación de Datos con Python y Faker}
 
 \noindent Para generar un volumen de datos consistente con 1000 sucursales, las tablas de Empleados, Clientes y Tarjetas se poblaron mediante scripts en Python con la biblioteca Faker. Generar los datos de esta forma permite intervenir en distintos aspectos de la generación y combinarse con la lectura de otros archivos \texttt{DML}.\\ \\
@@ -426,7 +417,8 @@ with open(salida, "w", encoding="utf-8") as f:
 
 \subsection*{Generación de Datos con Mockaroo}
 
-\noindent Las tablas \texttt{Juego}, \texttt{Disparos}, \texttt{Destreza}, \texttt{Ritmo}, \texttt{Velocidad}, \texttt{Premio}, \texttt{Sucursal}, \texttt{DiaApertura}, \texttt{Maquina} y \texttt{Almacenamiento} se poblaron con Mockaroo. Para estos casos se eligió porque permite definir cada columna con el tipo de dato y las restricciones del DDL, y exportar el resultado directamente como sentencias \texttt{insert}.\\ \\
+\noindent Las tablas \texttt{Juego}, \texttt{Disparos}, \texttt{Destreza}, \texttt{Ritmo}, \texttt{Velocidad}, \texttt{Premio}, \texttt{Sucursal}, \texttt{DiaApertura}, \texttt{Maquina}, \texttt{Almacenamiento}, \texttt{Recarga}, \texttt{Canje}, \texttt{Administrar}, \texttt{Trabajar}, \texttt{Gerente}, \texttt{Reparar}, \texttt{Técnico}, \texttt{EncargadoPremios}, \texttt{Cajero} y \texttt{Certificacion} se poblaron con Mockaroo. Para estos casos se eligió porque permite definir cada columna con el tipo de dato y las restricciones del DDL, y exportar el resultado directamente como sentencias \texttt{insert}.
+
 La versión gratuita genera hasta 1000 filas por descarga, por lo que las tablas que superan ese número (como \texttt{Juego} y \texttt{DiaApertura}) se obtuvieron combinando varias descargas del mismo esquema o varios esquemas de la misma tabla.
 
 \medskip
@@ -440,7 +432,7 @@ La versión gratuita genera hasta 1000 filas por descarga, por lo que las tablas
     \item \textbf{Llaves primarias \texttt{SERIAL}:} no se generan (\texttt{idJuego}, \texttt{idSucursal}, \texttt{idPremio} e \texttt{idMaquina}). Solo generamos las llaves foráneas, que apuntan a filas existentes.
 \end{itemize}
 
-\noindent Para que las llaves foráneas existan al momento de insertarlas, los archivos generados con Mockaroo se pegan en el \texttt{DML} en este orden: \texttt{Juego}, \texttt{Disparos}, \texttt{Destreza}, \texttt{Ritmo}, \texttt{Velocidad}, \texttt{Premio}, \texttt{Sucursal}, \texttt{DiaApertura}, \texttt{Maquina} y \texttt{Almacenamiento}. \\ \\
+\noindent Para que las llaves foráneas existan al momento de insertarlas, los archivos generados con Mockaroo se pegan en el \texttt{DML} en este orden: \texttt{Juego}, \texttt{Disparos}, \texttt{Destreza}, \texttt{Ritmo}, \texttt{Velocidad}, \texttt{Premio}, \texttt{Sucursal}, \texttt{DiaApertura}, \texttt{Maquina} y \texttt{Almacenamiento}.
 
 \subsubsection*{Juego, Disparos, Destreza, Ritmo y Velocidad}
 
@@ -586,3 +578,195 @@ La versión gratuita genera hasta 1000 filas por descarga, por lo que las tablas
 \end{table}
 
 \noindent La fecha máxima evita rotaciones posteriores a la fecha de referencia del proyecto.
+
+\subsubsection*{Gerente, Técnico, EncargadoPremios y Cajero}
+
+\noindent Ya que \texttt{Empleado} es una superclase con herencia total y disjunta, entonces cada empleado debe existir en exactamente una de sus cuatro tablas hijas, según el valor de \texttt{TipoEmpleado} (0 Gerente, 1 Tecnico, 2 EncargadoPremios y 3 Cajero). Para que esto se cumpliera, se dividió la database de \texttt{Empleados} en cuatro (de nombre $\text{\texttt{Empleado}}_n$ con $n$ correspondiendo al número de \texttt{TipoEmpleado} que corresponda), se asignó un único valor de TipoEmpleado a todos los registros para cada segmento (asignando así 1000 registros para cada tipo de empleo) y se utilizó como un database individual al cual hacer referencia al poblar cada subclase con Mockaroo.
+
+\textbf{Gerente (1000 filas)}
+\begin{center}
+\begin{tabular}{p{3cm} p{8cm} p{3.5cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{CURP} & Dataset Column: $\text{Empleado}_\text{0}$ (CURP) & Secuencial \\
+\texttt{Cédula} & Regular Expression & Aleatoria \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Técnico (1000 filas)}
+\begin{center}
+\begin{tabular}{p{3cm} p{8cm} p{3.5cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{CURP} & Dataset Column: $\text{Empleado}_\text{1}$ (CURP) & Secuencial \\
+\texttt{Especialidad} & Custom List & Aleatoria \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{EncargadoPremios (1000 filas)}
+\begin{center}
+\begin{tabular}{p{3cm} p{8cm} p{3.5cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{CURP} & Dataset Column: $\text{Empleado}_\text{2}$ (CURP) & Secuencial \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Cajero (1000 filas)}
+\begin{center}
+\begin{tabular}{p{3cm} p{8cm} p{3.5cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{CURP} & Dataset Column: $\text{Empleado}_\text{3}$ (CURP) & Secuencial \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{Trabajar (4000 filas)}
+Para cada relación de trabajo empleado-sucursal se tomaron los mismos fragmentos del dataset \texttt{Empleado} de la relación anterior, asignando secuencialmente los IDs de sucursal por cada fragmento para asegurarse de que cada sucursal cuente exactamente con cuatro empleados de tipos distintos.
+\begin{center}
+\begin{tabular}{p{4cm} p{7cm} p{3.5cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idSucursal} & Number & Secuencial \\
+\texttt{CURP} & Dataset Column: $\text{Empleado}_\text{n}$ (CURP) & Secuencial \\
+\texttt{FechaContratacion} & Date & Aleatoria \\
+\texttt{Salario} & Number & Aleatoria \\
+\texttt{HoraInicio} & Datetime & Aleatoria \\
+\texttt{HoraFin} & Datetime & Aleatoria \\
+\bottomrule
+\end{tabular}
+\end{center}
+Para asegurarse de que la hora de inicio no excediera la de término, la primera tomó valores en un intervalo matutino, mientras la segunda tomó valores de uno vespertino. Por otra parte, los intervalos de salario fueron:
+\begin{itemize}
+    \item Gerente: $\$[20000,25000]$
+    \item Técnico: $\$[12000,15000]$
+    \item Encargado de premios: $\$[20000,25000]$
+    \item Cajero: $\$[20000,25000]$
+\end{itemize}
+De esta forma, asignando la sucursal y el empleado secuencialmente, bastó con cambiar la tabla de empleado a la que se hace referencia por cada una de las cuatro generaciones de dataset para obtener los 4000 registros.
+
+\subsubsection*{Administrar (1000 filas)}
+Ya que cada gerente necesita tener un registro de administración a una sucursal, y cada sucursal necesita una gerencia, entonces basta con tomar los valores de los datasets anteriores y aplicarlos en la tabla.
+\begin{center}
+\begin{tabular}{p{3cm} p{8cm} p{3.5cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idSucursal} & Dataset Column: Sucursal (idSucursal) & Secuencial \\
+\texttt{CURP} & Dataset Column: Gerente (CURP) & Secuencial \\
+\texttt{Telefono} & Dataset Column: Sucursal (Telefono) & Secuencial \\
+\texttt{Nombre} & Dataset Column: Sucursal (Nombre) & Secuencial \\
+\texttt{Colonia} & Dataset Column: Sucursal (Colonia) & Secuencial \\
+\texttt{Estado} & Dataset Column: Sucursal (Estado) & Secuencial \\
+\texttt{Calle} & Dataset Column: Sucursal (Calle) & Secuencial \\
+\texttt{NumExterior} & Dataset Column: Sucursal (NumExterior) & Secuencial \\
+\texttt{NumInterior} & Dataset Column: Sucursal (NumInterior) & Secuencial \\
+\texttt{Cedula} & Dataset Column: Gerente (Cedula) & Secuencial \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ya que el orden de asignación secuencial de CURPs de gerente e IDs de sucursal fue el mismo que para la tabla \texttt{Trabajar}, entonces los registros son consistentes entre ambas tablas.
+
+Finalmente, para generar 4000 registros, bastó con generar 4 datasets a partir de la misma configuración e incrementando el valor inicial de \texttt{numRecarga} en 1000 por cada nueva generación. 
+
+\subsubsection*{Recarga (4000 filas)}
+Cada recarga requiere idenficar la tarjeta que aplica, quién ejecuta la recarga y en qué sucursal, además del monto, tipo de pago, hora y fecha, por lo que se consultaron datasets externos y se emplearon valores al azar.
+
+Existiendo 5000 registros de tarjetas y 1000 de sucursales, ambos con identificadores en valor creciente y comenzando desde 1, entonces se conocen los intervalos exactos de ambos atributos, por lo que no fue necesario importar los datasets, sino que bastó con tomar valores aleatorios de los intervalos $[1,5000]$ y $[1,1000]$, respecitvamente.
+
+Al ser valores de prueba generados en Mockaroo, la sucursal en la que se aplica no coincide estrictamente con la que se define en la tabla Trabajar para el cajero cuyo CURP se anexa en el registro; además, cada número de recarga fue generado secuencialmente para evitar inconsistencias con posibles repeticiones.
+\begin{center}
+\begin{tabular}{p{3cm} p{8cm} p{3.5cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idTarjeta} & Number & Aleatoria \\
+\texttt{numRecarga} & Row Number & Secuencial \\
+\texttt{idSucursal} & Number & Aleatoria \\
+\texttt{CURP} & Dataset Column: Cajero (CURP) & Secuencial \\
+\texttt{Monto} & Number & Aleatoria \\
+\texttt{MetodoPago} & Custom List & Aleatoria \\
+\texttt{Hora} & Datetime & Aleatoria \\
+\texttt{Fecha} & Date & Aleatoria \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Finalmente, para generar 4000 registros, bastó con generar 4 datasets a partir de la misma configuración e incrementando el valor inicial de \texttt{numRecarga} en 1000 por cada nueva generación. 
+
+\subsubsection*{Canje (3000 filas)}
+Cada canje requiere idenficar la tarjeta que lo solicita, quién se encarga de realizarlo y en qué sucursal, además de la hora y fecha, por lo que se consultaron datasets externos y se emplearon valores al azar.
+
+Existiendo 5000 registros de tarjetas y 1000 de sucursales, ambos con identificadores en valor creciente y comenzando desde 1, entonces se conocen los intervalos exactos de ambos atributos, por lo que no fue necesario importar los datasets, sino que bastó con tomar valores aleatorios de los intervalos $[1,5000]$ y $[1,1000]$, respecitvamente.
+
+Al ser valores de prueba generados en Mockaroo, la sucursal en la que se aplica no coincide estrictamente con la que se define en la tabla Trabajar para el cajero cuyo CURP se anexa en el registro.
+\begin{center}
+\begin{tabular}{p{2.8cm} p{9cm} p{3.3cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idCanje} & Row Number & Secuencial \\
+\texttt{idSucursal} & Number & Aleatoria \\
+\texttt{idTarjeta} & Number & Aleatoria \\
+\texttt{CURP} & Dataset Column: EncargadoPremios (CURP) & Aleatoria \\
+\texttt{Hora} & Datetime & Aleatoria \\
+\texttt{Fecha} & Date & Aleatoria \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Finalmente, para generar 3000 registros, bastó con generar 3 datasets a partir de la misma configuración e incrementando el valor inicial de \texttt{idCanje} en 1000 por cada nueva generación. 
+
+\subsubsection*{Reparar (4000 filas)}
+Cada registro de reparación requiere determinar el encargado, la máquina a reparar, el tipo de reparación y el problema en cuestión a solucionar.
+
+Existiendo 1000 registros de sucursales con identificadores en valor creciente y comenzando desde 1, entonces se conoce el intervalo exacto del atributo, por lo que no fue necesario importar el dataset, sino que bastó con tomar valores aleatorios del intervalo $[1,1000]$.
+
+Para hacer coincidir el tipo de reparación con el tipo de problema, se generó una lista de cardinalidad 4 para cada atributo, y la asignaciones se realizaron de forma secuencial. Por otra parte, el resto de asignaciones se realizó de forma aleatoria.
+
+\begin{center}
+\begin{tabular}{p{2.8cm} p{9cm} p{3.3cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idMaquina} & Number & Aleatoria \\
+\texttt{CURP} & Dataset Column: Tecnico (CURP) & Aleatoria \\
+\texttt{Tipo} & Custom List & Secuencial \\
+\texttt{Problema} & Custom List & Secuencial \\
+\texttt{Fecha} & Date & Aleatoria \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Finalmente, para generar 4000 registros, bastó con generar 4 datasets a partir de la misma configuración de atributos y, ya que la llave primaria de la tabla depende de la triada \texttt{(idMaquina, CURP, Fecha)}, los posibles valores repetidos fueron sustituidos tras ejecutar el archivo de manipulación de datos.
+\subsubsection*{Reparar (4000 filas)}
+Cada registro de reparación requiere determinar el encargado, la máquina a reparar, el tipo de reparación y el problema en cuestión a solucionar.
+
+Existiendo 1000 registros de sucursales con identificadores en valor creciente y comenzando desde 1, entonces se conoce el intervalo exacto del atributo, por lo que no fue necesario importar el dataset, sino que bastó con tomar valores aleatorios del intervalo $[1,1000]$.
+
+Para hacer coincidir el tipo de reparación con el tipo de problema, se generó una lista de cardinalidad 4 para cada atributo, y la asignaciones se realizaron de forma secuencial. Por otra parte, el resto de asignaciones se realizó de forma aleatoria.
+
+\begin{center}
+\begin{tabular}{p{2.8cm} p{9cm} p{3.3cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idMaquina} & Number & Aleatoria \\
+\texttt{CURP} & Dataset Column: Tecnico (CURP) & Aleatoria \\
+\texttt{Tipo} & Custom List & Secuencial \\
+\texttt{Problema} & Custom List & Secuencial \\
+\texttt{Fecha} & Date & Aleatoria \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Finalmente, para generar 4000 registros, bastó con generar 4 datasets a partir de la misma configuración de atributos y, ya que la llave primaria de la tabla depende de la triada \texttt{(idMaquina, CURP, Fecha)}, los posibles valores repetidos fueron sustituidos tras ejecutar el archivo de manipulación de datos.
