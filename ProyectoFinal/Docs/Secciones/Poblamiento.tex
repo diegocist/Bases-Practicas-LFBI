@@ -1,3 +1,13 @@
+\section*{Poblamiento de tablas}
+\subsection*{Generación de Datos con Mockaroo}
+
+Se empleó la herramienta Mockaroo para poblar las tablas \texttt{Recarga}, \texttt{Canje}, \texttt{Administrar}, \texttt{Trabajar}, \texttt{Gerente}, \texttt{Reparar}, \texttt{Técnico}, \texttt{EncargadoPremios}, \texttt{Cajero} y \texttt{Certificacion} con registros de prueba que mantengan la consistencia de las restricciones impuestas en el archivo de definición de datos.
+
+Para realizar el poblamiento, primero se revisó el esquema de cada tabla en nuestra base de datos y se identificó el tipo de dato que deseamos almacenar. Además, se revisó la presencia de llaves foráneas en una relación y se contó la cantidad de registros en las tablas padre, esto con el propósito de verificar el funcionamiento de cada tabla conforme se fueron poblando y contar con los datos necesarios para verificar que se cumplieran las restricciones de llave foránea.
+
+Por ejemplo, para la tabla Empleado, se notó primero que era una tabla únicamente con referencias a llaves primarias, por lo que es una tabla con la que se debíó comenzar el poblamiento; además, la tabla contaba con atributos como CURP y RFC que estaban formados por cadenas con una estructura en particular, cosa que se debíó tomar en cuenta para generar los datos. Por otro lado, para la tabla TelefonoEmpleado se notó que tenía referencia de llave foránea con la tabla Empleado, por lo que no se podíó empezar con su poblamiento hasta terminar de poblar la tabla Empleado; además, su atributo telefono tenía la restricción de tomar solo cadenas con 10 dígitos, por lo que se debíó tomarlo en cuenta para su poblamiento.
+
+
 \subsection*{Generación de Datos con Python y Faker}
 
 \noindent Para generar un volumen de datos consistente con 1000 sucursales, las tablas de Empleados, Clientes y Tarjetas se poblaron mediante scripts en Python con la biblioteca Faker. Generar los datos de esta forma permite intervenir en distintos aspectos de la generación y combinarse con la lectura de otros archivos \texttt{DML}.\\ \\

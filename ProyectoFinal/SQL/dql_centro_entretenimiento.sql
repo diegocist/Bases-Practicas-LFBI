@@ -56,57 +56,61 @@ WHERE COALESCE(c.canjeadas, 0) > COALESCE(r.recibidas, 0)
 ORDER BY unidades_faltantes DESC, p.idPremio;
 
 -- Consulta 3.
--- Clasifica a los estados por el monto total en recargas dentro de la sucursales que abarcan durante 2025, permitiendo priorizar inversiones por región
-select
-	a.estado,
-	sum(r.montoIndividual) as montoEstado
-from (
-	select
-		idsucursal,
-		estado
-	from administrar
-) a
-join (
-	select
-		idsucursal,
-		sum(monto) as montoIndividual
-	from recarga
-	where
-		fecha >= date('2025-01-01')
-		and fecha < date('2026-01-01')
-	group by idsucursal
-) r
-on a.idsucursal = r.idsucursal
-group by estado
-order by montoestado desc;
+-- Clasifica a los gerentes por el monto total en recargas dentro de la sucursales que administran durante 2025
+SELECT
+    RANK() OVER (ORDER BY r.MontoTotal DESC) AS Posicion,
+    r.*
+FROM (
+    SELECT 
+        g.CURP,
+        CONCAT(e.Nombre, ' ', e.ApellidoPaterno, ' ', e.ApellidoMaterno) AS NombreGerente,
+        s.Nombre AS SucursalAdministrada,
+        COALESCE(SUM(r.Monto), 0.00) AS MontoTotal
+    FROM Gerente g
+    JOIN Empleado e
+        ON g.CURP = e.CURP
+    JOIN Administrar a
+        ON g.CURP = a.CURP
+    JOIN Sucursal s
+        ON a.idSucursal = s.idSucursal
+    LEFT JOIN (
+        SELECT *
+        FROM Recarga
+        WHERE Fecha >= '2025-01-01' 
+        AND Fecha < '2026-01-01'
+    ) r
+        ON s.idSucursal = r.idSucursal 
+    GROUP BY 
+        g.CURP, 
+        g.Cedula, 
+        e.Nombre, 
+        e.ApellidoPaterno, 
+        e.ApellidoMaterno, 
+        s.Nombre
+    ORDER BY MontoTotal DESC
+) r;
 
 -- Consulta 4.
 -- Consulta los porcentajes de género que componen a cada jugador de una partida en la sucursal con más partidas del último mes
-WITH sucursal_top AS (
-    SELECT s.idSucursal, s.Nombre
-    FROM Partida p
-    JOIN Maquina m ON p.idMaquina = m.idMaquina
-    JOIN Sucursal s ON m.idSucursal = s.idSucursal
-    WHERE p.FechaPartida >= CURRENT_DATE - INTERVAL '1 month'
-      AND p.FechaPartida <= CURRENT_DATE
-    GROUP BY s.idSucursal, s.Nombre
-    ORDER BY COUNT(*) DESC
-    LIMIT 1
-)
-SELECT
-    st.idSucursal,
-    st.Nombre AS NombreSucursal,
-    r.Sexo AS GeneroDestacado,
-    COUNT(*) AS TotalPartidas
-FROM Partida p
-JOIN Maquina m ON p.idMaquina = m.idMaquina
-JOIN Registrar r ON p.idTarjeta = r.idTarjeta
-JOIN sucursal_top st ON m.idSucursal = st.idSucursal
-WHERE p.FechaPartida >= CURRENT_DATE - INTERVAL '1 month'
-  AND p.FechaPartida <= CURRENT_DATE
-GROUP BY st.idSucursal, st.Nombre, r.Sexo
-ORDER BY TotalPartidas DESC
-LIMIT 1;
+SELECT 
+    c.idCliente,
+    CONCAT(c.Nombre, ' ', c.ApellidoPaterno, COALESCE(' ' || c.ApellidoMaterno, '')) AS NombreCliente,
+    COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) = 2024), 0.00) AS Gasto2023,
+    COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) = 2024), 0.00) AS Gasto2024,
+    COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) = 2025), 0.00) AS Gasto2025,
+    COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) = 2026), 0.00) AS Gasto2026,
+    COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) IN (2023, 2024, 2025, 2026)), 0.00) AS TotalPeriodo
+FROM Cliente c
+LEFT JOIN Registrar reg 
+    ON c.idCliente = reg.idCliente
+LEFT JOIN Recarga r 
+    ON reg.idTarjeta = r.idTarjeta
+GROUP BY 
+    c.idCliente, 
+    c.Nombre, 
+    c.ApellidoPaterno, 
+    c.ApellidoMaterno
+ORDER BY TotalPeriodo DESC;
 
 -- Consulta 5.
 -- Identifica a los empleados cuyo salario supera el promedio de los salarios de la sucursal donde trabajan.

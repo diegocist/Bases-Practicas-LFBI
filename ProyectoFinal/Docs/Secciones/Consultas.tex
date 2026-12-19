@@ -8,47 +8,57 @@
 
     \item Clasificar a los estados por el monto total en recargas dentro de la sucursales que abarcan durante el último año 2025.
     
-    Esta consulta permite comparar los ingresos recibidos por las recargas de los usuarios en cada región, lo que es útil para estrategias de priorización de fondos en la financiación de publicidad por estado.
+    Esta consulta permite comparar los ingresos recibidos por las recargas de los usuarios en cada sucursal y bajo qué gerencia, lo que es útil para estrategias de priorización de fondos en la financiación de publicidad por la zona relativa a cada sucursal, así como estrategias como, por ejemplo, aumentar la recepción de propuestas de administradores que tengan recepciones bajas para mejorar los ingresos. La clasificación genera empates entre quienes comparten ingresos, empleando \texttt{DENSE\_RANK} como clasificador para mantener la fluidez de las posiciones.
 
-    La consulta devuelve un total de 32 registros, uno por estado. En la siguiente tabla se muestran las primeras 5 y últimas 5 filas:
-    \begin{center}
-        \begin{tabular}{|c|c|}
+    La consulta devuelve un total de 1000 registros, uno por cada administración gerente-sucursal. En la siguiente tabla se muestran las primeras 5 y últimas 5 filas:
+    \begin{center} \tiny
+        \begin{tabular}{|c|c|c|c|c|}
             \hline
-            \textbf{Estado} & \textbf{MontoEstado} \\ \hline
-            Oaxaca & 13701.96 \\ \hline
-            Chiapas & 12590.54 \\ \hline
-            Coahuila & 11387.53 \\ \hline
-            Veracruz & 11195.06 \\ \hline
-            Morelos & 10582.30 \\ \hline
-            \multicolumn{2}{|c|}{$\vdots$} \\ \hline
-            Sonora & 6421.83 \\ \hline
-            Guanajuato & 5913.80 \\ \hline
-            Estado de Mexico & 4921.83 \\ \hline
-            Baja California Sur & 4076.47 \\ \hline
-            Tamaulipas & 3624.92 \\ \hline
+            \textbf{posicion} & \textbf{CURP} & \textbf{NombreGerente} & \textbf{SucursalAdministrada} & \textbf{MontoTotal} \\ \hline
+            1 & JAGH821109HDGQMRC0 & Hernán Jáquez Gamboa & Sucursal Del Valle & 1694.05 \\ \hline
+            2 & COPE830811HMSRDSX7 & Esteban Corrales Pedraza & Sucursal Chapultepec & 1484.24 \\ \hline
+            3 & MAEJ990211HGRGSNW2 & Juan Carlos Magaña Escobar & Sucursal Arboledas & 1479.57 \\ \hline
+            4 & CAJG051229HASNMBP8 & Gabino Cantú Jimínez & Sucursal Condesa & 1470.57 \\ \hline
+            5 & RAAR710627HQTSLDR7 & Rodrigo Rascón Alba & Sucursal Zona Dorada & 1465.12 \\ \hline
+            \multicolumn{5}{|c|}{$\vdots$} \\ \hline
+            635 & JAGH821109HDGQMRC0 & Georgina Adame Fonseca     & Sucursal Polanco & 0.00 \\ \hline
+            635 & COPE830811HMSRDSX7 & Miriam Moreno Quesada      & Sucursal Valle Oriente & 0.00 \\ \hline
+            635 & MAEJ990211HGRGSNW2 & Mercedes Guajardo Sanabria & Sucursal Lindavista & 0.00 \\ \hline
+            635 & CAJG051229HASNMBP8 & Horacio Mendoza Arredondo  & Sucursal Narvarte & 0.00 \\ \hline
+            635 & RAAR710627HQTSLDR7 & Guillermo Garay Gil        & Sucursal Reforma & 0.00 \\ \hline
         \end{tabular}
     \end{center}
 
-    De los cinco estados que encabezan la lista, cuatro son de la zona Sur o Centro del país, mientras que, de los cinco último estados, cuatro son de la zona Norte.
-    
-    De esto se puede determinar una estrategia eficiente de asignación de recursos publicitarios enfocada en diseñar campañas de marketing orientadas a dinamizar la actividad en las regiones del norte con menor volumen.
+Los cinco mejores gerentes muestran montos totales muy cercanos entre sí, con un único líder destacado en la Sucursal Del Valle. En contraste, el grupo de sucursales sin ingresos parte desde el registro 636, lo que indica una proporción muy alta de sucursales y una revisión en el sistema que es necesaria.
+
+En conclusión, se puede observar una desigualdad operativa entre sucursales ya que, mientras que un grupo reducido sostiene el flujo de ingresos por recargas con rendimientos similares, más de un tercio de la red no generó movimiento alguno en el plazo definido, lo que sugiere una necesidad de verificar si hubo fallas en el registro de datos, si requieren estrategias comerciales para impulsar su captación de clientes o si mantener abiertas dichas sucursales resulta superfluo para la empresa.
 
 \newpage
 
-    \item Consultar los porcentajes de género que componen a cada jugador de una partida en la sucursal con más partidas del último mes a la fecha 18 de Diciembre de 2026.
+    \item Consultar el total gastado por cada cliente, desde 2024.
     
-    Esta consulta permite determinar el público de mayor consumo en la sucursal de mayor popularidad con ventana de estudio de 1 mes.
+    Con esta consulta se puede realizar un registro de clientes que son más propensos a mantenerse en un futuro. Los registros que muestran un historial temporal permiten determinar comportamientos a futuro a través de la Minería de Datos.
 
-    La consulta devuelve un único registro, que incluye el ID y nombre de la sucursal, así como el género destacado y el total de partidas que éste registró.
-    \begin{center}
-        \begin{tabular}{|c|c|c|c|}
+    La consulta devuelve un total de 1000 registros, uno por cada cliente registrado. En la siguiente tabla se muestran las primeras 8 filas, ya que las últimas no aportan información por sí solas al no contar con ninguna recarga:
+    \begin{center} \tiny
+        \begin{tabular}{|c|c|c|c|c|c|c|}
             \hline
-            \textbf{idSucursal} & \textbf{NombreSucursal} & \textbf{GeneroDestacado} & \textbf{TotalPartidas} \\ \hline
-            440 & Sucursal Moderna & Masculino & 7 \\ \hline
+            \textbf{idCliente} & \textbf{NombreCliente} & \textbf{Gasto2023} & \textbf{Gasto2024} & \textbf{Gasto2025} & \textbf{Gasto2026} & \textbf{TotalPeriodo} \\ \hline
+            4384 & Gerardo Olivárez Brito & 598.13 & 460.81 & 205.90 & 448.46 & 1713.30 \\ \hline
+            941 & Esperanza Domínguez Méndez & 141.96 & 753.66 & 328.05 & 483.82 & 1707.49 \\ \hline
+            4629 & Omar Alba Almanza & 0.00 & 0.00 & 1108.52 & 352.84 & 1461.36 \\ \hline
+            4606 & Bernardo Márquez Regalado & 0.00 & 0.00 & 1417.44 & 0.00 & 1417.44 \\ \hline
+            2100 & Nadia Solano Valdés & 455.22 & 0.00 & 281.05 & 653.71 & 1389.98 \\ \hline
+            2861 & Sofía Espinosa Cornejo & 415.20 & 0.00 & 0.00 & 902.92 & 1318.12 \\ \hline
+            514 & Cecilia Perales Caldera & 923.55 & 371.24 & 0.00 & 0.00 & 1294.79 \\ \hline
+            565 & Concepción Palomo Moya & 0.00 & 807.62 & 457.58 & 0.00 & 1265.20 \\ \hline
         \end{tabular}
     \end{center}
 
-    De esto se obtiene que la Sucursal Moderna fue la que auspició la mayor cantidad de partidas en el último mes, y que en ese intervalo de tiempo el género de usuarios que más partidas jugó fue el masculino, lo que puede fundamentar estrategias de marketing orientadas a atraer los demás géneros para incrementar la popularidad en el público general.
+    Se puede observar que, del top en clientes que más han gastado en los últimos años, destacan dos perfiles de consumo muy distintos: por un lado, habiendo clientes constantes que registran gastos en los cuatro años y encabezan la lista y, por otro lado, clientes de gasto intermitente que se posicionan en el tope por gastos concentrados en momentos puntuales.
+
+    De esto se puede concluir que el total de gasto no depende únicamente de la antigüedad ni de una frecuencia continua, sino que existen comportamientos que varían mucho, lo que se puede estudiar para determinar si influyen factores como publicidad, videojuegos o premios en tendencia, etc.
+
     
     \item La consulta identifica, dentro de cada especialidad técnica, a los 10 técnicos con más reparaciones registradas, junto con las máquinas distintas que atendieron, el número de certificaciones que poseen y la fecha de su última reparación. \\ \\
 Combina \texttt{Tecnico}, \texttt{Empleado}, \texttt{Reparar} y \texttt{Certificacion}. Una subconsulta agrupa las reparaciones por técnico; otra cuenta sus certificaciones (con \texttt{LEFT JOIN} para no perder a quienes no tienen ninguna), y una subconsulta correlacionada calcula el lugar de cada técnico dentro de su especialidad contando cuántos compañeros de la misma especialidad tienen más reparaciones. Solo se conservan los lugares 1 a 10, por lo que los empates pueden dejar más de 10 filas por especialidad.
