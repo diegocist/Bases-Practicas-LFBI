@@ -752,7 +752,7 @@ Finalmente, para generar 4000 registros, bastó con generar cuatro datasets a pa
 Para generar los valores de prueba, se tomaron los registros de \texttt{Tecnico} y se asignaron exactamente 2 certificaciones a cada uno. Para lograr esto, se generó un conjunto de certificaciones distinto por cada una de las dos generaciones de dataset.
 
 \begin{center}
-\begin{tabular}{p{2.8cm} p{9cm} p{3.3cm}}
+\begin{tabular}{p{4.8cm} p{7.0cm} p{3.3cm}}
 \toprule
 \textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
 \midrule
@@ -777,3 +777,23 @@ Para generar los 2000 registros, bastó con generar dos datasets a partir de la 
         \item Certificación en Mecánica de Máquinas Legacy
     \end{itemize}
 \end{itemize}
+
+\subsubsection*{Partida (5000 filas)}
+Cada partida registra una jugada realizada en una máquina específica con una tarjeta asociada, guardando la fecha, la hora de finalización, los puntos obtenidos y el puntaje alcanzado. Dado que existen 1000 máquinas y 5000 tarjetas con identificadores consecutivos iniciando en 1, para las llaves foráneas \texttt{idMaquina} e \texttt{idTarjeta} bastó con tomar valores enteros aleatorios dentro de los intervalos $[1, 1000]$ y $[1, 5000]$, respectivamente. El atributo \texttt{numPartida} es de tipo \texttt{SERIAL4}, por lo que se asigna de forma secuencial y evita colisiones en la llave primaria compuesta \texttt{(numPartida, idMaquina)}.
+
+\begin{center}
+\begin{tabular}{p{4.2cm} p{7.6cm} p{3.3cm}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Configuración} \\
+\midrule
+\texttt{idMaquina} & Number & Aleatoria \\
+\texttt{idTarjeta} & Number & Aleatoria \\
+\texttt{FechaPartida} & Date & Aleatoria \\
+\texttt{HoraFin} & Datetime & Aleatoria \\
+\texttt{PuntosObtenidos} & Number & Aleatoria \\
+\texttt{Puntaje} & Number & Aleatoria \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Todos los valores numéricos de \texttt{PuntosObtenidos} y \texttt{Puntaje} se generaron mayores o iguales a 0, y las fechas se mantuvieron anteriores o iguales a la fecha de referencia del proyecto para cumplir con las restricciones \texttt{CHECK} del DDL. Al asignarse \texttt{idMaquina} de forma aleatoria antes de activar los disparadores, algunas partidas de prueba quedaron vinculadas a máquinas no activas (situación controlada para inserciones posteriores mediante \texttt{trg\_partida\_maquina\_disponible}). Finalmente, para obtener los 5000 registros, se generaron cinco datasets de 1000 filas con la misma configuración.
