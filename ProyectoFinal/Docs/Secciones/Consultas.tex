@@ -79,7 +79,7 @@
 
     \item Clasificar a los gerentes en orden según el monto total en recargas que se ha recibido en las sucursales que manejan durante el último año 2025.
     
-    Esta consulta permite comparar los ingresos recibidos por las recargas de los usuarios en cada sucursal y bajo qué gerencia, lo que es útil para estrategias de priorización de fondos en la financiación de publicidad por la zona relativa a cada sucursal, así como estrategias como, por ejemplo, aumentar la recepción de propuestas de administradores que tengan recepciones bajas para mejorar los ingresos. La clasificación genera empates entre quienes comparten ingresos, empleando \texttt{DENSE\_RANK} como clasificador para mantener la fluidez de las posiciones.
+    Esta consulta permite comparar los ingresos recibidos por las recargas de los usuarios en cada sucursal y bajo qué gerencia, lo que es útil para estrategias de priorización de fondos en la financiación de publicidad por la zona relativa a cada sucursal, así como estrategias como, por ejemplo, aumentar la recepción de propuestas de administradores que tengan recepciones bajas para mejorar los ingresos. La clasificación genera empates entre quienes comparten ingresos, empleando \texttt{RANK} como clasificador para mantener la fluidez de las posiciones.
 
     La consulta devuelve un total de 1000 registros, uno por cada administración gerente-sucursal. En la siguiente tabla se muestran las primeras 5 y últimas 5 filas:
     \begin{center} \tiny
@@ -110,7 +110,7 @@ En conclusión, se puede observar una desigualdad operativa entre sucursales ya 
     
     Con esta consulta se puede realizar un registro de clientes que son más propensos a mantenerse en un futuro. Los registros que muestran un historial temporal permiten determinar comportamientos a futuro a través de la minería de datos.
 
-    La consulta devuelve un total de 1000 registros, uno por cada cliente registrado. En la siguiente tabla se muestran las primeras 8 filas, ya que las últimas no aportan información por sí solas al no contar con ninguna recarga:
+    La consulta devuelve un total de 5000 registros, uno por cada cliente registrado. En la siguiente tabla se muestran las primeras 8 filas, ya que las últimas no aportan información por sí solas al no contar con ninguna recarga:
     \begin{center} \tiny
         \begin{tabular}{|c|c|c|c|c|c|c|}
             \hline

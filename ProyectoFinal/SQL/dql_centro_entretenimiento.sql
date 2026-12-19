@@ -112,7 +112,7 @@ FROM (
 SELECT 
     c.idCliente,
     CONCAT(c.Nombre, ' ', c.ApellidoPaterno, COALESCE(' ' || c.ApellidoMaterno, '')) AS NombreCliente,
-    COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) = 2024), 0.00) AS Gasto2023,
+    COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) = 2023), 0.00) AS Gasto2023,
     COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) = 2024), 0.00) AS Gasto2024,
     COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) = 2025), 0.00) AS Gasto2025,
     COALESCE(SUM(r.Monto) FILTER (WHERE EXTRACT(YEAR FROM r.Fecha) = 2026), 0.00) AS Gasto2026,
