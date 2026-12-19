@@ -19051,7 +19051,7 @@ insert into Almacenamiento (idSucursal, idPremio, FechaRotacion, CantidadRecibid
 /*
   Poblamiento Empleado
 */
-insert into Empleado (CURP, FechaNacimiento, Nombre, ApellidoMaterno, ApellidoPaterno, RFC, tipoEmpleado) values
+insert into Empleado (CURP, FechaNacimiento, Nombre, ApellidoMaterno, ApellidoPaterno, RFC, TipoEmpleado) values
 ('MASB640827MASYNN01', '1964/08/27', 'Bianca', 'Sandoval', 'Maya', 'MASB640827MHV', 0),
 ('CAGP060515HCSNRRS2', '2006/05/15', 'Porfirio', 'Garica', 'Candelaria', 'CAGP0605156EQ', 0),
 ('VAPT930519HPLLRMI9', '1993/05/19', 'Timoteo', 'Peres', 'Valadez', 'VAPT9305195CN', 0),

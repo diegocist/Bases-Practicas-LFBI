@@ -108,7 +108,7 @@ FROM (
 ) r;
 
 -- Consulta 4.
--- Consulta los porcentajes de género que componen a cada jugador de una partida en la sucursal con más partidas del último mes
+-- Consulta los historiales de gasto de los clientes desde 2023 y los ordena
 SELECT 
     c.idCliente,
     CONCAT(c.Nombre, ' ', c.ApellidoPaterno, COALESCE(' ' || c.ApellidoMaterno, '')) AS NombreCliente,
